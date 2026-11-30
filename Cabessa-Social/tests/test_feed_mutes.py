@@ -8,7 +8,7 @@ STUBS={
 public interface SharedPreferences {Set<String> getStringSet(String key,Set<String> fallback); Editor edit(); interface Editor {Editor putStringSet(String key,Set<String> value); boolean commit();}}''',
 'android/content/Context.java': '''package android.content; import java.util.*;
 public class Context {public static final int MODE_PRIVATE=0; public boolean fail=false,readFail=false; private final Map<String,Set<String>> values=new HashMap<>(); public Context getApplicationContext(){return this;}
-public SharedPreferences getSharedPreferences(String file,int mode){return new SharedPreferences(){public Set<String> getStringSet(String key,Set<String> fallback){if(readFail)throw new IllegalStateException("read failed");return new HashSet<>(values.getOrDefault(file+key,fallback));} public Editor edit(){return new Editor(){String k;Set<String> v; public Editor putStringSet(String key,Set<String> value){k=file+key;v=new HashSet<>(value);return this;} public boolean commit(){if(fail)return false;values.put(k,v);return true;}};}};} }''',
+public SharedPreferences getSharedPreferences(String file,int mode){return new SharedPreferences(){public Set<String> getStringSet(String key,Set<String> fallback){if(readFail)throw new IllegalStateException("read failed");return new HashSet<>(values.getOrDefault(file+key,fallback));} public Editor edit(){return new Editor(){Map<String,Set<String>> pending=new HashMap<>(); public Editor putStringSet(String key,Set<String> value){pending.put(file+key,new HashSet<>(value));return this;} public boolean commit(){if(fail)return false;values.putAll(pending);return true;}};}};} }''',
 'com/feurstagram/extension/Config.java': '''package com.feurstagram.extension; class Config {static final android.content.Context context=new android.content.Context(); static android.content.Context getAppContext(){return context;}}''',
 'com/feurstagram/extension/MuteHarness.java': r'''package com.feurstagram.extension;
 import java.util.*;import java.nio.*;import java.io.*;import java.nio.charset.StandardCharsets;
@@ -42,7 +42,10 @@ public class MuteHarness {
   check(!ScopedFeedMutes.hiddenIds("200").contains("12"),"cross-account filter");
   check(!ScopedFeedMutes.set(c,null,"12","renamed",true),"missing owner");
   c.fail=true;check(!ScopedFeedMutes.set(c,"100","50","keep",true),"scoped write failure");c.fail=false;
-  check(!ScopedFeedMutes.hiddenIds("100").contains("50"),"failed write not applied");
+  check(!ScopedFeedMutes.hiddenIds("100").contains("50"),"failed write not reported as saved");
+  check(!ScopedContentMutes.snapshot(c,"100").valid,"uncertain store remains unavailable");
+  java.lang.reflect.Field uncertain=ScopedContentMutes.class.getDeclaredField("uncertainOwners");uncertain.setAccessible(true);((Set<?>)uncertain.get(null)).clear(); // process restart
+
   c.readFail=true;check(!ScopedFeedMutes.set(c,"100","50","keep",true),"failed read blocks write");c.readFail=false;
   check(ScopedFeedMutes.hiddenIds("100").containsAll(Arrays.asList("12","88")),"previous choices preserved");
   BufferedReader reader=new BufferedReader(new InputStreamReader(System.in));String line;
@@ -73,7 +76,7 @@ class FeedMuteTests(unittest.TestCase):
    paths=[]
    for name,content in STUBS.items():
     p=Path(tmp)/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content);paths.append(str(p))
-   paths += [str(SRC/n) for n in ['FeedMuteRules.java','FeedMutes.java','ScopedFeedMutes.java','FeedAuthor.java','FollowingMuteFilter.java','FeedPostKey.java','FeedPostState.java','FeedDeliveryLedger.java']]
+   paths += [str(SRC/n) for n in ['FeedMuteRules.java','FeedMutes.java','ScopedFeedMutes.java','ScopedContentMutes.java','FeedAuthor.java','FollowingMuteFilter.java','FeedPostKey.java','FeedPostState.java','FeedDeliveryLedger.java']]
    subprocess.run(['javac','-encoding','UTF-8','-d',tmp,*paths],check=True)
    data=''.join(f'{n} {base64.b64encode(raw).decode()}\n' for n,raw,_ in cases)
    result=subprocess.run(['java','-cp',tmp,'com.feurstagram.extension.MuteHarness'],input=data,text=True,capture_output=True)

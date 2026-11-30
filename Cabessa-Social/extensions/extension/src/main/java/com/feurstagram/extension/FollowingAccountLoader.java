@@ -92,7 +92,9 @@ final class FollowingAccountLoader implements Application.ActivityLifecycleCallb
     @Override public void onActivityDestroyed(Activity a){if(a==activity)close();}
     @Override public void onActivityCreated(Activity a,Bundle b){}
     @Override public void onActivityStarted(Activity a){}
-    @Override public void onActivityResumed(Activity a){}
+    // The signed-in account can change while this screen is in the background.
+    // Refresh visibility immediately; loading still requires an explicit action.
+    @Override public void onActivityResumed(Activity a){if(a==activity&&!closed)changed.run();}
     @Override public void onActivityStopped(Activity a){}
     @Override public void onActivitySaveInstanceState(Activity a,Bundle b){}
 }

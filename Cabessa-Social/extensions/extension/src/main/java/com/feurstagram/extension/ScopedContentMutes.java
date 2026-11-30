@@ -1,0 +1,173 @@
+package com.feurstagram.extension;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+
+/** Explicit local choices, keyed by authenticated account and stable author ID. */
+final class ScopedContentMutes {
+    enum Target { FEED, STORY, BOTH }
+    // Retain the exact existing feed store/key. Upgrading never hides Stories by implication.
+    private static final String PREFS = "cabessa_feed_exclusions_v2";
+    private static final int MAX_RULES = 10000;
+    private static final Set<String> uncertainOwners = new HashSet<>();
+    private static final Map<String,Map<String,String>> confirmedFeedBeforeFailure = new LinkedHashMap<>();
+    private static final Map<String,StoryPolicy> storyPolicies = new LinkedHashMap<>(8, .75f, true);
+    private static final class StoryPolicy {
+        final SharedPreferences store;
+        final Set<String> ids;
+        StoryPolicy(SharedPreferences store, Set<String> ids) {
+            this.store = store;
+            this.ids = Collections.unmodifiableSet(new HashSet<>(ids));
+        }
+    }
+
+    static final class Snapshot {
+        final boolean valid;
+        final Map<String,String> feed, stories;
+        Snapshot(boolean valid, Map<String,String> feed, Map<String,String> stories) {
+            this.valid = valid;
+            this.feed = Collections.unmodifiableMap(new LinkedHashMap<>(feed));
+            this.stories = Collections.unmodifiableMap(new LinkedHashMap<>(stories));
+        }
+        boolean hidden(String id, Target target) {
+            if (!valid || target == null) return false;
+            return target == Target.FEED ? feed.containsKey(id)
+                : target == Target.STORY ? stories.containsKey(id)
+                : feed.containsKey(id) && stories.containsKey(id);
+        }
+    }
+
+    private ScopedContentMutes() {}
+    private static Snapshot invalid() {
+        return new Snapshot(false, Collections.emptyMap(), Collections.emptyMap());
+    }
+    private static SharedPreferences prefs(Context supplied) {
+        Context context = supplied != null ? supplied : Config.getAppContext();
+        if (context == null) return null;
+        Context app = context.getApplicationContext();
+        return (app != null ? app : context).getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+    private static Map<String,String> read(SharedPreferences p, String key) {
+        Set<String> encoded = p.getStringSet(key, Collections.emptySet());
+        if (encoded == null || encoded.size() > MAX_RULES)
+            throw new IllegalStateException("Invalid saved content preferences");
+        Map<String,String> result = new LinkedHashMap<>();
+        for (String rule : encoded) {
+            String id = FeedMuteRules.ruleId(rule), name = FeedMuteRules.ruleName(rule);
+            // Reject duplicate IDs instead of depending on unordered Set iteration.
+            if (id == null || name == null || result.put(id, name) != null)
+                throw new IllegalStateException("Invalid saved content preferences");
+        }
+        return result;
+    }
+    private static Set<String> encode(Map<String,String> values) {
+        Set<String> encoded = new LinkedHashSet<>();
+        for (Map.Entry<String,String> value : values.entrySet())
+            encoded.add(FeedMuteRules.rule(value.getKey(), value.getValue()));
+        return encoded;
+    }
+    static synchronized Snapshot snapshot(Context context, String owner) {
+        if (FeedMuteRules.id(owner) == null || uncertainOwners.contains(owner)) return invalid();
+        try {
+            SharedPreferences p = prefs(context);
+            return p == null ? invalid()
+                : new Snapshot(true, read(p, "hidden_" + owner), read(p, "story_hidden_" + owner));
+        } catch (RuntimeException ignored) { storyPolicies.remove(owner); return invalid(); }
+    }
+    static synchronized boolean restartRequired(String owner) { return uncertainOwners.contains(owner); }
+    /** A broken Story key must not disable otherwise valid pre-existing feed exclusions. */
+    static synchronized Map<String,String> feedHidden(Context context, String owner) {
+        if (FeedMuteRules.id(owner) == null) return Collections.emptyMap();
+        if (uncertainOwners.contains(owner))
+            return confirmedFeedBeforeFailure.getOrDefault(owner, Collections.emptyMap());
+        try {
+            SharedPreferences p = prefs(context);
+            return p == null ? Collections.emptyMap()
+                : Collections.unmodifiableMap(read(p, "hidden_" + owner));
+        } catch (RuntimeException ignored) { return Collections.emptyMap(); }
+    }
+    static synchronized Set<String> hiddenIds(String owner, Target target) {
+        if (target == Target.FEED)
+            return Collections.unmodifiableSet(new HashSet<>(feedHidden(null, owner).keySet()));
+        Snapshot s = snapshot(null, owner);
+        if (!s.valid || target == null) return Collections.emptySet();
+        Set<String> ids = new HashSet<>(target == Target.STORY ? s.stories.keySet() : s.feed.keySet());
+        if (target == Target.BOTH) ids.retainAll(s.stories.keySet());
+        return Collections.unmodifiableSet(ids);
+    }
+    /** Hot native Story-item path. Only this class writes the account-scoped preference keys. */
+    static synchronized boolean hidesStory(String owner, String author) {
+        if (FeedMuteRules.id(owner) == null || FeedMuteRules.id(author) == null
+                || uncertainOwners.contains(owner)) return true;
+        try {
+            SharedPreferences p = prefs(null);
+            if (p == null) return true;
+            StoryPolicy policy = storyPolicies.get(owner);
+            if (policy == null || policy.store != p) {
+                policy = new StoryPolicy(p, read(p, "story_hidden_" + owner).keySet());
+                storyPolicies.put(owner, policy);
+                while (storyPolicies.size() > 8) storyPolicies.remove(storyPolicies.keySet().iterator().next());
+            }
+            return policy.ids.contains(author);
+        } catch (RuntimeException ignored) {
+            storyPolicies.remove(owner);
+            return true;
+        }
+    }
+    static synchronized boolean set(Context context, String owner, String id, String name,
+                                    Target target, boolean hide) {
+        String normalizedName = FeedMuteRules.name(name);
+        if (FeedMuteRules.id(owner) == null || FeedMuteRules.id(id) == null || target == null
+                || (hide && normalizedName == null) || uncertainOwners.contains(owner)) return false;
+        SharedPreferences p = null;
+        Map<String,String> previousFeed = null, previousStories = null;
+        boolean attempted = false;
+        try {
+            p = prefs(context);
+            if (p == null) return false;
+            // Read both before making an editor. A failed read must never overwrite saved choices.
+            previousFeed = read(p, "hidden_" + owner);
+            previousStories = read(p, "story_hidden_" + owner);
+            Map<String,String> feed = new LinkedHashMap<>(previousFeed);
+            Map<String,String> stories = new LinkedHashMap<>(previousStories);
+            if (target != Target.STORY && !change(feed, id, normalizedName, hide)) return false;
+            if (target != Target.FEED && !change(stories, id, normalizedName, hide)) return false;
+            if (feed.equals(previousFeed) && stories.equals(previousStories)) return true;
+            // BOTH is derived, never a third stored flag. Both maps share one transaction.
+            attempted = true;
+            storyPolicies.remove(owner);
+            if (write(p, owner, feed, stories)) return true;
+        } catch (RuntimeException ignored) { /* rollback below if commit may have changed memory */ }
+        if (attempted) {
+            // Android commit(false) can still update the in-process preference map.
+            // Restore both prior maps; if that cannot be confirmed, require a process restart.
+            uncertainOwners.add(owner);
+            confirmedFeedBeforeFailure.put(owner, Collections.unmodifiableMap(new LinkedHashMap<>(previousFeed)));
+            try {
+                if (write(p, owner, previousFeed, previousStories)) {
+                    uncertainOwners.remove(owner);
+                    confirmedFeedBeforeFailure.remove(owner);
+                }
+            } catch (RuntimeException ignored) { /* keep this owner's selections unavailable */ }
+        }
+        return false;
+    }
+    private static boolean change(Map<String,String> values, String id, String name, boolean hide) {
+        if (hide) {
+            if (values.size() >= MAX_RULES && !values.containsKey(id)) return false;
+            values.put(id, name);
+        } else values.remove(id);
+        return true;
+    }
+    private static boolean write(SharedPreferences p, String owner,
+                                 Map<String,String> feed, Map<String,String> stories) {
+        return p.edit().putStringSet("hidden_" + owner, encode(feed))
+            .putStringSet("story_hidden_" + owner, encode(stories)).commit();
+    }
+}

@@ -1,0 +1,55 @@
+{
+  "scope": "Source-only content controls; isolated native Story patch diagnostic, not a release build",
+  "timestamp_utc": "2026-11-30T20:55:28.063834+00:00",
+  "source_tests": {
+    "passed": 34,
+    "failed": 0,
+    "sha256": "f1096c49d374d0b7aebe0854c5d6f9b91980e46a7493ad514d819cf7d8b73264"
+  },
+  "release_gate_tests": {
+    "passed": 12,
+    "failed": 0,
+    "sha256": "d6aa174c91be5ca38def1ffdc1bc8ba7f5b9a1c7aaf42948159f764ddbd87726"
+  },
+  "compiled_sources": {
+    "java": 57,
+    "kotlin": 21
+  },
+  "source_sha256": {
+    "extensions/extension/src/main/java/com/feurstagram/extension/ScopedContentMutes.java": "e32f6a209e3454bcba9353723b893e4c830e531a375ac873cd7f877cc575b7ba",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ScopedFeedMutes.java": "81259cbc7b984133f340a360c107106abb6c11fd40ad6fcc4242e25a74c2a92e",
+    "extensions/extension/src/main/java/com/feurstagram/extension/StoryAccess.java": "dc947392f6d60462efe497791486c39af3dc1fc4d58be3f3193d8dea2123e8b3",
+    "extensions/extension/src/main/java/com/feurstagram/extension/StoryMuteFilter.java": "eb9c5f0bcf0f5b7ff16dbd16a7b3a0a8481c04c9ad2fc6d879bb332f657e36f1",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ResponseFilter.java": "fc95b3e748bbe8e4e07a150f6a149c728b5bf842f28f2d082420f0a56608e60e",
+    "extensions/extension/src/main/java/com/feurstagram/extension/RequestPolicy.java": "252ec5c0cd9e4e98726de200666eb211fba0225f72c70c32f61bce85847d60a3",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedMuteSettings.java": "355f8d35f6289d7b38201786dfd2de143caefbe626acd49003c46a0353470bfa",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FollowingAccountLoader.java": "e04b4b44f9e4963425effbad7a2b06190eea2fc6e58c3651462c87f05b2c98bc",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Settings.java": "d5413595d88b14f36ccbfe16b1dbabdc1f16fef15563c3bf449f1f98ec901ea1",
+    "extensions/extension/src/main/java/com/feurstagram/extension/StoriesTrayRow.java": "1abdaa3984e7e8a2ecd99b246011e1432db731007a7eac12a8ebde90ef8b93b6",
+    "patches/src/main/kotlin/com/feurstagram/patches/network/StoryExclusionsPatch.kt": "f8c7f3f590cf73bb1884ff0eff2178b7b0e891824fa825c76b20968191d2ed70"
+  },
+  "compiled_bundle_sha256": "ca21687c2b073949f7b498e0615ad1366e8eedb130f7a41f1cb3f20e37f5cc5b",
+  "diagnostic": {
+    "input_version": "Cabessa Social 0.1.6 / Instagram 456.0.0.53.78",
+    "input_sha256": "8853331a7899bd84eb3ad28e3b89379ee283f6706d34aa269055b45c8ece7752",
+    "metadata_adjustment": "Only compiled Constants.class package compatibility changed from com.instagram.android to com.dvircab.social in a scratch copy; production bundle unchanged.",
+    "applied_patches": [
+      "Account-scoped Story exclusions"
+    ],
+    "success": true,
+    "dex_mode": "FULL",
+    "signed": false,
+    "output_delivered": false,
+    "apk_sha256": "7696e326750cc1c0228030e26f457c90fdf1c157dad528295908b72cebc8ed1c",
+    "report_sha256": "a44fef3f4e0f54968834971a0cccfc8dac839ae84eaaaa715305b86bc0547211",
+    "log_sha256": "79ccf9baeeb495dde1f46d8cccb209c74a89dd7aea503b59a8d9b051bda49b1b"
+  },
+  "not_verified": [
+    "Complete patch set on the original stock APK",
+    "Android ART verification/runtime",
+    "Signed-in account or device",
+    "Already-decoded Story media revocation",
+    "New settings actual visual/TalkBack runtime",
+    "Signed release upgrade"
+  ]
+}

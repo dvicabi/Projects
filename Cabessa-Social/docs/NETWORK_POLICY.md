@@ -1,5 +1,7 @@
 # Fixed network policy
 
+> Current source work adds independent Feed/Story controls. See [content controls and verification limits](CONTENT_CONTROLS.md).
+
 > The following is historical documentation for the earlier implementation. For the 0.1.7 source-only changes, see [Following directory and per-account exclusions](FOLLOWING_DIRECTORY_017.md). The last signed APK remains 0.1.6.
 
 This fork keeps Instagram's native networking, account authentication, uploads,

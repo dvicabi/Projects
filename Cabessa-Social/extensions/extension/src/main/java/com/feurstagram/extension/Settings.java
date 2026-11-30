@@ -124,9 +124,9 @@ public final class Settings {
             row.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked()));
             sealGroup(activity, display);
 
-            LinearLayout feed = addSection(activity, page.content, label(activity, "Following feed", "פיד הנעקבים"));
-            LinearLayout mutes = makeRow(activity, feed, label(activity, "Manage hidden accounts", "ניהול חשבונות מוסתרים"),
-                    label(activity, "Choose whose posts to hide locally, without unfollowing.", "בחר ממי להסתיר פרסומים בלי לבטל מעקב."));
+            LinearLayout feed = addSection(activity, page.content, label(activity, "Content", "תוכן"));
+            LinearLayout mutes = makeRow(activity, feed, label(activity, "Manage my content", "ניהול התוכן שלי"),
+                    label(activity, "Hide feed posts, Stories, or both for each account you follow.", "בחר ממי להסתיר פוסטים בפיד, סטורי או את שניהם."));
             mutes.setOnClickListener(v -> FeedMuteSettings.show(activity));
             addChevron(mutes);
             sealGroup(activity, feed);

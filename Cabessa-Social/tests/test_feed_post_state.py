@@ -58,7 +58,7 @@ class FeedPostStateTests(unittest.TestCase):
     if name.endswith("MuteHarness.java"):continue
     p=Path(tmp)/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content);paths.append(str(p))
    harness=Path(tmp)/"PostHarness.java";harness.write_text(HARNESS);paths.append(str(harness))
-   paths += [str(SRC/n) for n in ["FeedMuteRules.java","ScopedFeedMutes.java","FeedAuthor.java","FeedPostKey.java","FeedDeliveryLedger.java","FeedPostState.java","FollowingMuteFilter.java","ReelDetails.java"]]
+   paths += [str(SRC/n) for n in ["FeedMuteRules.java","ScopedFeedMutes.java","ScopedContentMutes.java","FeedAuthor.java","FeedPostKey.java","FeedDeliveryLedger.java","FeedPostState.java","FollowingMuteFilter.java","ReelDetails.java"]]
    subprocess.run(["javac","-encoding","UTF-8","-d",tmp,*paths],check=True)
    subprocess.run(["java","-cp",tmp,"com.feurstagram.extension.PostHarness"],check=True)
 if __name__=="__main__":unittest.main()

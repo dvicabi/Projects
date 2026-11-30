@@ -17,6 +17,9 @@ public final class ResponseFilter {
     private static final Map<Object, FollowingMuteFilter> FOLLOWING =
             Collections.synchronizedMap(new WeakHashMap<Object, FollowingMuteFilter>());
 
+    private static final Map<Object, StoryMuteFilter> STORIES =
+            Collections.synchronizedMap(new WeakHashMap<Object, StoryMuteFilter>());
+
     // Replaced with direct, version-resolved field reads by the patch.
     static URI requestUri(Object request) { return null; }
     static int responseStatus(Object response) { return 0; }
@@ -27,7 +30,8 @@ public final class ResponseFilter {
     public static void captureOwner(Object request) {
         if(request==null)return;
         try {
-            if(!RequestPolicy.isTimeline(requestUri(request)))return;
+            URI uri=requestUri(request);
+            if(!RequestPolicy.isTimeline(uri)&&!RequestPolicy.isStoryDelivery(uri))return;
             String owner=FeedMuteRules.id(requestOwner(request));
             rememberOwner(request,owner);
         } catch(RuntimeException|LinkageError ignored) { rememberOwner(request,null); }
@@ -43,6 +47,7 @@ public final class ResponseFilter {
 
     public static void onResponse(Object dispatcher, Object response, Object request) {
         FOLLOWING.remove(dispatcher);
+        STORIES.remove(dispatcher);
         String owner = FeedMuteRules.id(OWNERS.remove(request));
         URI uri = requestUri(request);
         int status = responseStatus(response);
@@ -55,9 +60,11 @@ public final class ResponseFilter {
             RESPONSES.put(dispatcher, new JsonContentFilter(RequestPolicy.family(path, "/ads/graphql/")));
         } else {
             RESPONSES.remove(dispatcher);
-            // Only the native timeline response; profiles, Stories, DMs, login
-            // and all other surfaces keep their original bodies.
+            // Account-scoped policies apply only to exact content delivery
+            // families. DMs, login, uploads and native error bodies stay native.
             if (RequestPolicy.isTimeline(uri) && owner != null) FOLLOWING.put(dispatcher, new FollowingMuteFilter(owner));
+            else if (RequestPolicy.isStoryDelivery(uri) && owner != null)
+                STORIES.put(dispatcher, new StoryMuteFilter(owner, RequestPolicy.storyTarget(uri)));
         }
     }
 
@@ -65,10 +72,14 @@ public final class ResponseFilter {
         JsonContentFilter filter = RESPONSES.get(dispatcher);
         if (body == null) return null;
         if (filter != null) return filter.filter(body);
+        StoryMuteFilter story = STORIES.get(dispatcher);
+        if (story != null) return story.filter(body);
         FollowingMuteFilter following = FOLLOWING.get(dispatcher);
         return following == null ? body : following.filter(body);
     }
 
-    public static void onComplete(Object dispatcher) { RESPONSES.remove(dispatcher); FOLLOWING.remove(dispatcher); }
+    public static void onComplete(Object dispatcher) {
+        RESPONSES.remove(dispatcher); FOLLOWING.remove(dispatcher); STORIES.remove(dispatcher);
+    }
     public static void onError(Object dispatcher) { onComplete(dispatcher); }
 }

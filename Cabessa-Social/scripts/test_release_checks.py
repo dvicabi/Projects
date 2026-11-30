@@ -42,6 +42,12 @@ class ReleaseGateTests(unittest.TestCase):
     def test_complete_report_passes(self):
         self.assertEqual(set(check_report(good_report(), False)), REQUIRED_PATCHES)
 
+    def test_story_exclusion_patch_cannot_be_omitted_from_release(self):
+        report = good_report()
+        report["appliedPatches"].remove("Account-scoped Story exclusions")
+        with self.assertRaisesRegex(ValueError, "Account-scoped Story exclusions"):
+            check_report(report, False)
+
     def test_incomplete_or_unknown_report_fails(self):
         for report in ({}, {"appliedPatches": []}, {"appliedPatches": [], "failedPatches": []}):
             with self.subTest(report=report), self.assertRaises(ValueError):

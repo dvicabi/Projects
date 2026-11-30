@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased: per-account Feed and Story controls
+
+- Rename the existing management screen and entry points to Manage my content / ניהול התוכן שלי.
+- Add separate Feed and Story checkboxes plus a derived Both checkbox; a combined change commits both maps atomically.
+- Preserve account-scoped feed selections as feed only, stable author identity, hidden-list union, search and per-channel counts.
+- Detect failed Android commits that already changed memory; roll back both maps or mark that owner unavailable until process restart.
+- Filter exact Story delivery responses with request-owner isolation and guard cached native Story/highlight item access, including indexed placeholder paths.
+- Require the native Story exclusion patch in future release gates. Full signed/device acceptance remains deferred; no signed release APK.
+
 ## 0.1.8.1 — isolated Reel chrome and social actions (source only)
 
 - Edge-to-edge video, overlay controls, caption and author, progress, link share/copy and mute.

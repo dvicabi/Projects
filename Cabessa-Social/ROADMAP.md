@@ -9,6 +9,7 @@ iterations before a new APK. No external updater or temporary unlock mode.
 | 0.1.7 | Complete native Following directory and account-isolated selections | Source tests passed; native acceptance open |
 | 0.1.8 | Individual feed actions, manual viewed marks, isolated player controls | Source tests passed; native acceptance open |
 | 0.1.8.1 | Reels-style overlay, native like/unlike, save/unsave and text comment reading | Source verification; native application and actual server acceptance open |
+| Before the next release | Manage my content: per-account Feed / Story / Both selections, account-safe network filtering and cached native Story guards | Source and isolated-patch verification; exact-base integration and device acceptance open |
 | 0.1.8.2 | Complete single-video social actions: comment creation and replies, comment interactions, native Direct share, reporting and safe creator/profile routes | Inspect native contracts; single-media scope, no duplicate mutations or recommendation surface |
 | 0.1.8.3 | Feed reliability and navigation: all-following pagination/account switch, empty filtered pages, cached content, post/deep-link entry points | Explicit state, verified boundaries, no false completion |
 | 0.1.8.4 | Stability/security/privacy audit: login/2FA, notification paths, storage, lifecycle, resource limits, network and update identity | Audit and source gates; enumerate remaining device tests |

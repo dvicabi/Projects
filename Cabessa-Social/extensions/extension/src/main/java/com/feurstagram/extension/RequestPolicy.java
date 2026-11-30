@@ -36,6 +36,29 @@ final class RequestPolicy {
         return isInstagram(uri) && family(path(uri), "/feed/timeline/");
     }
 
+    /** Story delivery only: never receipts, uploads, DM threads or Reels. */
+    static boolean isStoryDelivery(URI uri) {
+        if (!isInstagram(uri)) return false;
+        String path = path(uri);
+        return endpoint(path, "/feed/reels_tray/") || endpoint(path, "/feed/reels_media/")
+                || endpoint(path, "/feed/reels_media_stream/")
+                || storyTarget(uri) != null;
+    }
+
+    private static boolean endpoint(String path, String exact) {
+        return path.equals(exact) || path.equals(exact.substring(0, exact.length() - 1));
+    }
+
+    /** A profile's selected Story request; IDs never come from unrelated query text. */
+    static String storyTarget(URI uri) {
+        if (!isInstagram(uri)) return null;
+        String path = path(uri), prefix = "/feed/user/", suffix = "/reel_media/";
+        if (path.endsWith("/reel_media")) path += "/";
+        if (!path.startsWith(prefix) || !path.endsWith(suffix)) return null;
+        String id = path.substring(prefix.length(), path.length() - suffix.length());
+        return id.matches("[0-9]{1,30}") ? id : null;
+    }
+
     /** Known Reel delivery paths, including a Reel opened on its own from a DM. */
     static boolean isReelDelivery(URI uri) {
         if (!isInstagram(uri)) return false;

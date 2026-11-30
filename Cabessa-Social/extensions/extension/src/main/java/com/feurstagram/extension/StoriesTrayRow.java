@@ -81,8 +81,8 @@ public final class StoriesTrayRow {
             following = CabessaUi.primaryButton(context,hebrew ? "פרסומים מהחברים" : "Friends' posts");
             following.setContentDescription(hebrew ? "פרסומים מהחברים, מהחדש לישן" : "Friends' posts, newest first");
             actions.addView(following,new LayoutParams(0,LayoutParams.WRAP_CONTENT,1f));
-            manage = CabessaUi.secondaryButton(context,hebrew ? "ניהול הפיד" : "Manage feed");
-            manage.setContentDescription(hebrew ? "ניהול הפיד והסתרת חשבונות" : "Manage feed and hidden accounts");
+            manage = CabessaUi.secondaryButton(context,hebrew ? "ניהול התוכן שלי" : "Manage my content");
+            manage.setContentDescription(hebrew ? "ניהול התוכן שלי, הסתרת פוסטים וסטורי לפי חשבון" : "Manage my content, hide posts and Stories by account");
             LayoutParams manageParams = new LayoutParams(LayoutParams.WRAP_CONTENT,LayoutParams.WRAP_CONTENT);
             manageParams.setMarginStart(CabessaUi.dp(context,8));
             actions.addView(manage,manageParams);

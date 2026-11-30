@@ -25,7 +25,7 @@ REQUIRED_PATCHES = {
     "Clone", "Content response filtering", "Feed item filtering",
     "Limit feed to following profiles", "Quoicouview mode", "Restart relay",
     "Notes tray", "Settings entry point", "Grayscale", "Preserve post caption",
-    "Single shared Reel player",
+    "Single shared Reel player", "Account-scoped Story exclusions",
 }
 FORBIDDEN_PATCHES = {"Debug bridge", "Install-packages permission", "Ghost mode", "Signature check bypass"}
 FORBIDDEN_CLASSES = tuple(
@@ -34,7 +34,7 @@ FORBIDDEN_CLASSES = tuple(
 )
 PLAYER_ACTIVITY = "com.feurstagram.extension.SingleReelActivity"
 FOLLOWING_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
-                     ("FollowingNative", "FollowingCallback", "FollowingAccountLoader", "FollowingDirectory", "ScopedFeedMutes", "FeedMuteSettings", "FeedPostActions", "FeedPostState", "FeedDeliveryLedger", "NativePostInfo", "ReelDetails", "ReelSocialNative", "ReelSocialState", "ReelSocialController", "ReelActionCallback", "ReelCommentPages")}
+                     ("FollowingNative", "FollowingCallback", "FollowingAccountLoader", "FollowingDirectory", "ScopedFeedMutes", "ScopedContentMutes", "StoryMuteFilter", "StoryAccess", "FeedMuteSettings", "FeedPostActions", "FeedPostState", "FeedDeliveryLedger", "NativePostInfo", "ReelDetails", "ReelSocialNative", "ReelSocialState", "ReelSocialController", "ReelActionCallback", "ReelCommentPages")}
 PLAYER_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
                   ("SingleReelActivity", "SingleReelHandoff", "SingleReelPlaybackState", "CabessaUi")}
 
