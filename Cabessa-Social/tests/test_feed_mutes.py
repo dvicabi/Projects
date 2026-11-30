@@ -73,7 +73,7 @@ class FeedMuteTests(unittest.TestCase):
    paths=[]
    for name,content in STUBS.items():
     p=Path(tmp)/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content);paths.append(str(p))
-   paths += [str(SRC/n) for n in ['FeedMuteRules.java','FeedMutes.java','ScopedFeedMutes.java','FeedAuthor.java','FollowingMuteFilter.java']]
+   paths += [str(SRC/n) for n in ['FeedMuteRules.java','FeedMutes.java','ScopedFeedMutes.java','FeedAuthor.java','FollowingMuteFilter.java','FeedPostKey.java','FeedPostState.java','FeedDeliveryLedger.java']]
    subprocess.run(['javac','-encoding','UTF-8','-d',tmp,*paths],check=True)
    data=''.join(f'{n} {base64.b64encode(raw).decode()}\n' for n,raw,_ in cases)
    result=subprocess.run(['java','-cp',tmp,'com.feurstagram.extension.MuteHarness'],input=data,text=True,capture_output=True)

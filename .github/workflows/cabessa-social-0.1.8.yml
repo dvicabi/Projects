@@ -1,0 +1,80 @@
+name: Cabessa Social 0.1.8 source verification (no release APK)
+on:
+  push:
+    branches: [cabessa-social-v0.1.8]
+    paths: ['Cabessa-Social/**', '.github/workflows/cabessa-social-0.1.8.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cabessa-social-v0.1.8
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: Cabessa-Social
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Select JDK 21 and rerun source gates
+        run: |
+          set -euo pipefail
+          test -n "${JAVA_HOME_21_X64:-}"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          python3 -m unittest discover -s tests -p 'test_*.py' -v
+          python3 -m unittest discover -s scripts -p 'test_release_checks.py' -v
+      - name: Install Android SDK and verified compiler dependencies
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-$RUNNER_TEMP/android-sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          mkdir -p "$ANDROID_HOME"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if test -z "$sdkmanager"; then
+            sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if ! test -x "$sdkmanager"; then
+              mkdir -p "$ANDROID_HOME/cmdline-tools" "$RUNNER_TEMP/cabessa-sdk-unpack"
+              curl --fail --location --retry 2 --connect-timeout 20 --max-time 480 --output "$RUNNER_TEMP/cabessa-cmdtools.zip" 'https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip'
+              unzip -q "$RUNNER_TEMP/cabessa-cmdtools.zip" -d "$RUNNER_TEMP/cabessa-sdk-unpack"
+              mv "$RUNNER_TEMP/cabessa-sdk-unpack/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            fi
+          fi
+          set +o pipefail
+          yes | "$sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          set -o pipefail
+          "$sdkmanager" --sdk_root="$ANDROID_HOME" --install 'platforms;android-35' 'build-tools;35.0.0'
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          mkdir -p tools
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess
+          lock = json.loads(pathlib.Path("scripts/manual_toolchain.json").read_text())
+          files = {"morphe_cli":"morphe-desktop-2.3.0-all.jar", "patches_library":"morphe-patches-library-2.3.0.jar", "gradle_distribution":"gradle-9.5.0-bin.zip"}
+          for key, name in files.items():
+              dest = pathlib.Path("tools") / name
+              subprocess.run(["curl", "--fail", "--location", "--retry", "2", "--connect-timeout", "20", "--max-time", "480", "--output", str(dest), lock[key]["url"]], check=True)
+              with dest.open("rb") as stream:
+                  actual = hashlib.file_digest(stream, "sha256").hexdigest()
+              if actual != lock[key]["sha256"]:
+                  raise SystemExit(f"Checksum mismatch: {name}")
+          PY
+          unzip -q tools/gradle-9.5.0-bin.zip -d tools
+          python3 scripts/build_bundle.py --check
+          python3 scripts/build_bundle.py
+      - name: Preserve verified compiled patch bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cabessa-social-0.1.8-compiled-patches
+          path: |
+            Cabessa-Social/patches/build/libs/cabessa-social-patches-0.1.8.mpp
+            Cabessa-Social/patches/build/libs/bundle-build-receipt.json
+          if-no-files-found: error
+          retention-days: 7

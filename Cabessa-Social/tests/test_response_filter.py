@@ -207,7 +207,7 @@ class ResponseFilterTests(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.build = Path(cls.tmp.name)
         src = ROOT / "extensions/extension/src/main/java/com/feurstagram/extension"
-        for name in ("JsonContentFilter.java", "Block.java", "ResponseFilter.java", "LimitFeed.java", "RequestPolicy.java", "SharedReelRequestGate.java", "FollowingMuteFilter.java", "FeedAuthor.java", "FeedMuteRules.java"):
+        for name in ("JsonContentFilter.java", "Block.java", "ResponseFilter.java", "LimitFeed.java", "RequestPolicy.java", "SharedReelRequestGate.java", "FollowingMuteFilter.java", "FeedAuthor.java", "FeedMuteRules.java", "FeedPostKey.java", "FeedDeliveryLedger.java"):
             text = (src / name).read_text()
             # Stand in for the two direct field-read bridges resolved by Morphe.
             text = text.replace("static URI requestUri(Object request) { return null; }",
@@ -220,6 +220,7 @@ class ResponseFilterTests(unittest.TestCase):
                                 "static String mediaProductType(Object media) { return media instanceof Harness.Media ? ((Harness.Media)media).product : null; }")
             (cls.build / name).write_text(text)
         (cls.build / "Harness.java").write_text(HARNESS)
+        (cls.build / "FeedPostState.java").write_text('package com.feurstagram.extension; class FeedPostState {static class Snapshot {boolean hides(String key){return false;}} static Snapshot snapshot(Object c,String owner){return new Snapshot();}}')
         (cls.build / "ScopedFeedMutes.java").write_text('package com.feurstagram.extension; class ScopedFeedMutes {static java.util.Set<String> hiddenIds(String owner){return FeedMutes.enabled && "100".equals(owner)?java.util.Collections.singleton("123"):java.util.Collections.emptySet();}}')
         (cls.build / "FeedMutes.java").write_text("package com.feurstagram.extension; class FeedMutes {static boolean enabled;static boolean observeAndHide(String id,String name){return enabled && \"123\".equals(id);}}")
         (cls.build / "Config.java").write_text("package com.feurstagram.extension; class Config {"

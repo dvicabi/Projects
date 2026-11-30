@@ -70,7 +70,7 @@ public final class LifecycleHarness {
   SingleReelPlaybackState p=visible(false);p.sourceStopped();p.prepared();
   check(!p.canStart(),"recreation or process restoration autoplayed");
   p.playRequested();check(p.canStart(),"restored player cannot be explicitly resumed");
-  p.pauseRequested();check(!p.canStart(),"manual pause ignored");
+  check(p.playbackRequested(),"play intent not exposed");p.pauseRequested();check(!p.canStart()&&!p.playbackRequested(),"manual pause ignored");
   p.mediaReleased();p.playRequested();check(!p.canStart(),"released decoder still counted as prepared");
   p.prepared();check(p.canStart(),"fresh decoder cannot play after explicit request");break;
  }
