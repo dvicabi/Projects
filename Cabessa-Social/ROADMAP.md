@@ -1,19 +1,28 @@
 # Cabessa Social development roadmap
 
-The last signed installation remains 0.1.6. Intermediate versions are source
-milestones, not installable APK releases. Preserve the signing identity; create
-the next signed APK at the 0.2.0 closed-beta gate for the owner's own acceptance
-testing, before 1.0.0. No automatic updater.
+The last signed installation is 0.1.6. Intermediate milestones are source
+development, not installable releases. The owner requested more critical quality
+iterations before a new APK. No external updater or temporary unlock mode.
 
 | Version | Scope | Gate |
 | --- | --- | --- |
-| 0.1.7 | Stability and complete Following directory; isolated account preferences; monotonic versionCode | Source checks; authenticated acceptance deferred |
-| 0.1.8 | Individual local feed actions, manual viewed marks, optional filter, player mute/attribution/link sharing | Source tests and compilation passed; native acceptance pending; no release APK |
-| 0.1.9 | Onboarding, independent branding, voluntary diagnostics, preference export/import | Source tests; no release APK |
-| 0.2.0 | Owner-only signed beta, then limited pilot subject to distribution review | Actual device acceptance |
-| 1.0.0 | Stable release | Fix pilot findings, security/privacy and distribution review |
+| 0.1.7 | Complete native Following directory and account-isolated selections | Source tests passed; native acceptance open |
+| 0.1.8 | Individual feed actions, manual viewed marks, isolated player controls | Source tests passed; native acceptance open |
+| 0.1.8.1 | Reels-style overlay, native like/unlike, save/unsave and text comment reading | Source verification; native application and actual server acceptance open |
+| 0.1.8.2 | Complete single-video social actions: comment creation and replies, comment interactions, native Direct share, reporting and safe creator/profile routes | Inspect native contracts; single-media scope, no duplicate mutations or recommendation surface |
+| 0.1.8.3 | Feed reliability and navigation: all-following pagination/account switch, empty filtered pages, cached content, post/deep-link entry points | Explicit state, verified boundaries, no false completion |
+| 0.1.8.4 | Stability/security/privacy audit: login/2FA, notification paths, storage, lifecycle, resource limits, network and update identity | Audit and source gates; enumerate remaining device tests |
+| 0.1.9 | Onboarding, independent branding, voluntary redacted diagnostics, preference export/import | No credentials in export; source checks |
+| 0.2.0 | Owner-only signed beta, only after preceding source milestones and exact-base patch application pass | Full install, live-account/device acceptance by owner |
+| 1.0.0 | Stable release after owner/pilot defects and distribution review | Actual device evidence, safety/privacy and distribution rights |
 
-Real login/2FA, push, deep links, upload and media routes, account switching,
-actual Following enumeration and chronological pagination, traffic, and
-coexistence with the official app remain mandatory acceptance cases. No source
-test or signed file alone establishes these behaviors.
+The isolated viewer must only operate on the explicitly selected Reel.
+A feature is not complete if it opens the native pageable viewer, audio/
+hashtag recommendation feed, silently enables a blocked surface, displays fake
+success, or works only with test doubles. Never create buttons without an
+implemented route. Native profile/navigation and comments must not allow a
+path back into unrestricted Reel scrolling. The signed beta is not guaranteed
+ready merely because compilation passes. Live login, 2FA, account switching,
+notifications, links, upload, media, real pagination, traffic and update
+compatibility are mandatory acceptance cases. Before sharing the modified
+proprietary APK, review the distribution rights and account risks.

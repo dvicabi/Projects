@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.8.1 — isolated Reel chrome and social actions (source only)
+
+- Edge-to-edge video, overlay controls, caption and author, progress, link share/copy and mute.
+- Native request builders for like/unlike, save/unsave, and text comments with explicit next-page loading.
+- Account/selected-media binding, one request at a time, server acknowledgement, no optimistic success or automatic mutation retries.
+- Recycled comment list, foreground checks, interruption cleanup, recreation without extra media.
+- Android versionCode 386214577. No signed or distributable APK.
+- Live-account behavior, native patch application, comment composition/replies, native Direct share and additional options remain unfinished.
+
 ## 0.1.8 — source development, no APK
 
 - Offer individual local hide and viewed/unviewed actions from the inspected main-feed overflow click. Original Instagram options remain accessible.
