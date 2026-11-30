@@ -39,6 +39,7 @@ final class FollowingAccountLoader implements Application.ActivityLifecycleCallb
         if(!current()){directory.fail("account_unavailable");changed.run();return;}
         directory.retry();running=true;changed.run();request();
     }
+    void refresh(){if(!closed&&!running&&current()){directory.reset();start();}}
     void stop(){if(!closed){cancelPending();running=false;changed.run();}}
     void close(){
         if(closed)return;

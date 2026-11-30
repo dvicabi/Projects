@@ -17,18 +17,18 @@ repeat-cursor detection. Limits (10000 accounts/1000 pages) prevent runaway
 requests. A limit, error, missing native account, or premature cancellation
 is labeled partial, not complete. Complete means the service returned no
 next cursor; it is not an independently verified count against the account.
-Search filters all loaded names; rendering is paged in sets of 50. No new
+Search filters all loaded names; rendering is paged in sets of 50. Refresh explicitly resets the directory, not the saved selections. No new
 follow, unfollow, native mute, bulk hide or account modification is made.
 Only individually selected directory entries can be hidden; hidden entries
 can be restored even if they no longer follow. Legacy selections are retained
 as read-only history and not automatically copied across accounts. Known stable
-legacy IDs are indicated on matching rows so the user can reselect individually.
+legacy IDs are indicated on matching rows so the user can reselect individually. Name-only legacy matches are labeled as unverified.
 
 The response filter snapshots the owner at native Tigon dispatch from the
 request-specific authentication object LX/03qk;.A04 → LX/03nv;.A01 →
 LX/03fe;.A02 (the native IG-U-DS-USER-ID getter). No authentication token is
 read. Missing or unrecognized ownership leaves the native timeline unchanged;
-it never uses a different active account's settings. The owner-specific local
+it never uses a different active account's settings. An auth identity that changes on a reused request is considered ambiguous. A failed preference read cannot overwrite existing selections. The owner-specific local
 selection set is snapshotted per response. Native cached content can still
 require refresh; oversized/unknown timeline items retain the prior conservative
 pass-through behavior. The native request owner path and actual Following

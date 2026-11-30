@@ -29,13 +29,21 @@ public final class ResponseFilter {
         try {
             if(!RequestPolicy.isTimeline(requestUri(request)))return;
             String owner=FeedMuteRules.id(requestOwner(request));
-            if(owner!=null)OWNERS.put(request,owner); else OWNERS.remove(request);
-        } catch(RuntimeException|LinkageError ignored) { OWNERS.remove(request); }
+            rememberOwner(request,owner);
+        } catch(RuntimeException|LinkageError ignored) { rememberOwner(request,null); }
+    }
+    private static void rememberOwner(Object request,String owner) {
+        String value=owner==null?"":owner;
+        synchronized(OWNERS){
+            // A reused request whose auth identity changes is ambiguous, not the new account.
+            String previous=OWNERS.get(request);
+            OWNERS.put(request,previous==null||previous.equals(value)?value:"");
+        }
     }
 
     public static void onResponse(Object dispatcher, Object response, Object request) {
         FOLLOWING.remove(dispatcher);
-        String owner = OWNERS.remove(request);
+        String owner = FeedMuteRules.id(OWNERS.remove(request));
         URI uri = requestUri(request);
         int status = responseStatus(response);
         if (status < 200 || status >= 300) {

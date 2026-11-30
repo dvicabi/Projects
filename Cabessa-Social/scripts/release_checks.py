@@ -33,6 +33,8 @@ FORBIDDEN_CLASSES = tuple(
     for name in ("DebugBridge", "UpdateChecker", "Ghost", "Timer", "TimerPill", "TimerSettings")
 )
 PLAYER_ACTIVITY = "com.feurstagram.extension.SingleReelActivity"
+FOLLOWING_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
+                     ("FollowingNative", "FollowingCallback", "FollowingAccountLoader", "FollowingDirectory", "ScopedFeedMutes", "FeedMuteSettings")}
 PLAYER_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
                   ("SingleReelActivity", "SingleReelHandoff", "SingleReelPlaybackState", "CabessaUi")}
 
@@ -116,9 +118,9 @@ def check_player_classes(apk: Path) -> None:
         for name in archive.namelist():
             if re.fullmatch(r"classes(?:\d+)?\.dex", name):
                 classes.update(dex_class_descriptors(archive.read(name)))
-    missing = PLAYER_CLASSES - classes
+    missing = (PLAYER_CLASSES | FOLLOWING_CLASSES) - classes
     if missing:
-        fail("Isolated player implementation missing from APK: " + ", ".join(sorted(missing)))
+        fail("Required player or following-directory implementation missing from APK: " + ", ".join(sorted(missing)))
 
 
 def fail(message: str) -> None:

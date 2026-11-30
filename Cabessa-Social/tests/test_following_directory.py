@@ -30,6 +30,7 @@ public class DirectoryHarness {
    check(big.append(big.cursor(),p,i==149?null:"p"+i),"many pages");
   }
   check(big.complete()&&big.size()==7500&&big.search("acct_7499").size()==1,"7500 without feed visit");
+  big.reset();check(!big.complete()&&!big.failed()&&big.size()==0&&big.cursor()==null,"refresh resets directory only");
  }
 }'''
 class FollowingDirectoryTests(unittest.TestCase):

@@ -42,7 +42,7 @@ final class FeedMuteSettings {
             page.content.addView(status);
             load=CabessaUi.primaryButton(a,tr(a,"Load all following","טען את כל הנעקבים"));
             page.content.addView(load);
-            load.setOnClickListener(v->{if(loader.running())loader.stop();else loader.start();});
+            load.setOnClickListener(v->{if(loader.running())loader.stop();else if(loader.directory.complete()){offset=0;loader.refresh();}else loader.start();});
             search=new EditText(a);search.setSingleLine(true);search.setHint(tr(a,"Search username","חיפוש שם משתמש"));
             search.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             search.setTextDirection(View.TEXT_DIRECTION_LTR);search.setTextColor(palette.text);search.setHintTextColor(palette.secondary);
@@ -72,16 +72,22 @@ final class FeedMuteSettings {
             FollowingDirectory d=loader.directory;
             Map<String,String> hidden=current?ScopedFeedMutes.hidden(a,loader.owner):Collections.emptyMap();
             Set<String> legacy=current?new HashSet<>(FeedMutes.hidden(a)):Collections.emptySet();
-            Set<String> oldIds=new HashSet<>();
-            for(String rule:legacy){String id=FeedMuteRules.ruleId(rule);if(id!=null)oldIds.add(id);}
+            Set<String> oldIds=new HashSet<>(),oldNames=new HashSet<>();
+            for(String rule:legacy){String id=FeedMuteRules.ruleId(rule);if(id!=null)oldIds.add(id);else if(FeedMuteRules.ruleName(rule)!=null)oldNames.add(FeedMuteRules.ruleName(rule));}
             String state=!current?tr(a,"Account unavailable. Reopen from the signed-in account.","החשבון אינו זמין. פתח מחדש מתוך החשבון המחובר."):
                 d.complete()?tr(a,"All pages received: ","כל העמודים שהשרת החזיר נטענו: ")+d.size():
                 loader.running()?tr(a,"Loading, not complete: ","טוען, הרשימה עדיין חלקית: ")+d.size():
                 d.failed()?tr(a,"Loading stopped. The list is partial: ","הטעינה נעצרה. הרשימה חלקית: ")+d.size():
                 tr(a,"Not complete. Load the following directory: ","הרשימה עדיין לא מלאה. טען את רשימת הנעקבים: ")+d.size();
             if(!legacy.isEmpty())state+="\n"+tr(a,"Old selections are preserved but must be selected again for this account.","בחירות קודמות נשמרו אך יש לבחור אותן מחדש עבור החשבון הזה.");
+            if(current&&d.failed()){
+                String reason=d.problem();
+                state+="\n"+("timeout".equals(reason)?tr(a,"Request timed out. You can retry.","תם זמן ההמתנה. ניתן לנסות שוב."):
+                    "request_failed".equals(reason)?tr(a,"The native request failed. No automatic retry.","הבקשה נכשלה. אין ניסיון אוטומטי נוסף."):
+                    tr(a,"The list could not be verified as complete.","לא ניתן היה לאמת שהרשימה מלאה."));
+            }
             status.setText(state);
-            load.setEnabled(current&&!d.complete());load.setText(loader.running()?tr(a,"Stop loading","עצור טעינה"):d.size()>0?tr(a,"Continue loading","המשך טעינה"):tr(a,"Load all following","טען את כל הנעקבים"));
+            load.setEnabled(current);load.setText(loader.running()?tr(a,"Stop loading","עצור טעינה"):d.complete()?tr(a,"Refresh list","רענן רשימה"):d.size()>0?tr(a,"Continue loading","המשך טעינה"):tr(a,"Load all following","טען את כל הנעקבים"));
             mode.setText(hiddenOnly?tr(a,"Show following","הצג נעקבים"):tr(a,"Show hidden accounts","הצג חשבונות מוסתרים"));
             List<FollowingDirectory.Account> result=new ArrayList<>();
             if(current&&hiddenOnly){
@@ -100,7 +106,7 @@ final class FeedMuteSettings {
             if(result.isEmpty())Settings.makeRow(a,rows,tr(a,hiddenOnly?"No matching hidden accounts":"No matching loaded accounts",hiddenOnly?"אין חשבונות מוסתרים מתאימים":"אין חשבונות מתאימים ברשימה שנטענה"),null);
             for(int i=offset;i<end;i++){
                 FollowingDirectory.Account account=result.get(i);boolean isHidden=hidden.containsKey(account.id);
-                String note=isHidden?tr(a,"Hidden from feed","מוסתר מהפיד"):oldIds.contains(account.id)?tr(a,"Previously selected","הוסתר בעבר"):null;
+                String note=isHidden?tr(a,"Hidden from feed","מוסתר מהפיד"):oldIds.contains(account.id)?tr(a,"Previously selected","הוסתר בעבר"):oldNames.contains(account.name)?tr(a,"Old username match; confirm identity","שם משתמש מבחירה קודמת; ודא שזה החשבון הנכון"):null;
                 LinearLayout row=Settings.makeRow(a,rows,"@"+account.name,note);
                 TextView name=(TextView)((LinearLayout)row.getChildAt(0)).getChildAt(0);
                 name.setTextDirection(View.TEXT_DIRECTION_LTR);name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);

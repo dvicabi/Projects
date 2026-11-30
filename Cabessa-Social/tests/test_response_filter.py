@@ -24,7 +24,7 @@ import java.net.URI;
 import java.nio.*;
 import java.util.*;
 public class Harness {
-    static class Request { URI uri; Request(String url) { uri = URI.create(url); } }
+    static class Request { URI uri; String owner="100"; Request(String url) { uri = URI.create(url); } }
     static class Response { int status; Response(int value) { status = value; } }
     static class Media { String product; Media(String value) { product = value; } }
     static byte[] data(String text) throws Exception { return text.getBytes("UTF-8"); }
@@ -138,6 +138,21 @@ public class Harness {
             ResponseFilter.onComplete(d);
             if (ResponseFilter.onBody(d,r,b) != b) throw new AssertionError("mute state leaked");
         }
+        // Snapshot per request, including late delivery after account switches.
+        for (int scenario=0;scenario<4;scenario++){
+            Request late=new Request("https://i.instagram.com/api/v1/feed/timeline/");
+            Object dispatch=new Object();
+            if(scenario==1)late.owner=null;
+            if(scenario!=2)ResponseFilter.captureOwner(late);
+            late.owner="200";
+            if(scenario==3)ResponseFilter.captureOwner(late);
+            ResponseFilter.onResponse(dispatch,new Response(200),late);
+            ByteBuffer result=ResponseFilter.onBody(dispatch,late,ByteBuffer.wrap(data(filteredInput)));
+            byte[] output=new byte[result.remaining()];result.get(output);
+            String expected=scenario==0?"{\"feed_items\":[],\"next_max_id\":\"keep\"}":filteredInput;
+            if(!expected.equals(new String(output,"UTF-8")))throw new AssertionError("account snapshot scenario "+scenario);
+            ResponseFilter.onComplete(dispatch);
+        }
         FeedMutes.enabled = false;
         Object ads = new Object();
         Request adRequest = new Request("https://i.instagram.com/api/v1/ads/graphql/");
@@ -198,7 +213,7 @@ class ResponseFilterTests(unittest.TestCase):
             text = text.replace("static URI requestUri(Object request) { return null; }",
                                 "static URI requestUri(Object request) { return ((Harness.Request)request).uri; }")
             text = text.replace("static String requestOwner(Object request) { return null; }",
-                                'static String requestOwner(Object request) { return "100"; }')
+                                'static String requestOwner(Object request) { return ((Harness.Request)request).owner; }')
             text = text.replace("static int responseStatus(Object response) { return 0; }",
                                 "static int responseStatus(Object response) { return ((Harness.Response)response).status; }")
             text = text.replace("static String mediaProductType(Object media) { return null; }",

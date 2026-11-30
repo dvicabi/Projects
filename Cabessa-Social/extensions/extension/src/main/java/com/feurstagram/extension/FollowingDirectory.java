@@ -18,6 +18,7 @@ final class FollowingDirectory {
     private int pages;
     private boolean complete,failed;
     private String problem;
+    void reset(){accounts.clear();cursors.clear();cursor=null;pages=0;complete=false;failed=false;problem=null;}
     String cursor(){return cursor;}
     int size(){return accounts.size();}
     boolean complete(){return complete;}

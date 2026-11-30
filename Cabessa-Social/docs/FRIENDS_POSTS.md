@@ -1,5 +1,7 @@
 # Friends' posts in 0.1.3
 
+> The following is historical documentation for the earlier implementation. For the 0.1.7 source-only changes, see [Following directory and per-account exclusions](FOLLOWING_DIRECTORY_017.md). The last signed APK remains 0.1.6.
+
 The combined Stories/messages home has an action labelled
 **פרסומים מהחברים · מהחדש לישן** (Friends' posts · newest first).
 It opens the existing native Following destination. The feed uses native

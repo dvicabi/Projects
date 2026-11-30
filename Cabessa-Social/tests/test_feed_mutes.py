@@ -7,8 +7,8 @@ STUBS={
 'android/content/SharedPreferences.java': '''package android.content; import java.util.*;
 public interface SharedPreferences {Set<String> getStringSet(String key,Set<String> fallback); Editor edit(); interface Editor {Editor putStringSet(String key,Set<String> value); boolean commit();}}''',
 'android/content/Context.java': '''package android.content; import java.util.*;
-public class Context {public static final int MODE_PRIVATE=0; public boolean fail=false; private final Map<String,Set<String>> values=new HashMap<>(); public Context getApplicationContext(){return this;}
-public SharedPreferences getSharedPreferences(String file,int mode){return new SharedPreferences(){public Set<String> getStringSet(String key,Set<String> fallback){return new HashSet<>(values.getOrDefault(file+key,fallback));} public Editor edit(){return new Editor(){String k;Set<String> v; public Editor putStringSet(String key,Set<String> value){k=file+key;v=new HashSet<>(value);return this;} public boolean commit(){if(fail)return false;values.put(k,v);return true;}};}};} }''',
+public class Context {public static final int MODE_PRIVATE=0; public boolean fail=false,readFail=false; private final Map<String,Set<String>> values=new HashMap<>(); public Context getApplicationContext(){return this;}
+public SharedPreferences getSharedPreferences(String file,int mode){return new SharedPreferences(){public Set<String> getStringSet(String key,Set<String> fallback){if(readFail)throw new IllegalStateException("read failed");return new HashSet<>(values.getOrDefault(file+key,fallback));} public Editor edit(){return new Editor(){String k;Set<String> v; public Editor putStringSet(String key,Set<String> value){k=file+key;v=new HashSet<>(value);return this;} public boolean commit(){if(fail)return false;values.put(k,v);return true;}};}};} }''',
 'com/feurstagram/extension/Config.java': '''package com.feurstagram.extension; class Config {static final android.content.Context context=new android.content.Context(); static android.content.Context getAppContext(){return context;}}''',
 'com/feurstagram/extension/MuteHarness.java': r'''package com.feurstagram.extension;
 import java.util.*;import java.nio.*;import java.io.*;import java.nio.charset.StandardCharsets;
@@ -43,6 +43,8 @@ public class MuteHarness {
   check(!ScopedFeedMutes.set(c,null,"12","renamed",true),"missing owner");
   c.fail=true;check(!ScopedFeedMutes.set(c,"100","50","keep",true),"scoped write failure");c.fail=false;
   check(!ScopedFeedMutes.hiddenIds("100").contains("50"),"failed write not applied");
+  c.readFail=true;check(!ScopedFeedMutes.set(c,"100","50","keep",true),"failed read blocks write");c.readFail=false;
+  check(ScopedFeedMutes.hiddenIds("100").containsAll(Arrays.asList("12","88")),"previous choices preserved");
   BufferedReader reader=new BufferedReader(new InputStreamReader(System.in));String line;
   while((line=reader.readLine())!=null){String[] parts=line.split(" ",2);int size=Integer.parseInt(parts[0]);byte[] bytes=Base64.getDecoder().decode(parts[1]);
    FollowingMuteFilter filter=new FollowingMuteFilter("100");ByteArrayOutputStream out=new ByteArrayOutputStream();

@@ -1,5 +1,7 @@
 # Cabessa Social 0.1.5 — החרגות מקומיות מפיד הנעקבים
 
+> The following is historical documentation for the earlier implementation. For the 0.1.7 source-only changes, see [Following directory and per-account exclusions](FOLLOWING_DIRECTORY_017.md). The last signed APK remains 0.1.6.
+
 **מצב: קוד מקור מעודכן, לא APK חתום.** מבוסס על 0.1.4 (כולל פתיחת Reel משיתוף בסטורי). לא נבדק במכשיר אמיתי.
 
 ## חוויית שימוש
