@@ -93,3 +93,15 @@ test doubles: current session identity, separate owner preferences, changes to
 a cached model's selection, own Stories, recognized/unknown types, invalid
 preferences and wrapper paths. It does not execute the native pager or prove
 that generated smali verifies on Android.
+
+## Emitted DEX verification
+
+The final isolated diagnostic applied the Story exclusion patch and rebuilt all
+DEX files successfully. Independent inspection of that output confirmed all
+seven guard prefixes, register ranges and original-method branches, and all five
+implemented public static native bridges. It also checked the native placeholder
+constructor call and the live-session hasEnded/getUserId sequence. The scratch
+bundle changed only package compatibility metadata for the already-cloned 0.1.6
+input; production compatibility remains unchanged. See the
+[structured verification record](STORY_NATIVE_DEX_VERIFICATION.json).
+This is emitted-bytecode inspection, not an ART or signed-in runtime test.

@@ -1,0 +1,152 @@
+{
+  "result": "passed",
+  "scope": "Final rebuilt unsigned diagnostic APK DEX inspection; not Android ART or device execution",
+  "diagnostic_apk_sha256": "7696e326750cc1c0228030e26f457c90fdf1c157dad528295908b72cebc8ed1c",
+  "diagnostic_apk_bytes": 175939785,
+  "dex_files": 22,
+  "production_bundle_sha256": "ca21687c2b073949f7b498e0615ad1366e8eedb130f7a41f1cb3f20e37f5cc5b",
+  "diagnostic_bundle_sha256": "73db30d8a84e8b3a50be29b83a9d23f6d9896c2e59b878c716652ac10a68198e",
+  "diagnostic_changed_bundle_entries": [
+    "com/feurstagram/patches/shared/Constants.class"
+  ],
+  "applied_patches": [
+    "Account-scoped Story exclusions"
+  ],
+  "guard_count": 7,
+  "guards": [
+    {
+      "class": "LX/04nc;",
+      "method": "A0c",
+      "descriptor": "(Lcom/instagram/common/session/UserSession;)Ljava/util/List;",
+      "predicate": "hides",
+      "registers": 29,
+      "parameter_register_start": 27,
+      "invoke_range_count": 2,
+      "native_branch_instruction_index": 6,
+      "hidden_return_verified": true
+    },
+    {
+      "class": "LX/04nc;",
+      "method": "A0K",
+      "descriptor": "(Lcom/instagram/common/session/UserSession;)Lcom/instagram/model/reels/ReelItem;",
+      "predicate": "hides",
+      "registers": 5,
+      "parameter_register_start": 3,
+      "invoke_range_count": 2,
+      "native_branch_instruction_index": 5,
+      "hidden_return_verified": true
+    },
+    {
+      "class": "LX/04nc;",
+      "method": "A0L",
+      "descriptor": "(Lcom/instagram/common/session/UserSession;I)Lcom/instagram/model/reels/ReelItem;",
+      "predicate": "hides",
+      "registers": 4,
+      "parameter_register_start": 1,
+      "invoke_range_count": 2,
+      "native_branch_instruction_index": 7,
+      "hidden_return_verified": true
+    },
+    {
+      "class": "LX/04nc;",
+      "method": "DmK",
+      "descriptor": "(Lcom/instagram/common/session/UserSession;)Ljava/lang/String;",
+      "predicate": "hides",
+      "registers": 8,
+      "parameter_register_start": 6,
+      "invoke_range_count": 2,
+      "native_branch_instruction_index": 5,
+      "hidden_return_verified": true
+    },
+    {
+      "class": "LX/05nl;",
+      "method": "A0D",
+      "descriptor": "(Lcom/instagram/common/session/UserSession;)Lcom/instagram/model/reels/ReelItem;",
+      "predicate": "hidesWrapper",
+      "registers": 4,
+      "parameter_register_start": 2,
+      "invoke_range_count": 2,
+      "native_branch_instruction_index": 5,
+      "hidden_return_verified": true
+    },
+    {
+      "class": "LX/05nl;",
+      "method": "A0E",
+      "descriptor": "(Lcom/instagram/common/session/UserSession;)Lcom/instagram/model/reels/ReelItem;",
+      "predicate": "hidesWrapper",
+      "registers": 4,
+      "parameter_register_start": 2,
+      "invoke_range_count": 2,
+      "native_branch_instruction_index": 5,
+      "hidden_return_verified": true
+    },
+    {
+      "class": "LX/05nl;",
+      "method": "A0F",
+      "descriptor": "(Lcom/instagram/common/session/UserSession;I)Lcom/instagram/model/reels/ReelItem;",
+      "predicate": "hidesWrapper",
+      "registers": 4,
+      "parameter_register_start": 1,
+      "invoke_range_count": 2,
+      "native_branch_instruction_index": 5,
+      "hidden_return_verified": true
+    }
+  ],
+  "bridge_count": 5,
+  "bridges": [
+    {
+      "method": "nativeType",
+      "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+      "registers": 2,
+      "instruction_count": 9,
+      "native_reference": "LX/04nc;->A0XLX/04nh;",
+      "nonstub": true
+    },
+    {
+      "method": "nativeAuthorId",
+      "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+      "registers": 2,
+      "instruction_count": 11,
+      "native_reference": "LX/04nc;->A0P()Lcom/instagram/user/model/User;",
+      "nonstub": true
+    },
+    {
+      "method": "nativeOwner",
+      "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+      "registers": 2,
+      "instruction_count": 11,
+      "native_reference": "Lcom/instagram/common/session/UserSession;->getUserId()Ljava/lang/String;",
+      "nonstub": true
+    },
+    {
+      "method": "nativeModel",
+      "descriptor": "(Ljava/lang/Object;)Ljava/lang/Object;",
+      "registers": 2,
+      "instruction_count": 7,
+      "native_reference": "LX/05nl;->A0bLX/04nc;",
+      "nonstub": true
+    },
+    {
+      "method": "nativePlaceholder",
+      "descriptor": "(Ljava/lang/Object;)Ljava/lang/Object;",
+      "registers": 7,
+      "instruction_count": 15,
+      "native_reference": "Lcom/instagram/model/reels/ReelItem;-><init>(Lcom/instagram/user/model/User;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;)V",
+      "nonstub": true
+    }
+  ],
+  "placeholder_constructor_registers": [
+    5,
+    0,
+    1,
+    2,
+    3
+  ],
+  "native_session_has_ended_check": true,
+  "guard_predicate_uses_implemented_native_owner": true,
+  "limitations": [
+    "No Android ART bytecode verifier run",
+    "No native pager, decoder, signed-in account or server execution",
+    "No guarantee for unknown model/session/author identities or already-decoded retained media"
+  ]
+}

@@ -51,5 +51,25 @@
     "Already-decoded Story media revocation",
     "New settings actual visual/TalkBack runtime",
     "Signed release upgrade"
-  ]
+  ],
+  "native_dex_structure": {
+    "result": "passed",
+    "guards": 7,
+    "implemented_native_bridges": 5,
+    "report": "STORY_NATIVE_DEX_VERIFICATION.json",
+    "report_sha256": "eeadd3c2d8bc2d89af33880ce1d2c6ad289920267905550b09ecf1dd618a9e44"
+  },
+  "github_ci": {
+    "source_commit": "67b9f8f3a60abab9957ff1e2783fad31492c41ef",
+    "run_id": 46511321362,
+    "job_id": 142175091269,
+    "url": "https://github.com/dvicabi/Projects/actions/runs/46511321362",
+    "conclusion": "success",
+    "source_tests_passed": 34,
+    "release_gate_tests_passed": 12,
+    "java_sources_compiled": 57,
+    "kotlin_sources_compiled": 21,
+    "artifact_id": 15423232739,
+    "artifact_archive_sha256": "0ad9dfc179455dc2dedc65494f3acfea274acfd48f57b869bed15c245a1991f9"
+  }
 }
