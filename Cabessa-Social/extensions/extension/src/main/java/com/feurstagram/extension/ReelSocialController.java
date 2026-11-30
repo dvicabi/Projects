@@ -9,7 +9,7 @@ import java.util.*;
 /** Holds the exact authenticated native session/media only in memory. */
 final class ReelSocialController {
     private final Object session,media;
-    private final String owner,selected;
+    private final String owner,selected,canonical;
     final ReelSocialState state;
     final ReelCommentPages commentPages=new ReelCommentPages();
     final String caption;
@@ -23,8 +23,8 @@ final class ReelSocialController {
     private boolean closed;
     private String error;
     private boolean mutationUncertain;
-    private ReelSocialController(Object session,Object media,String owner,String selected){
-        this.session=session;this.media=media;this.owner=owner;this.selected=selected;
+    private ReelSocialController(Object session,Object media,String owner,String selected,String canonical){
+        this.session=session;this.media=media;this.owner=owner;this.selected=selected;this.canonical=canonical;
         state=new ReelSocialState(ReelSocialNative.liked(media),ReelSocialNative.saved(media),ReelSocialNative.likes(media));
         String text=ReelSocialNative.caption(media);caption=text==null?"":text.length()>4000?text.substring(0,4000):text;
         Integer count=ReelSocialNative.comments(media);commentCount=count!=null&&count>=0?count:null;
@@ -32,8 +32,11 @@ final class ReelSocialController {
     static ReelSocialController create(Object session,Object media,String selected){
         try{
             String owner=FeedMuteRules.id(FollowingNative.owner(session));
-            if(owner==null||!Block.isReelMedia(media)||!SharedReelRequestGate.sameMediaId(selected,SharedReelLoader.nativeMediaId(media)))return null;
-            return new ReelSocialController(session,media,owner,selected);
+            String id=SharedReelLoader.nativeMediaId(media);
+            String canonical=FeedPostKey.of(id,NativePostInfo.authorId(media));
+            if(owner==null||canonical==null||!Block.isReelMedia(media)
+                ||!SharedReelRequestGate.sameMediaId(selected,canonical))return null;
+            return new ReelSocialController(session,media,owner,selected,canonical);
         }catch(RuntimeException|LinkageError ignored){return null;}
     }
     void attach(SingleReelActivity activity){host=new WeakReference<>(activity);}
@@ -44,7 +47,8 @@ final class ReelSocialController {
             Activity origin=a.socialOrigin();
             return origin!=null&&Activities.isUsable(origin)&&session==FollowingNative.session(origin)
                 &&owner.equals(FollowingNative.owner(session))
-                &&SharedReelRequestGate.sameMediaId(selected,SharedReelLoader.nativeMediaId(media));
+                &&canonical.equals(FeedPostKey.of(SharedReelLoader.nativeMediaId(media),NativePostInfo.authorId(media)))
+                &&SharedReelRequestGate.sameMediaId(selected,canonical);
         }catch(RuntimeException|LinkageError error){return false;}
     }
     String error(){return error;}
