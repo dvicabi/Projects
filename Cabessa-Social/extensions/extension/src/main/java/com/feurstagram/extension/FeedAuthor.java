@@ -6,8 +6,8 @@ import java.util.Map;
 
 /** Recognize only the owner of a top-level timeline post, never tagged or carousel users. */
 final class FeedAuthor {
-    final String id, username;
-    private FeedAuthor(String id, String username) { this.id = id; this.username = username; }
+    final String id, username, postKey;
+    private FeedAuthor(String id,String username,String postKey){this.id=id;this.username=username;this.postKey=postKey;}
 
     static FeedAuthor fromItem(byte[] bytes) {
         try {
@@ -26,7 +26,10 @@ final class FeedAuthor {
             String id = FeedMuteRules.id(string(user.get("pk")));
             if (id == null) id = FeedMuteRules.id(string(user.get("pk_id")));
             if (id == null) id = FeedMuteRules.id(string(user.get("id")));
-            return name == null ? null : new FeedAuthor(id, name);
+            String rawId=string(media.get("id")),rawPk=string(media.get("pk"));
+            String key=FeedPostKey.of(rawId!=null?rawId:rawPk,id);
+            if(rawId!=null&&rawPk!=null&&!java.util.Objects.equals(key,FeedPostKey.of(rawPk,id)))key=null;
+            return name==null?null:new FeedAuthor(id,name,key);
         } catch (RuntimeException ignored) { return null; }
     }
     private static String string(Object v) { return v instanceof String ? (String) v : null; }

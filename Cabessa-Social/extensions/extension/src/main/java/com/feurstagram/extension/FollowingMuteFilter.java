@@ -10,7 +10,11 @@ import java.nio.ByteBuffer;
  */
 final class FollowingMuteFilter {
     private final java.util.Set<String> hiddenIds;
-    FollowingMuteFilter(String owner) { hiddenIds = ScopedFeedMutes.hiddenIds(owner); }
+    private final String owner;
+    private final FeedPostState.Snapshot viewed;
+    FollowingMuteFilter(String owner){
+        this.owner=owner;hiddenIds=ScopedFeedMutes.hiddenIds(owner);viewed=FeedPostState.snapshot(null,owner);
+    }
     private static final int MAX_ITEM = 1024 * 1024;
     private int depth;
     private boolean started, passthrough, quoted, escaped, keyString, wantKey, wantValue;
@@ -79,7 +83,8 @@ final class FollowingMuteFilter {
         if (!streaming) {
             byte[] bytes=item.toByteArray();
             FeedAuthor author=FeedAuthor.fromItem(bytes);
-            if(author==null || !hiddenIds.contains(author.id)) {
+            if(author==null || (!hiddenIds.contains(author.id)&&!viewed.hides(author.postKey))) {
+                if(author!=null)FeedDeliveryLedger.remember(owner,author.postKey,author.id);
                 prefix(out); out.write(bytes,0,bytes.length);
             }
         }
