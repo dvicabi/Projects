@@ -28,8 +28,14 @@ public final class SingleReelPlayer {
         try { candidate = SingleReelSource.authorizedCdnUrl(mediaVideoUrl(media)); }
         catch (Throwable ignored) { candidate = null; }
         final String source = candidate;
-        if (Looper.myLooper() == Looper.getMainLooper()) present(context, source);
-        else MAIN.post(() -> present(context, source));
+        String creator=null,shortcode=null;
+        if(source!=null)try{
+            creator=ReelDetails.author(NativePostInfo.authorName(media));
+            shortcode=ReelDetails.code(NativePostInfo.shortcode(media));
+        }catch(RuntimeException|LinkageError ignored){}
+        final String name=creator,code=shortcode;
+        if(Looper.myLooper()==Looper.getMainLooper())present(context,source,name,code);
+        else MAIN.post(()->present(context,source,name,code));
         return true;
     }
 
@@ -38,10 +44,11 @@ public final class SingleReelPlayer {
         else MAIN.post(() -> present(context, null));
     }
 
-    private static void present(Context context, String source) {
-        Activity activity = Activities.forContext(context);
-        if (activity instanceof SingleReelActivity) ((SingleReelActivity) activity).presentSource(source);
-        else launch(context, source);
+    private static void present(Context context,String source){present(context,source,null,null);}
+    private static void present(Context context,String source,String author,String code){
+        Activity activity=Activities.forContext(context);
+        if(activity instanceof SingleReelActivity)((SingleReelActivity)activity).presentSource(source,author,code);
+        else launch(context,source,null,author,code);
     }
 
     /** Launch the opaque loading screen before any asynchronous media lookup. */
@@ -58,13 +65,18 @@ public final class SingleReelPlayer {
         launch(context, source, null);
     }
 
-    private static void launch(Context context, String source, SingleReelHandoff.Selection selection) {
+    private static void launch(Context context,String source,SingleReelHandoff.Selection selection){
+        launch(context,source,selection,null,null);
+    }
+    private static void launch(Context context,String source,SingleReelHandoff.Selection selection,String author,String code){
         Activity origin = Activities.forContext(context);
         if (!Activities.hasWindow(origin) || launchPending != null) return;
         SingleReelHandoff handoff = SingleReelHandoff.begin(origin);
         if (selection != null) handoff.setSelection(selection.session, selection.mediaId);
         Intent intent = new Intent(origin, SingleReelActivity.class);
-        intent.putExtra(SingleReelActivity.EXTRA_SOURCE, source);
+        intent.putExtra(SingleReelActivity.EXTRA_SOURCE,source);
+        intent.putExtra(SingleReelActivity.EXTRA_AUTHOR,ReelDetails.author(author));
+        intent.putExtra(SingleReelActivity.EXTRA_CODE,ReelDetails.code(code));
         intent.putExtra(SingleReelActivity.EXTRA_HANDOFF, handoff.id);
         intent.putExtra(SingleReelActivity.EXTRA_LOOKUP, selection != null);
         launchPending = handoff;

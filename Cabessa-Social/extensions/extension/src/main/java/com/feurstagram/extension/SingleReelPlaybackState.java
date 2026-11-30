@@ -22,6 +22,7 @@ final class SingleReelPlaybackState {
     }
     void prepared() { prepared = true; }
     void mediaReleased() { prepared = false; }
+    boolean playbackRequested() { return wantsPlayback; }
     void playRequested() { wantsPlayback = true; }
     void pauseRequested() { wantsPlayback = false; }
     void fail() { failed = true; wantsPlayback = false; }

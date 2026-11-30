@@ -136,7 +136,7 @@ public final class CabessaUi {
         return shape;
     }
 
-    public enum Icon { CLOSE, PLAY, PAUSE, REPLAY, CHEVRON, SLIDERS, EYE_OFF, CHECK }
+    public enum Icon { CLOSE, PLAY, PAUSE, REPLAY, CHEVRON, SLIDERS, EYE_OFF, CHECK, SOUND_ON, SOUND_OFF, SHARE }
 
     public static ImageButton iconButton(Context context, Icon icon, String description, boolean onDark) {
         Palette palette = onDark ? DARK : colors(context);
@@ -253,6 +253,22 @@ public final class CabessaUi {
                     path.moveTo(21, 12); path.cubicTo(16, 20, 8, 20, 3, 12);
                     canvas.drawPath(path, paint);
                     canvas.drawLine(4, 4, 20, 20, paint);
+                    break;
+                case SOUND_ON:
+                case SOUND_OFF:
+                    path.moveTo(3,9);path.lineTo(7,9);path.lineTo(12,5);path.lineTo(12,19);path.lineTo(7,15);path.lineTo(3,15);path.close();
+                    canvas.drawPath(path,paint);
+                    if(icon==Icon.SOUND_OFF){
+                        canvas.drawLine(16,9,21,15,paint);canvas.drawLine(21,9,16,15,paint);
+                    }else{
+                        rect.set(9,7,19,17);canvas.drawArc(rect,-50,100,false,paint);
+                        rect.set(6,3,23,21);canvas.drawArc(rect,-50,100,false,paint);
+                    }
+                    break;
+                case SHARE:
+                    canvas.drawLine(12,15,12,3,paint);
+                    canvas.drawLine(7,8,12,3,paint);canvas.drawLine(17,8,12,3,paint);
+                    path.moveTo(4,11);path.lineTo(4,20);path.lineTo(20,20);path.lineTo(20,11);canvas.drawPath(path,paint);
                     break;
                 case CHECK:
                     path.moveTo(5, 12); path.lineTo(10, 17); path.lineTo(19, 7);

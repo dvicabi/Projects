@@ -2,6 +2,7 @@ package com.feurstagram.extension;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Matrix;
@@ -30,6 +31,8 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.widget.Toast;
+import android.text.TextUtils;
 
 import java.util.Collections;
 import java.util.Locale;
@@ -39,6 +42,12 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     static final String EXTRA_SOURCE = "com.feurstagram.extension.REEL_SOURCE";
     static final String EXTRA_HANDOFF = "com.feurstagram.extension.REEL_HANDOFF";
     static final String EXTRA_LOOKUP = "com.feurstagram.extension.REEL_LOOKUP";
+    static final String EXTRA_AUTHOR = "com.feurstagram.extension.REEL_AUTHOR";
+    static final String EXTRA_CODE = "com.feurstagram.extension.REEL_CODE";
+    private String author,code;
+    private boolean muted;
+    private TextView creatorLabel;
+    private ImageButton shareButton,muteButton;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final AudioAttributes audioAttributes = new AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build();
@@ -76,10 +85,13 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         super.onCreate(saved);
         state = new SingleReelPlaybackState(saved == null);
         source = SingleReelSource.authorizedCdnUrl(getIntent().getStringExtra(EXTRA_SOURCE));
+        author=source==null?null:ReelDetails.author(getIntent().getStringExtra(EXTRA_AUTHOR));
+        code=source==null?null:ReelDetails.code(getIntent().getStringExtra(EXTRA_CODE));
         lookupPending = source == null && getIntent().getBooleanExtra(EXTRA_LOOKUP, false);
         if (saved != null) {
             savedPosition = Math.max(0, saved.getLong("position", 0));
             finished = saved.getBoolean("finished", false);
+            muted=saved.getBoolean("muted",false);
         }
         createContent();
         audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
@@ -102,12 +114,17 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     }
 
     /** Native request completion updates this same opaque screen, never launches another one. */
-    void presentSource(String candidate) {
+    void presentSource(String candidate){presentSource(candidate,null,null);}
+    void presentSource(String candidate,String creator,String shortcode){
         if (failed || isFinishing()) return;
         lookupPending = false;
         source = SingleReelSource.authorizedCdnUrl(candidate);
         // Only the signed CDN URL may survive Activity recreation. The native
         // session and pending request are never placed in Intent/saved state.
+        author=source==null?null:ReelDetails.author(creator);
+        code=source==null?null:ReelDetails.code(shortcode);
+        getIntent().putExtra(EXTRA_AUTHOR,author);getIntent().putExtra(EXTRA_CODE,code);
+        updateDetails();
         getIntent().putExtra(EXTRA_SOURCE, source);
         getIntent().putExtra(EXTRA_LOOKUP, false);
         if (source == null) fail(false);
@@ -125,7 +142,15 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = label(text("סרטון משותף", "Shared video"), 17);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        header.addView(title, new LinearLayout.LayoutParams(0, dp(56), 1));
+        LinearLayout headings=new LinearLayout(this);headings.setOrientation(LinearLayout.VERTICAL);
+        headings.setGravity(Gravity.CENTER_VERTICAL);headings.setMinimumHeight(dp(56));
+        title.setSingleLine(true);title.setEllipsize(TextUtils.TruncateAt.END);headings.addView(title);
+        creatorLabel=label("",13);creatorLabel.setTextColor(0xffa8a8a8);creatorLabel.setTextDirection(View.TEXT_DIRECTION_LTR);
+        creatorLabel.setSingleLine(true);creatorLabel.setEllipsize(TextUtils.TruncateAt.END);headings.addView(creatorLabel);
+        header.addView(headings,new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
+        shareButton=CabessaUi.iconButton(this,CabessaUi.Icon.SHARE,text("שיתוף קישור לסרטון","Share video link"),true);
+        shareButton.setOnClickListener(v->share());header.addView(shareButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        updateDetails();
         ImageButton close = CabessaUi.iconButton(this, CabessaUi.Icon.CLOSE, text("סגירה", "Close"), true);
         close.setOnClickListener(v -> finish());
         header.addView(close, new LinearLayout.LayoutParams(dp(48), dp(48)));
@@ -187,8 +212,17 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         elapsed.setTextColor(0xffa8a8a8);
         elapsed.setTextDirection(View.TEXT_DIRECTION_LTR);
         controls.addView(elapsed, new LinearLayout.LayoutParams(0, dp(48), 1));
+        muteButton=CabessaUi.iconButton(this,CabessaUi.Icon.SOUND_ON,text("השתקה","Mute"),true);
+        muteButton.setOnClickListener(v->{
+            if(!prepared||player==null||failed)return;
+            muted=!muted;applyVolume();updateMute();
+        });
+        controls.addView(muteButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        updateMute();
         playback = CabessaUi.primaryButton(this, text("ניגון", "Play"), true);
         playback.setEnabled(false);
+        texture.setContentDescription(text("תצוגת הסרטון. לחיצה להשהיה או ניגון","Video. Tap to pause or play"));
+        texture.setOnClickListener(v->toggle());
         playback.setOnClickListener(v -> toggle());
         controls.addView(playback, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(controls);
@@ -272,6 +306,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         rememberPosition();
         saved.putLong("position", savedPosition);
         saved.putBoolean("finished", finished);
+        saved.putBoolean("muted",muted);
         saved.putBoolean("sourceStopped", state.hasStoppedSource());
         super.onSaveInstanceState(saved);
     }
@@ -312,6 +347,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
                 handler.removeCallbacks(prepareTimeout);
                 prepared = true;
                 state.prepared();
+                applyVolume();if(failed)return;updateMute();
                 loading.setVisibility(View.GONE);
                 status.setVisibility(finished ? View.VISIBLE : View.GONE);
                 if (finished) status.setText(text("הסרטון הסתיים", "Video finished"));
@@ -398,7 +434,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     private void toggle() {
         if (!prepared || player == null || failed) return;
         try {
-            if (player.isPlaying()) {
+            if (state.playbackRequested()) {
                 state.pauseRequested();
                 pauseMedia();
             } else {
@@ -406,6 +442,33 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
                 maybeStart();
             }
         } catch (IllegalStateException ignored) { fail(false); }
+    }
+
+    private void updateDetails(){
+        if(creatorLabel!=null){creatorLabel.setText(author==null?"":"@"+author);creatorLabel.setVisibility(author==null?View.GONE:View.VISIBLE);}
+        if(shareButton!=null)shareButton.setVisibility(source!=null&&ReelDetails.shareUrl(code)!=null&&!failed?View.VISIBLE:View.GONE);
+    }
+    private void updateMute(){
+        if(muteButton==null)return;
+        CabessaUi.setIcon(muteButton,muted?CabessaUi.Icon.SOUND_OFF:CabessaUi.Icon.SOUND_ON,true);
+        muteButton.setContentDescription(muted?text("בטל השתקה","Unmute"):text("השתקה","Mute"));
+        muteButton.setEnabled(prepared&&!failed);
+    }
+    private void applyVolume(){
+        if(player==null||!prepared)return;
+        try{float volume=muted?0f:1f;player.setVolume(volume,volume);}
+        catch(IllegalStateException error){fail(false);}
+    }
+    private void share(){
+        String link=ReelDetails.shareUrl(code);
+        if(link==null||source==null||failed||!hasWindowFocus()||isFinishing())return;
+        state.pauseRequested();pauseMedia();
+        try{
+            Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,link);
+            startActivity(Intent.createChooser(send,text("שיתוף קישור","Share link")));
+        }catch(RuntimeException error){
+            Toast.makeText(this,text("לא ניתן לשתף כרגע","Unable to share right now"),Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void seekPosition(long position) {
@@ -469,6 +532,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         if (failed) return;
         failed = true;
         state.fail();
+        updateDetails();
         releaseMedia();
         loading.setVisibility(View.GONE);
         status.setText(sourceBusy
@@ -482,6 +546,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     private void releaseMedia() {
         handler.removeCallbacksAndMessages(null);
         prepared = false;
+        updateMute();
         restoringPosition = false;
         state.mediaReleased();
         abandonAudioFocus();
