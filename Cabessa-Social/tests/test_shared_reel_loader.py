@@ -52,7 +52,7 @@ static android.app.Activity forContext(android.content.Context c){return c insta
 'com/feurstagram/extension/Grayscale.java': 'package com.feurstagram.extension;class Grayscale {static void apply(android.view.View v){}}',
 'com/feurstagram/extension/SingleReelPlayer.java': '''package com.feurstagram.extension;class SingleReelPlayer {
 static void resolve(android.content.Context c,Object session,String id){SharedReelLoader.loadInPlayer((android.app.Activity)c,session,id);}
-static int opens,errors;static Object selected;static boolean open(android.content.Context c,Object media){opens++;selected=media;return true;}static void unavailable(android.content.Context c){errors++;}}
+static int opens,errors;static Object selected;static boolean openSelected(android.app.Activity c,Object session,Object media,String id){if(session==null)throw new AssertionError("lost native session");opens++;selected=media;return true;}static void unavailable(android.content.Context c){errors++;}}
 ''',
 'com/feurstagram/extension/FakeNative.java': '''package com.feurstagram.extension;
 class FakeNative {
