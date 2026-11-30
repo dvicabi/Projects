@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.8 — source development, no APK
+
+- Offer individual local hide and viewed/unviewed actions from the inspected main-feed overflow click. Original Instagram options remain accessible.
+- Store manual viewed marks and optional filtering per account; network delivery is not viewing.
+- Add isolated player mute/unmute, creator attribution, tap-to-pause/play and canonical link sharing (no CDN URL).
+- Maintain source-stop barrier, no next-video navigation and no automatic updater.
+- Android versionCode 386214576. 31/31 source and release-gate tests passed; 49 Java and 20 Kotlin sources compiled.
+- Native patch application, authenticated device behavior and a signed APK remain pending.
+
 ## 0.1.7 — source development, no APK
 
 - Native paginated own-following directory, local search and individual hide/restore.
