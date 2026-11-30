@@ -1,6 +1,10 @@
 package com.feurstagram.extension;
 
 import android.app.Activity;
+import android.app.Dialog;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.ColorDrawable;
+import android.widget.ScrollView;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -45,6 +49,14 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     static final String EXTRA_AUTHOR = "com.feurstagram.extension.REEL_AUTHOR";
     static final String EXTRA_CODE = "com.feurstagram.extension.REEL_CODE";
     private String author,code;
+    private ReelSocialController social;
+    private boolean socialResumed;
+    private TextView captionLabel,likeCountLabel,commentCountLabel,socialStatus;
+    private ImageButton likeButton,commentButton,saveButton,moreButton;
+    private Dialog commentsDialog;
+    private LinearLayout commentRows;
+    private Button moreComments;
+    private TextView commentsStatus;
     private boolean muted;
     private TextView creatorLabel;
     private ImageButton shareButton,muteButton;
@@ -93,6 +105,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
             finished = saved.getBoolean("finished", false);
             muted=saved.getBoolean("muted",false);
         }
+        Object retained=getLastNonConfigurationInstance();
+        if(retained instanceof ReelSocialController){social=(ReelSocialController)retained;social.attach(this);}
         createContent();
         audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
@@ -124,7 +138,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         author=source==null?null:ReelDetails.author(creator);
         code=source==null?null:ReelDetails.code(shortcode);
         getIntent().putExtra(EXTRA_AUTHOR,author);getIntent().putExtra(EXTRA_CODE,code);
-        updateDetails();
+        updateDetails();socialChanged();
         getIntent().putExtra(EXTRA_SOURCE, source);
         getIntent().putExtra(EXTRA_LOOKUP, false);
         if (source == null) fail(false);
@@ -132,47 +146,76 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     }
 
     private void createContent() {
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
+        // One TextureView and no RecyclerView, pager, swipe routing or next source.
+        FrameLayout root=new FrameLayout(this);root.setBackgroundColor(Color.BLACK);
         root.setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
-        root.setBackgroundColor(Color.BLACK);
         root.setFitsSystemWindows(false);
-        root.setPadding(dp(16), dp(4), dp(16), dp(12));
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = label(text("סרטון משותף", "Shared video"), 17);
-        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        LinearLayout headings=new LinearLayout(this);headings.setOrientation(LinearLayout.VERTICAL);
-        headings.setGravity(Gravity.CENTER_VERTICAL);headings.setMinimumHeight(dp(56));
-        title.setSingleLine(true);title.setEllipsize(TextUtils.TruncateAt.END);headings.addView(title);
-        creatorLabel=label("",13);creatorLabel.setTextColor(0xffa8a8a8);creatorLabel.setTextDirection(View.TEXT_DIRECTION_LTR);
-        creatorLabel.setSingleLine(true);creatorLabel.setEllipsize(TextUtils.TruncateAt.END);headings.addView(creatorLabel);
-        header.addView(headings,new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
-        shareButton=CabessaUi.iconButton(this,CabessaUi.Icon.SHARE,text("שיתוף קישור לסרטון","Share video link"),true);
-        shareButton.setOnClickListener(v->share());header.addView(shareButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        updateDetails();
-        ImageButton close = CabessaUi.iconButton(this, CabessaUi.Icon.CLOSE, text("סגירה", "Close"), true);
-        close.setOnClickListener(v -> finish());
-        header.addView(close, new LinearLayout.LayoutParams(dp(48), dp(48)));
-        root.addView(header);
-
-        FrameLayout frame = new FrameLayout(this);
-        texture = new TextureView(this);
-        texture.setSurfaceTextureListener(this);
-        frame.addView(texture, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        loading = new ProgressBar(this);
-        loading.setIndeterminateTintList(ColorStateList.valueOf(Color.WHITE));
-        frame.addView(loading, new FrameLayout.LayoutParams(dp(32), dp(32), Gravity.CENTER));
-        status = label(text("טוען את הסרטון…", "Loading video…"), 15);
-        status.setGravity(Gravity.CENTER);
-        status.setPadding(dp(16), dp(16), dp(16), dp(16));
+        FrameLayout video=new FrameLayout(this);video.setBackgroundColor(Color.BLACK);
+        root.addView(video,new FrameLayout.LayoutParams(-1,-1));
+        texture=new TextureView(this);texture.setSurfaceTextureListener(this);
+        texture.setContentDescription(text("סרטון בודד. לחיצה להשהיה או ניגון","Single video. Tap to pause or play"));
+        texture.setOnClickListener(v->toggle());
+        video.addView(texture,new FrameLayout.LayoutParams(-1,-1));
+        FrameLayout chrome=new FrameLayout(this);root.addView(chrome,new FrameLayout.LayoutParams(-1,-1));
+        LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
+        top.setPadding(dp(12),dp(4),dp(12),dp(4));
+        top.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0xbb000000,0x00000000}));
+        ImageButton close=CabessaUi.iconButton(this,CabessaUi.Icon.CLOSE,text("חזרה","Back"),true);
+        close.setOnClickListener(v->finish());top.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        TextView heading=label("Reels",20);heading.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        heading.setShadowLayer(dp(2),0,dp(1),Color.BLACK);top.addView(heading,new LinearLayout.LayoutParams(0,dp(48),1));
+        chrome.addView(top,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
+        loading=new ProgressBar(this);loading.setIndeterminateTintList(ColorStateList.valueOf(Color.WHITE));
+        chrome.addView(loading,new FrameLayout.LayoutParams(dp(32),dp(32),Gravity.CENTER));
+        status=label(text("טוען את הסרטון…","Loading video…"),15);
+        status.setGravity(Gravity.CENTER);status.setPadding(dp(20),dp(12),dp(20),dp(12));
+        status.setShadowLayer(dp(3),0,dp(1),Color.BLACK);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
-        FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-        statusParams.topMargin = dp(76);
-        frame.addView(status, statusParams);
-        root.addView(frame, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        FrameLayout.LayoutParams st=new FrameLayout.LayoutParams(-1,-2,Gravity.CENTER);st.topMargin=dp(80);chrome.addView(status,st);
 
+        // Native-style bottom scrim with metadata and a vertical action rail.
+        LinearLayout bottom=new LinearLayout(this);bottom.setOrientation(LinearLayout.VERTICAL);
+        bottom.setPadding(dp(14),dp(24),dp(10),dp(0));
+        bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP,new int[]{0xee000000,0x00000000}));
+        LinearLayout body=new LinearLayout(this);body.setOrientation(LinearLayout.HORIZONTAL);
+        body.setGravity(Gravity.BOTTOM);body.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+        LinearLayout metadata=new LinearLayout(this);metadata.setOrientation(LinearLayout.VERTICAL);
+        metadata.setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
+        metadata.setPadding(dp(2),0,dp(10),dp(8));
+        creatorLabel=label("",15);creatorLabel.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        creatorLabel.setTextDirection(View.TEXT_DIRECTION_LTR);creatorLabel.setSingleLine(true);creatorLabel.setEllipsize(TextUtils.TruncateAt.END);
+        creatorLabel.setShadowLayer(dp(2),0,dp(1),Color.BLACK);metadata.addView(creatorLabel);
+        captionLabel=label("",14);captionLabel.setGravity(Gravity.START);captionLabel.setMaxLines(3);
+        captionLabel.setEllipsize(TextUtils.TruncateAt.END);captionLabel.setShadowLayer(dp(2),0,dp(1),Color.BLACK);
+        captionLabel.setOnClickListener(v->showCaption());metadata.addView(captionLabel);
+        socialStatus=label("",12);socialStatus.setTextColor(0xffdedede);socialStatus.setMaxLines(3);
+        socialStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);metadata.addView(socialStatus);
+        LinearLayout timeRow=new LinearLayout(this);timeRow.setGravity(Gravity.CENTER_VERTICAL);
+        playback=CabessaUi.button(this,text("ניגון","Play"),0x66000000,Color.WHITE,CabessaUi.DARK,true);
+        playback.setEnabled(false);playback.setOnClickListener(v->toggle());
+        timeRow.addView(playback,new LinearLayout.LayoutParams(-2,-2));
+        elapsed=label("0:00 / 0:00",12);elapsed.setTextDirection(View.TEXT_DIRECTION_LTR);elapsed.setGravity(Gravity.CENTER);
+        elapsed.setShadowLayer(dp(2),0,dp(1),Color.BLACK);timeRow.addView(elapsed,new LinearLayout.LayoutParams(0,dp(48),1));
+        metadata.addView(timeRow);body.addView(metadata,new LinearLayout.LayoutParams(0,-2,1));
+        LinearLayout rail=new LinearLayout(this);rail.setOrientation(LinearLayout.VERTICAL);rail.setGravity(Gravity.CENTER_HORIZONTAL);
+        likeButton=railButton(rail,CabessaUi.Icon.HEART,text("לייק","Like"),v->{if(social!=null)social.like();});
+        likeCountLabel=railLabel(rail);
+        commentButton=railButton(rail,CabessaUi.Icon.COMMENT,text("תגובות","Comments"),v->showComments());
+        commentCountLabel=railLabel(rail);
+        shareButton=railButton(rail,CabessaUi.Icon.SEND,text("שיתוף קישור לסרטון","Share video link"),v->share());
+        saveButton=railButton(rail,CabessaUi.Icon.BOOKMARK,text("שמירה","Save"),v->{if(social!=null)social.save();});
+        muteButton=railButton(rail,CabessaUi.Icon.SOUND_ON,text("השתקה","Mute"),v->{
+            if(!prepared||player==null||failed)return;
+            muted=!muted;applyVolume();updateMute();
+        });
+        moreButton=railButton(rail,CabessaUi.Icon.MORE,text("אפשרויות נוספות","More options"),v->showMore());
+        // When landscape height is limited the rail may scroll its buttons, never videos.
+        ScrollView railScroll=new ScrollView(this);railScroll.setVerticalScrollBarEnabled(false);
+        railScroll.setFillViewport(false);railScroll.addView(rail,new ScrollView.LayoutParams(-1,-2));
+        int availableDp=getResources().getConfiguration().screenHeightDp;
+        int railHeight=Math.max(96,Math.min(360,availableDp-145));
+        body.addView(railScroll,new LinearLayout.LayoutParams(dp(64),dp(railHeight)));
+        bottom.addView(body);
         progress = new SeekBar(this);
         // Media time advances left-to-right even when the surrounding controls
         // follow a Hebrew per-app locale.
@@ -205,57 +248,128 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
                 } catch (IllegalStateException ignored) { fail(false); }
             }
         });
-        root.addView(progress, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)));
-        LinearLayout controls = new LinearLayout(this);
-        controls.setGravity(Gravity.CENTER_VERTICAL);
-        elapsed = label("0:00 / 0:00", 13);
-        elapsed.setTextColor(0xffa8a8a8);
-        elapsed.setTextDirection(View.TEXT_DIRECTION_LTR);
-        controls.addView(elapsed, new LinearLayout.LayoutParams(0, dp(48), 1));
-        muteButton=CabessaUi.iconButton(this,CabessaUi.Icon.SOUND_ON,text("השתקה","Mute"),true);
-        muteButton.setOnClickListener(v->{
-            if(!prepared||player==null||failed)return;
-            muted=!muted;applyVolume();updateMute();
-        });
-        controls.addView(muteButton,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        updateMute();
-        playback = CabessaUi.primaryButton(this, text("ניגון", "Play"), true);
-        playback.setEnabled(false);
-        texture.setContentDescription(text("תצוגת הסרטון. לחיצה להשהיה או ניגון","Video. Tap to pause or play"));
-        texture.setOnClickListener(v->toggle());
-        playback.setOnClickListener(v -> toggle());
-        controls.addView(playback, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        root.addView(controls);
+
+        bottom.addView(progress,new LinearLayout.LayoutParams(-1,dp(40)));
+        chrome.addView(bottom,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
         setContentView(root);
-        Window window = getWindow();
-        window.setStatusBarColor(Color.BLACK);
-        window.setNavigationBarColor(Color.BLACK);
+        Window window=getWindow();window.setStatusBarColor(Color.TRANSPARENT);window.setNavigationBarColor(Color.BLACK);
         window.setBackgroundDrawableResource(android.R.color.black);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false);
-            window.getDecorView().setSystemUiVisibility(0);
-        } else {
-            window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
-        }
-        // fitsSystemWindows replaces, rather than adds to, View padding. Keep
-        // intentional control gutters separately from bars/cutouts on all APIs.
-        Settings.applyWindowInsets(root, (left, top, right, bottom) ->
-                root.setPadding(dp(16) + left, dp(4) + top, dp(16) + right, dp(12) + bottom));
-        if (Config.isGrayscale()) Grayscale.apply(root);
+        if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.R){window.setDecorFitsSystemWindows(false);window.getDecorView().setSystemUiVisibility(0);}
+        else window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN|View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        Settings.applyWindowInsets(chrome,(left,t,right,b)->chrome.setPadding(left,t,right,b));
+        updateDetails();updateMute();socialChanged();
+        if(Config.isGrayscale())Grayscale.apply(root);
     }
+    private ImageButton railButton(LinearLayout rail,CabessaUi.Icon icon,String description,View.OnClickListener click){
+        ImageButton button=CabessaUi.iconButton(this,icon,description,true);
+        button.setPadding(dp(9),dp(9),dp(9),dp(9));button.setOnClickListener(click);
+        rail.addView(button,new LinearLayout.LayoutParams(dp(54),dp(48)));return button;
+    }
+    private TextView railLabel(LinearLayout rail){
+        TextView label=label("",11);label.setGravity(Gravity.CENTER);label.setTextDirection(View.TEXT_DIRECTION_LTR);
+        label.setShadowLayer(dp(2),0,dp(1),Color.BLACK);rail.addView(label,new LinearLayout.LayoutParams(-1,-2));return label;
+    }
+    void bindSocial(ReelSocialController controller){
+        if(social!=null)social.detach(false);
+        social=controller;if(social!=null)social.attach(this);socialChanged();
+    }
+    boolean socialForeground(){return socialResumed&&!failed&&!isFinishing()&&!isDestroyed()&&state!=null&&state.hasStoppedSource();}
+    Activity socialOrigin(){return handoff==null?null:handoff.originActivity();}
+    void socialChanged(){
+        if(likeButton==null)return;
+        boolean available=social!=null&&social.current();
+        boolean busy=available&&social.state.busy();
+        Boolean liked=available?social.state.liked():null,saved=available?social.state.saved():null;
+        likeButton.setVisibility(liked==null?View.GONE:View.VISIBLE);
+        saveButton.setVisibility(saved==null?View.GONE:View.VISIBLE);
+        commentButton.setVisibility(available?View.VISIBLE:View.GONE);
+        likeButton.setEnabled(available&&!busy);saveButton.setEnabled(available&&!busy);commentButton.setEnabled(available&&!busy);
+        CabessaUi.setIcon(likeButton,Boolean.TRUE.equals(liked)?CabessaUi.Icon.HEART_FILLED:CabessaUi.Icon.HEART,true);
+        if(Boolean.TRUE.equals(liked))likeButton.setImageTintList(ColorStateList.valueOf(0xffff3040));
+        CabessaUi.setIcon(saveButton,Boolean.TRUE.equals(saved)?CabessaUi.Icon.BOOKMARK_FILLED:CabessaUi.Icon.BOOKMARK,true);
+        likeButton.setContentDescription(Boolean.TRUE.equals(liked)?text("ביטול לייק","Unlike"):text("לייק","Like"));
+        saveButton.setContentDescription(Boolean.TRUE.equals(saved)?text("הסרת שמירה","Remove save"):text("שמירה","Save"));
+        Integer likes=available?social.state.likes():null,comments=available?social.commentCount:null;
+        likeCountLabel.setText(likes==null?"":Integer.toString(likes));likeCountLabel.setVisibility(likes==null?View.GONE:View.VISIBLE);
+        commentCountLabel.setText(comments==null?"":Integer.toString(comments));commentCountLabel.setVisibility(comments==null?View.GONE:View.VISIBLE);
+        String caption=social==null?"":social.caption;captionLabel.setText(caption);captionLabel.setVisibility(caption.isEmpty()?View.GONE:View.VISIBLE);
+        String error=social==null?null:social.error();
+        socialStatus.setText("mutation_uncertain".equals(error)?text("לא התקבל אישור לפעולה. פתח את הסרטון מחדש.","Action not confirmed. Reopen the video."):
+            busy?text("מעדכן…","Updating…"):"");
+        socialStatus.setVisibility(socialStatus.length()==0?View.GONE:View.VISIBLE);
+        updateCommentSheet();
+    }
+    private void showCaption(){
+        if(social==null||social.caption.isEmpty())return;
+        state.pauseRequested();pauseMedia();
+        new android.app.AlertDialog.Builder(this).setTitle(author==null?text("תיאור","Caption"):"@"+author)
+            .setMessage(social.caption).setPositiveButton(text("סיום","Done"),null).show();
+    }
+    private void showMore(){
+        state.pauseRequested();pauseMedia();
+        java.util.ArrayList<String> labels=new java.util.ArrayList<>();java.util.ArrayList<Runnable> actions=new java.util.ArrayList<>();
+        if(ReelDetails.shareUrl(code)!=null&&source!=null&&!failed){
+            labels.add(text("העתק קישור","Copy link"));
+            actions.add(()->{
+                android.content.ClipboardManager clip=(android.content.ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
+                if(clip!=null)clip.setPrimaryClip(android.content.ClipData.newPlainText("Instagram",ReelDetails.shareUrl(code)));
+            });
+        }
+        if(social!=null&&!social.caption.isEmpty()){labels.add(text("תיאור מלא","Full caption"));actions.add(this::showCaption);}
+        labels.add(text("סגירה וחזרה","Close and return"));actions.add(this::finish);
+        new android.app.AlertDialog.Builder(this).setItems(labels.toArray(new String[0]),(d,which)->actions.get(which).run())
+            .setNegativeButton(text("ביטול","Cancel"),null).show();
+    }
+    private void showComments(){
+        if(social==null||!social.current())return;
+        state.pauseRequested();pauseMedia();
+        if(commentsDialog!=null&&commentsDialog.isShowing())return;
+        Dialog dialog=new Dialog(this);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout sheet=new LinearLayout(this);sheet.setOrientation(LinearLayout.VERTICAL);sheet.setPadding(dp(16),dp(12),dp(16),dp(12));
+        sheet.setBackground(CabessaUi.rounded(this,CabessaUi.DARK.surface,16));
+        TextView title=label(text("תגובות","Comments"),18);title.setTypeface(Typeface.DEFAULT_BOLD);sheet.addView(title);
+        commentsStatus=label("",13);commentsStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);sheet.addView(commentsStatus);
+        ScrollView scroller=new ScrollView(this);commentRows=new LinearLayout(this);commentRows.setOrientation(LinearLayout.VERTICAL);
+        scroller.addView(commentRows);sheet.addView(scroller,new LinearLayout.LayoutParams(-1,0,1));
+        moreComments=CabessaUi.secondaryButton(this,text("טען תגובות","Load comments"),true);
+        moreComments.setOnClickListener(v->{if(social!=null)social.comments();});sheet.addView(moreComments);
+        Button done=CabessaUi.secondaryButton(this,text("סיום","Done"),true);done.setOnClickListener(v->dialog.dismiss());sheet.addView(done);
+        dialog.setContentView(sheet);commentsDialog=dialog;
+        dialog.setOnDismissListener(d->{commentsDialog=null;commentRows=null;commentsStatus=null;moreComments=null;if(social!=null)social.pause();});
+        dialog.show();
+        Window win=dialog.getWindow();if(win!=null){win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));win.setGravity(Gravity.BOTTOM);
+            win.setLayout(-1,Math.max(dp(180),(int)(getResources().getDisplayMetrics().heightPixels*.66f)));}
+        updateCommentSheet();if(!social.commentPages.loaded())social.comments();
+    }
+    private void updateCommentSheet(){
+        if(commentsDialog==null||commentRows==null||social==null)return;
+        commentRows.removeAllViews();
+        for(ReelCommentPages.Item item:social.commentPages.items()){
+            TextView user=label("@"+item.author,14);user.setTextDirection(View.TEXT_DIRECTION_LTR);user.setTypeface(Typeface.DEFAULT_BOLD);
+            user.setPadding(0,dp(10),0,dp(3));commentRows.addView(user);
+            TextView content=label(item.text,14);content.setTextIsSelectable(true);commentRows.addView(content);
+        }
+        boolean busy=social.state.busy();boolean complete=social.commentPages.complete(),limited=social.commentPages.limited();
+        commentsStatus.setText(busy?text("טוען תגובות…","Loading comments…"):
+            "comments_failed".equals(social.error())?text("לא ניתן לטעון תגובות. אפשר לנסות שוב.","Unable to load comments. You can retry."):
+            limited?text("הגענו למגבלת התצוגה המקומית","Local display limit reached"):
+            complete?text("כל התגובות הטקסטואליות שהשרת החזיר נטענו","Returned text comments loaded"):text("תגובות טקסט לסרטון זה בלבד","Text comments for this video only"));
+        moreComments.setText(text(social.commentPages.loaded()?"טען עוד":"טען תגובות",social.commentPages.loaded()?"Load more":"Load comments"));
+        moreComments.setVisibility(complete||limited?View.GONE:View.VISIBLE);moreComments.setEnabled(!busy&&social.current());
+    }
+    @Override public Object onRetainNonConfigurationInstance(){return social;}
 
     private void onHandoffChanged() {
         if (handoff.hasTimedOut()) { fail(true); return; }
         if (handoff.isStopped()) {
             state.sourceStopped();
-            prepareIfPossible();
+            prepareIfPossible();socialChanged();
         }
     }
 
     @Override protected void onResume() {
         super.onResume();
-        state.resume();
+        state.resume();socialResumed=true;socialChanged();
         // Activity recreation may preserve an already-focused Window without
         // delivering another onWindowFocusChanged(true) to this new instance.
         // Reconcile the real Window state; this never requests autoplay.
@@ -275,6 +389,9 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     }
 
     @Override protected void onPause() {
+        socialResumed=false;
+        if(commentsDialog!=null)commentsDialog.dismiss();
+        if(social!=null)social.pause();
         state.pause();
         SharedReelLoader.cancel(this);
         if (lookupPending) {
@@ -292,6 +409,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     }
 
     @Override protected void onDestroy() {
+        if(social!=null)social.detach(isChangingConfigurations());
         state.close();
         releaseMedia();
         if (handoff != null) {
@@ -532,7 +650,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         if (failed) return;
         failed = true;
         state.fail();
-        updateDetails();
+        updateDetails();socialChanged();
+        if(social!=null)social.pause();
         releaseMedia();
         loading.setVisibility(View.GONE);
         status.setText(sourceBusy

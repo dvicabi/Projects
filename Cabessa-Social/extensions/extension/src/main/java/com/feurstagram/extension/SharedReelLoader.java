@@ -22,6 +22,7 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
 
     private final WeakReference<Activity> activity;
     private final String mediaId;
+    private Object session;
     private final String module;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Object request;
@@ -80,6 +81,7 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
             return;
         }
         SharedReelLoader loader = new SharedReelLoader(owner, mediaId, module);
+        loader.session=session;
         active = new WeakReference<>(loader);
         try {
             owner.getApplication().registerActivityLifecycleCallbacks(loader);
@@ -149,8 +151,9 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
         if (registered && owner != null) owner.getApplication().unregisterActivityLifecycleCallbacks(this);
         registered = false;
         if (active.get() == this) active.clear();
+        Object selectedSession=session;session=null;
         if (!presentResult || !Activities.hasWindow(owner)) return;
-        if (media == null || !SingleReelPlayer.open(owner, media)) SingleReelPlayer.unavailable(owner);
+        if (media == null || !SingleReelPlayer.openSelected(owner,selectedSession,media,mediaId)) SingleReelPlayer.unavailable(owner);
     }
 
     private static void cancelSafely(Object request) {

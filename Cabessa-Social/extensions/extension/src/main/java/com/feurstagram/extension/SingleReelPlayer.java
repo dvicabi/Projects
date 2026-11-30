@@ -39,6 +39,23 @@ public final class SingleReelPlayer {
         return true;
     }
 
+    /** Only the validated result of the explicitly selected native lookup binds social actions. */
+    static boolean openSelected(Activity activity,Object session,Object media,String selectedId) {
+        if(!(activity instanceof SingleReelActivity)||!Block.isReelMedia(media))return false;
+        SingleReelActivity viewer=(SingleReelActivity)activity;
+        if(!SharedReelRequestGate.sameMediaId(selectedId,SharedReelLoader.nativeMediaId(media)))return false;
+        String source;
+        try{source=SingleReelSource.authorizedCdnUrl(mediaVideoUrl(media));}
+        catch(RuntimeException|LinkageError error){source=null;}
+        if(source==null){viewer.presentSource(null);return true;}
+        String author=null,code=null;
+        try{author=ReelDetails.author(NativePostInfo.authorName(media));code=ReelDetails.code(NativePostInfo.shortcode(media));}
+        catch(RuntimeException|LinkageError ignored){}
+        viewer.bindSocial(ReelSocialController.create(session,media,selectedId));
+        viewer.presentSource(source,author,code);
+        return true;
+    }
+
     public static void unavailable(Context context) {
         if (Looper.myLooper() == Looper.getMainLooper()) present(context, null);
         else MAIN.post(() -> present(context, null));

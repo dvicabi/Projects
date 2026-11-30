@@ -64,6 +64,7 @@ final class SingleReelHandoff implements Application.ActivityLifecycleCallbacks 
 
     static SingleReelHandoff find(long id) { return PENDING.get(id); }
     boolean isStopped() { return stopped; }
+    Activity originActivity(){return origin.get();}
     boolean hasTimedOut() { return timedOut; }
     void setSelection(Object session, String mediaId) { if (!closed && !timedOut) selection = new Selection(session, mediaId); }
     void discardSelection() { selection = null; }
@@ -110,7 +111,7 @@ final class SingleReelHandoff implements Application.ActivityLifecycleCallbacks 
             stopped = true;
             if (claimed) handler.removeCallbacks(timeout);
             unregister();
-            origin.clear();
+            // Keep a weak reference for same-account validation of explicit social actions.
             if (listener != null) listener.run();
         });
     }

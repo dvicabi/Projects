@@ -136,7 +136,7 @@ public final class CabessaUi {
         return shape;
     }
 
-    public enum Icon { CLOSE, PLAY, PAUSE, REPLAY, CHEVRON, SLIDERS, EYE_OFF, CHECK, SOUND_ON, SOUND_OFF, SHARE }
+    public enum Icon { CLOSE, PLAY, PAUSE, REPLAY, CHEVRON, SLIDERS, EYE_OFF, CHECK, SOUND_ON, SOUND_OFF, SHARE, HEART, HEART_FILLED, BOOKMARK, BOOKMARK_FILLED, COMMENT, SEND, MORE }
 
     public static ImageButton iconButton(Context context, Icon icon, String description, boolean onDark) {
         Palette palette = onDark ? DARK : colors(context);
@@ -254,6 +254,28 @@ public final class CabessaUi {
                     canvas.drawPath(path, paint);
                     canvas.drawLine(4, 4, 20, 20, paint);
                     break;
+                case HEART:
+                case HEART_FILLED:
+                    path.moveTo(12,20);path.cubicTo(9,17,3,13,3,8);path.cubicTo(3,2.5f,9,2,12,7);
+                    path.cubicTo(15,2,21,2.5f,21,8);path.cubicTo(21,13,15,17,12,20);path.close();
+                    if(icon==Icon.HEART_FILLED){paint.setStyle(Paint.Style.FILL);canvas.drawPath(path,paint);paint.setStyle(Paint.Style.STROKE);}
+                    else canvas.drawPath(path,paint);
+                    break;
+                case BOOKMARK:
+                case BOOKMARK_FILLED:
+                    path.moveTo(6,3);path.lineTo(18,3);path.lineTo(18,21);path.lineTo(12,16);path.lineTo(6,21);path.close();
+                    if(icon==Icon.BOOKMARK_FILLED){paint.setStyle(Paint.Style.FILL);canvas.drawPath(path,paint);paint.setStyle(Paint.Style.STROKE);}
+                    else canvas.drawPath(path,paint);
+                    break;
+                case COMMENT:
+                    path.moveTo(21,11);path.cubicTo(21,5,17,3,12,3);path.cubicTo(6,3,3,7,3,12);
+                    path.cubicTo(3,15,4,17,6,18);path.lineTo(4,21);path.lineTo(11,20);
+                    path.cubicTo(17,20,21,17,21,11);path.close();canvas.drawPath(path,paint);break;
+                case SEND:
+                    path.moveTo(3,5);path.lineTo(21,3);path.lineTo(16,21);path.lineTo(10,14);path.lineTo(3,5);path.close();
+                    canvas.drawPath(path,paint);canvas.drawLine(10,14,21,3,paint);break;
+                case MORE:
+                    paint.setStyle(Paint.Style.FILL);canvas.drawCircle(5,12,1.5f,paint);canvas.drawCircle(12,12,1.5f,paint);canvas.drawCircle(19,12,1.5f,paint);paint.setStyle(Paint.Style.STROKE);break;
                 case SOUND_ON:
                 case SOUND_OFF:
                     path.moveTo(3,9);path.lineTo(7,9);path.lineTo(12,5);path.lineTo(12,19);path.lineTo(7,15);path.lineTo(3,15);path.close();
