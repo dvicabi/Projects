@@ -438,6 +438,303 @@ val singleSharedReelPatch = bytecodePatch(
             getter("username", user, "A8L", STRING)
         }
 
+        // Native single-media interaction contracts inspected in 456.0.0.53.78:
+        // like/unlike: LX/02pi;.A0R -> A0L, save/unsave: LX/0BUa;.A0F -> A00,
+        // comments: CommentsFetcher.A00 -> native REST builder/parser LX/048G.
+        // No Clips pager, new HTTP transport or credential extraction.
+        val social="Lcom/feurstagram/extension/ReelSocialNative;"
+        val actionCallback="Lcom/feurstagram/extension/ReelActionCallback;"
+        val saveActionType="LX/00l6;"
+        val mapType="Ljava/util/Map;"
+        val bool="Ljava/lang/Boolean;"
+        val intBox="Ljava/lang/Integer;"
+        val captionType="LX/0Ch0;"
+        val statusType="LX/05hR;"
+        val commentsType="LX/06J1;"
+        val commentType="LX/05so;"
+        fun socialMethod(type:String,name:String,args:List<String>,ret:String,wire:String?=null) {
+            val found=classDefBy(type).methods.singleOrNull {
+                it.name==name&&it.parameterTypes.map { p->p.toString() }==args&&it.returnType==ret&&AccessFlags.PUBLIC.isSet(it.accessFlags)
+            }?:throw PatchException("Reel social contract changed: $type->$name")
+            if(wire!=null&&found.implementation?.instructions?.none {
+                ((it as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.StringReference)?.string==wire
+            }!=false)throw PatchException("Reel social wire anchor changed: $wire")
+        }
+        fun socialField(type:String,name:String,fieldType:String) {
+            if(classDefBy(type).fields.none { it.name==name&&it.type==fieldType&&AccessFlags.PUBLIC.isSet(it.accessFlags) })
+                throw PatchException("Reel social field changed: $type->$name")
+        }
+        socialMethod(MEDIA,"getId",emptyList(),STRING)
+        socialMethod(MEDIA,"A41",emptyList(),bool,"has_liked")
+        socialMethod(MEDIA,"A4A",emptyList(),bool,"has_viewer_saved")
+        socialMethod(MEDIA,"A4G",emptyList(),bool,"like_and_view_counts_disabled")
+        socialMethod(MEDIA,"A6L",emptyList(),intBox,"like_count")
+        socialMethod(MEDIA,"A66",emptyList(),intBox,"comment_count")
+        socialMethod(MEDIA,"A39",emptyList(),captionType,"caption")
+        socialMethod(captionType,"DwL",emptyList(),STRING)
+        socialMethod("LX/02pi;","A01",listOf(SESSION),"LX/02pi;")
+        socialMethod("LX/02pi;","A0L",listOf(OBJECT),"LX/02DN;","media/%s/%s/")
+        socialMethod("LX/09xu;","<init>",emptyList(),"V")
+        for(field in listOf("A01","A04","A05","A09"))socialField("LX/09xu;",field,STRING)
+        socialField("LX/09xu;","A0E",LIST)
+        socialField("LX/00l6;","A04","LX/00l6;")
+        socialField("LX/00l6;","A03","LX/00l6;")
+        val saveEnumInit=classDefBy("LX/00l6;").methods.single { it.name=="<clinit>" }
+        val enumStrings=saveEnumInit.implementation!!.instructions.mapNotNull {
+            ((it as? ReferenceInstruction)?.reference as? com.android.tools.smali.dexlib2.iface.reference.StringReference)?.string
+        }
+        if(!enumStrings.containsAll(listOf("save","unsave","SAVED","NOT_SAVED")))throw PatchException("Native save enum changed")
+        socialMethod("LX/0BUa;","A00",listOf("LX/0weE;",SESSION,"LX/00l6;",intBox,STRING,STRING,STRING,"Ljava/util/Map;"),"LX/03pB;","module_name")
+        socialMethod("LX/0PXc;","A01",listOf(intBox,STRING,STRING),STRING,"media/%s/%s/")
+        socialField("LX/06kw;","A00","LX/06kw;")
+        socialField("LX/0007;","A01",intBox)
+        socialField("LX/0007;","A0N",intBox)
+        socialField("LX/03oM;","A01","LX/03oN;")
+        socialField("LX/048G;","A00","LX/048G;")
+        socialMethod("LX/03oN;","A03",listOf("LX/0weE;",SESSION),"LX/03oV;")
+        socialMethod("LX/06t9;","A0C",listOf(intBox),"V")
+        socialMethod("LX/06t9;","A0N",listOf(STRING,"[Ljava/lang/Object;"),"V")
+        socialMethod("LX/06t9;","AQH",listOf(STRING,STRING),"V")
+        socialMethod("LX/06t9;","A0K",listOf(STRING,STRING),"V")
+        socialMethod("LX/06t8;","A0P",emptyList(),"LX/03pB;")
+        socialMethod(statusType,"EkW",emptyList(),"Z","ok")
+        socialField(commentsType,"A0M",LIST)
+        socialField(commentsType,"A0H",STRING)
+        socialField(commentType,"A13",STRING)
+        socialField(commentType,"A0E","Lcom/instagram/user/model/User;")
+        socialMethod(commentType,"DwL",emptyList(),STRING)
+        socialMethod("Lcom/instagram/user/model/User;","A8L",emptyList(),STRING)
+        socialMethod("Lcom/instagram/comments/request/CommentsFetcher;","A00",
+            listOf("LX/0YKV;","Lcom/instagram/comments/request/CommentsFetcher;","LX/043v;","LX/0Yza;","J","Z"),OBJECT,"media/%s/comments/")
+        socialMethod("LX/048G;","unsafeParseFromJson",listOf("LX/06o3;"),OBJECT,"comments")
+        socialMethod("LX/048G;","unsafeParseFromJson",listOf("LX/06o3;"),OBJECT,"next_max_id")
+        if(requestType!="LX/03pB;"||nativeCallback!="LX/06z8;")throw PatchException("Social request callback contract changed")
+        mutableClassDefBy(actionCallback).apply {
+            setSuperClass(nativeCallback)
+            addBridge(success.name,listOf(OBJECT),"V",2,"""
+                invoke-virtual { p0, p1 }, $actionCallback->success($OBJECT)V
+                return-void
+            """)
+            addBridge(failure.name,failure.params(),"V",2,"""
+                invoke-virtual { p0, p1 }, $actionCallback->failure($OBJECT)V
+                return-void
+            """)
+        }
+        mutableClassDefBy(social).apply {
+            fun bridge(name:String,args:List<String>,ret:String,registers:Int,code:String){
+                val stub=methods.single { it.name==name&&it.parameterTypes.map { p->p.toString() }==args }
+                methods.remove(stub);addBridge(name,args,ret,registers,code,stub.accessFlags)
+            }
+            fun mediaGetter(name:String,getter:String,ret:String) {
+                bridge(name,listOf(OBJECT),ret,2,"""
+                    instance-of v0, p0, $MEDIA
+                    if-eqz v0, :missing
+                    check-cast p0, $MEDIA
+                    invoke-virtual { p0 }, $MEDIA->$getter()$ret
+                    move-result-object v0
+                    return-object v0
+                    :missing
+                    const/4 v0, 0x0
+                    return-object v0
+                """)
+            }
+            mediaGetter("liked","A41",bool)
+            mediaGetter("saved","A4A",bool)
+            mediaGetter("comments","A66",intBox)
+            bridge("likes",listOf(OBJECT),intBox,3,"""
+                instance-of v0, p0, $MEDIA
+                if-eqz v0, :missing
+                check-cast p0, $MEDIA
+                invoke-virtual { p0 }, $MEDIA->A4G()$bool
+                move-result-object v0
+                sget-object v1, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+                invoke-virtual { v1, v0 }, Ljava/lang/Boolean;->equals(Ljava/lang/Object;)Z
+                move-result v0
+                if-eqz v0, :missing
+                invoke-virtual { p0 }, $MEDIA->A6L()$intBox
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("caption",listOf(OBJECT),STRING,2,"""
+                instance-of v0, p0, $MEDIA
+                if-eqz v0, :missing
+                check-cast p0, $MEDIA
+                invoke-virtual { p0 }, $MEDIA->A39()$captionType
+                move-result-object v0
+                if-eqz v0, :missing
+                invoke-interface { v0 }, $captionType->DwL()$STRING
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("likeRequest",listOf(OBJECT,OBJECT,"Z"),OBJECT,6,"""
+                check-cast p0, $SESSION
+                check-cast p1, $MEDIA
+                invoke-virtual { p1 }, $MEDIA->getId()$STRING
+                move-result-object v2
+                if-eqz v2, :missing
+                invoke-static { p0 }, LX/02pi;->A01($SESSION)LX/02pi;
+                move-result-object v0
+                new-instance v1, LX/09xu;
+                invoke-direct { v1 }, LX/09xu;-><init>()V
+                iput-object v2, v1, LX/09xu;->A05:$STRING
+                if-eqz p2, :unlike
+                const-string v2, "like"
+                goto :action
+                :unlike
+                const-string v2, "unlike"
+                :action
+                iput-object v2, v1, LX/09xu;->A04:$STRING
+                const-string v2, "cabessa_single_reel"
+                iput-object v2, v1, LX/09xu;->A01:$STRING
+                invoke-static {}, Ljava/util/Collections;->emptyList()Ljava/util/List;
+                move-result-object v2
+                iput-object v2, v1, LX/09xu;->A0E:$LIST
+                invoke-virtual { v0, v1 }, LX/02pi;->A0L($OBJECT)LX/02DN;
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("saveRequest",listOf(OBJECT,OBJECT,"Z"),OBJECT,11,"""
+                check-cast p0, $SESSION
+                check-cast p1, $MEDIA
+                invoke-virtual { p1 }, $MEDIA->getId()$STRING
+                move-result-object v4
+                if-eqz v4, :missing
+                sget-object v0, LX/06kw;->A00:LX/06kw;
+                move-object v1, p0
+                if-eqz p2, :unsave
+                sget-object v2, LX/00l6;->A04:LX/00l6;
+                goto :action
+                :unsave
+                sget-object v2, LX/00l6;->A03:LX/00l6;
+                :action
+                sget-object v3, LX/0007;->A01:$intBox
+                const-string v5, "cabessa_single_reel"
+                const/4 v6, 0x0
+                const-string v7, "media_id"
+                invoke-static { v7, v4 }, Ljava/util/Collections;->singletonMap(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;
+                move-result-object v7
+                invoke-static/range { v0 .. v7 }, LX/0BUa;->A00(LX/0weE;$SESSION$saveActionType$intBox$STRING$STRING$STRING$mapType)LX/03pB;
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("commentsRequest",listOf(OBJECT,OBJECT,STRING),OBJECT,8,"""
+                check-cast p0, $SESSION
+                check-cast p1, $MEDIA
+                invoke-virtual { p1 }, $MEDIA->getId()$STRING
+                move-result-object v2
+                if-eqz v2, :missing
+                sget-object v0, LX/03oM;->A01:LX/03oN;
+                sget-object v1, LX/048G;->A00:LX/048G;
+                invoke-virtual { v0, v1, p0 }, LX/03oN;->A03(LX/0weE;$SESSION)LX/03oV;
+                move-result-object v0
+                sget-object v1, LX/0007;->A0N:$intBox
+                invoke-virtual { v0, v1 }, LX/06t9;->A0C($intBox)V
+                filled-new-array { v2 }, [Ljava/lang/Object;
+                move-result-object v2
+                const-string v1, "media/%s/comments/"
+                invoke-virtual { v0, v1, v2 }, LX/06t9;->A0N(Ljava/lang/String;[Ljava/lang/Object;)V
+                const-string v1, "can_support_threading"
+                const-string v2, "true"
+                invoke-virtual { v0, v1, v2 }, LX/06t9;->AQH($STRING$STRING)V
+                const-string v1, "container_module"
+                const-string v2, "cabessa_single_reel"
+                invoke-virtual { v0, v1, v2 }, LX/06t9;->AQH($STRING$STRING)V
+                if-eqz p2, :build
+                const-string v1, "max_id"
+                invoke-virtual { v0, v1, p2 }, LX/06t9;->A0K($STRING$STRING)V
+                :build
+                invoke-virtual { v0 }, LX/06t8;->A0P()LX/03pB;
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("acknowledged",listOf(OBJECT),"Z",2,"""
+                instance-of v0, p0, $statusType
+                if-eqz v0, :missing
+                check-cast p0, $statusType
+                invoke-virtual { p0 }, $statusType->EkW()Z
+                move-result v0
+                return v0
+                :missing
+                const/4 v0, 0x0
+                return v0
+            """)
+            fun readField(name:String,type:String,field:String,ret:String) {
+                bridge(name,listOf(OBJECT),ret,2,"""
+                    instance-of v0, p0, $type
+                    if-eqz v0, :missing
+                    check-cast p0, $type
+                    iget-object v0, p0, $type->$field:$ret
+                    return-object v0
+                    :missing
+                    const/4 v0, 0x0
+                    return-object v0
+                """)
+            }
+            readField("commentItems",commentsType,"A0M",LIST)
+            readField("commentCursor",commentsType,"A0H",STRING)
+            readField("commentId",commentType,"A13",STRING)
+            bridge("commentText",listOf(OBJECT),STRING,2,"""
+                instance-of v0, p0, $commentType
+                if-eqz v0, :missing
+                check-cast p0, $commentType
+                invoke-virtual { p0 }, $commentType->DwL()$STRING
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("commentAuthor",listOf(OBJECT),STRING,2,"""
+                instance-of v0, p0, $commentType
+                if-eqz v0, :missing
+                check-cast p0, $commentType
+                iget-object v0, p0, $commentType->A0E:Lcom/instagram/user/model/User;
+                if-eqz v0, :missing
+                invoke-virtual { v0 }, Lcom/instagram/user/model/User;->A8L()$STRING
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("dispatch",listOf(OBJECT,actionCallback),"Z",3,"""
+                instance-of v0, p0, $requestType
+                if-eqz v0, :missing
+                check-cast p0, $requestType
+                invoke-virtual { p0, p1 }, $requestType->${attach.name}($nativeCallback)V
+                const v0, 0x518fd50f
+                invoke-static { p0, v0 }, ${scheduler.definingClass}->${scheduler.name}(${scheduler.params()[0]}I)V
+                const/4 v0, 0x1
+                return v0
+                :missing
+                const/4 v0, 0x0
+                return v0
+            """)
+            bridge("cancel",listOf(OBJECT),"V",2,"""
+                instance-of v0, p0, $requestType
+                if-eqz v0, :done
+                check-cast p0, $requestType
+                invoke-virtual { p0 }, $requestType->cancel()V
+                :done
+                return-void
+            """)
+        }
+
         // Organic Reel reshare sticker in Stories. The pinned native route uses
         // ProductType.CLIPS (A07), then the sticker's A1k media identifier with
         // A1l as its null fallback, before invoking the native Clips launcher.
