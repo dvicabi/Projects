@@ -1,0 +1,122 @@
+{
+  "release": "0.1.8.3",
+  "scope": "Source milestone and isolated static native-cache diagnostic; no signed APK or device acceptance",
+  "native_base": "Instagram 456.0.0.53.78 from signed Cabessa 0.1.6",
+  "inputs": {
+    "diagnostic_only_not_release": true,
+    "input_apk_sha256": "8853331a7899bd84eb3ad28e3b89379ee283f6706d34aa269055b45c8ece7752",
+    "production_bundle_sha256": "08c4d10b7abd0a93813552c4426092cd15f83aa8847d6ec00184b1a3433c2fcf",
+    "diagnostic_bundle_sha256": "5415df80038810c7e40c77de9eca5ea2177e4d04d01a938909a64124066288d2",
+    "changed_bundle_entries": [
+      "com/feurstagram/patches/network/FeedCachePolicyPatchKt.class",
+      "com/feurstagram/patches/shared/Constants.class"
+    ],
+    "source_overrides": [
+      "com.instagram.android compatibility metadata changed only to com.dvircab.social",
+      "dependsOn(singleSharedReelPatch) omitted only in scratch diagnostic copy"
+    ],
+    "native_contract_checks": "unchanged",
+    "selected_patch": "Account-scoped feed cache exclusions",
+    "source_sha256": {
+      "patches/src/main/kotlin/com/feurstagram/patches/network/FeedCachePolicyPatch.kt": "f765bb77cec2b12ae3b3170460787242afb0eb6887c6aee42342ea8ac8ca638f",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheNative.java": "8a6ea7977ea4715e505fd8f0dd02291629445d32d1fd4ed2e3a993f4fa136ec9",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheAccess.java": "56455953f87193c9d091873f061ced7c63a4133c549d259b3dd00f9a36f5ea7c"
+    },
+    "limitations": [
+      "Already-patched 0.1.6 input is not a full 0.1.8.3 integration.",
+      "FollowingNative/NativePostInfo/Block bridges from omitted dependencies are not asserted by this isolated patch.",
+      "No signing, installation or live Instagram requests."
+    ]
+  },
+  "emitted_dex": {
+    "apk_sha256": "f7eb1a68b63bcdbbbc15acd5d4bffaa4cde43e533e0b59237ed0b8747698d508",
+    "isolated_diagnostic": true,
+    "eager_decoded_list_returns": 3,
+    "cold_join_lists": 2,
+    "optimized_candidate_guard": "skip to original iterator before the one-item selection limit",
+    "lazy_candidate_guard": "native rejected-ID set then original iterator continuation",
+    "owning_sessions": "final cache/datasource/pool fields, including coroutine resume",
+    "native_row_bridge": "LX/07qg.A08 only; non-media rows retain native behavior",
+    "branch_targets_and_register_frames_validated": 4,
+    "deferred_getLazy_filter_absent": true,
+    "cache_reads_mark_viewed": false,
+    "dependency_bridges_ready": {
+      "session_owner": false,
+      "media_id": false,
+      "author_id": false,
+      "reel_kind": true
+    },
+    "scope": "Static emitted DEX only; no signature, ART, device, immediate mounted-view refresh or live-service assertion."
+  },
+  "patch_result": {
+    "applied": [
+      "Account-scoped feed cache exclusions"
+    ],
+    "failed": [],
+    "bytecode_mode": "FULL",
+    "rebuilt_dex_files": 22
+  },
+  "focused_behavior_tests": {
+    "feed_author_identity": 4,
+    "feed_cache_access": 7,
+    "feed_post_storage": 5,
+    "existing_feed_post_state": 1,
+    "existing_feed_mutes": 1
+  },
+  "follow_up": [
+    "Full stock-base dependency integration and Android ART verification.",
+    "Cold/prewarmed cache, optimized/lazy native delivery, and empty filtered pages on a real logged-in device.",
+    "Already-mounted feed views are not force-rebound by these hooks."
+  ],
+  "later_bundle_comparison": {
+    "compared_bundle_sha256": "b122396b757d789fd883040128bff7e8eea749d7767d0de7acfd4d257e23f092",
+    "diagnostic_repeated": false,
+    "diagnostic_evidence_still_uses_bundle_sha256": "08c4d10b7abd0a93813552c4426092cd15f83aa8847d6ec00184b1a3433c2fcf",
+    "cache_sources_unchanged": true,
+    "cache_source_sha256": {
+      "patches/src/main/kotlin/com/feurstagram/patches/network/FeedCachePolicyPatch.kt": "f765bb77cec2b12ae3b3170460787242afb0eb6887c6aee42342ea8ac8ca638f",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheNative.java": "8a6ea7977ea4715e505fd8f0dd02291629445d32d1fd4ed2e3a993f4fa136ec9",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheAccess.java": "56455953f87193c9d091873f061ced7c63a4133c549d259b3dd00f9a36f5ea7c"
+    },
+    "cache_patch_class_entries_unchanged": [
+      "com/feurstagram/patches/network/FeedCachePolicyPatchKt$feedCachePolicyPatch$lambda$0$$inlined$extendWith$1.class",
+      "com/feurstagram/patches/network/FeedCachePolicyPatchKt$feedCachePolicyPatch$lambda$0$$inlined$extendWith$2.class",
+      "com/feurstagram/patches/network/FeedCachePolicyPatchKt.class"
+    ],
+    "cache_policy_java_class_sha256_unchanged": {
+      "com/feurstagram/extension/FeedCacheAccess.class": "10b31abe178ef907af867577a5045fc477822edb887229057a8dd5fbe55ce329",
+      "com/feurstagram/extension/FeedCacheNative.class": "0ce10b1cd7aab106b1302b9c6d5d8210e30f80d7d07f3682116967f0688e6e4d",
+      "com/feurstagram/extension/FeedPostState$Policy.class": "0215ba962a203e359b95411ed34b0aa02aa4aea9f59e68d91bd19c9649a57b8f",
+      "com/feurstagram/extension/FeedPostState$Snapshot.class": "8fa4bcb85e2d97555d1b553db6c1d6edc2bd23adb596c12885b3bbe73fd03e0f",
+      "com/feurstagram/extension/FeedPostState.class": "8131a48be7b530210cfb50062ad6c1659a8d28142b93556b8c70ea4ddaf6db34",
+      "com/feurstagram/extension/FeedAuthor$Reader.class": "4b5ae587a11baf6817369a99f09b2efecd80daa4b40d1189174fab6a2dbc3cfa",
+      "com/feurstagram/extension/FeedAuthor.class": "644fd334e099dcbdae5f89f0db40c2b58cec38343c09451b6a6995b27082863b",
+      "com/feurstagram/extension/FollowingMuteFilter.class": "a1e1d10d83cf1e3ac913fe419c580f0833456de5d42fcc8d6d6211e416f759af",
+      "com/feurstagram/extension/FeedDeliveryLedger.class": "f31427bbfe8b98a41d92325a5b50e1e2d6f4806543ae85b4e04185d5ba59e0f3",
+      "com/feurstagram/extension/ScopedContentMutes$ContentPolicy.class": "787ce0da816e0e814024fd0c41c583a4f04362cbcccd683744737d0afa48bcc3",
+      "com/feurstagram/extension/ScopedContentMutes$Target.class": "3f9e139b96c98d17032d6236f976e1842de4ccf4ef5ec0ffe0fb9c452d49d68a",
+      "com/feurstagram/extension/ScopedContentMutes.class": "737c513209a9738d8aca4c31ddc33d37590ab23d4c8bc2f39b538208a8f5817a",
+      "com/feurstagram/extension/ScopedContentMutes$Snapshot.class": "64a963011b89c51c31f436efcb85c446043fd3c0e9a5b1f43e0010ebeb0dc051"
+    },
+    "scope": "This verifies cache source/compiled-class continuity only, not a rerun of the native diagnostic on the later full bundle."
+  },
+  "post_diagnostic_response_integration_fix": {
+    "reason": "Missing/changed captured account previously bypassed the timeline filter.",
+    "behavior": "Every successful known timeline response gets FollowingMuteFilter, including null owner; only recognized posts are withheld without confirmed policy; foreign rows and native metadata survive.",
+    "targeted_response_tests_passed": 6,
+    "new_owner_integration_test_cases": {
+      "ownership_scenarios": 8,
+      "chunk_sizes": [
+        1,
+        7,
+        64
+      ],
+      "error_and_route_combinations": 12
+    },
+    "source_sha256": {
+      "extensions/extension/src/main/java/com/feurstagram/extension/ResponseFilter.java": "c3cf9c6e1b8057567d75a84724f913268998cb90d38979be4ed5b12c5c54d48d",
+      "tests/test_response_filter.py": "f7d87feb25cdd340d888733cfa4325430d4e4a7538358c0e65bec7bb0308a757"
+    },
+    "native_diagnostic_rerun": false
+  }
+}

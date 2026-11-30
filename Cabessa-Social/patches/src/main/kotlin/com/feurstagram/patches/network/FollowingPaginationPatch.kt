@@ -1,0 +1,265 @@
+package com.feurstagram.patches.network
+
+import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.feurstagram.patches.quoicouview.addBridge
+import com.feurstagram.patches.quoicouview.params
+import com.feurstagram.patches.shared.Constants.COMPATIBILITY_INSTAGRAM
+import com.feurstagram.patches.shared.Constants.EXTENSION
+
+private const val BRIDGE="Lcom/feurstagram/extension/FollowingNative;"
+private const val PAGE="Lcom/feurstagram/extension/FollowingPageNative;"
+private const val CALLBACK="Lcom/feurstagram/extension/FollowingCallback;"
+private const val NATIVE_CALLBACK="LX/06z8;"
+private const val REQUEST="LX/03pB;"
+private const val RESPONSE="LX/0HNp;"
+private const val MODEL="LX/0HNo;"
+private const val API="LX/0Xbk;"
+private const val SESSION="Lcom/instagram/common/session/UserSession;"
+private const val USER="Lcom/instagram/user/model/User;"
+private const val ACTIVITY="Landroid/app/Activity;"
+private const val NATIVE_ACTIVITY="Lcom/instagram/base/activity/IgFragmentActivity;"
+private const val OBJECT="Ljava/lang/Object;"
+private const val STRING="Ljava/lang/String;"
+private const val BOOLEAN="Ljava/lang/Boolean;"
+private const val LIST="Ljava/util/List;"
+
+/** Unfiltered own-following requests and explicit nullable native page metadata. */
+@Suppress("unused")
+val followingPaginationPatch=bytecodePatch(
+    name="Verified following directory pagination",
+    description="Loads only the signed-in owner's unfiltered following directory and requires explicit native page/status metadata before reporting completion.",
+    default=true,
+) {
+    compatibleWith(COMPATIBILITY_INSTAGRAM)
+    extendWith(EXTENSION)
+    execute {
+        fun method(type:String,name:String,args:List<String>,result:String):MutableMethod=
+            mutableClassDefBy(type).methods.singleOrNull {
+                it.name==name && it.params==args && it.returnType==result && AccessFlags.PUBLIC.isSet(it.accessFlags)
+            } ?: throw PatchException("Following native method changed: $type->$name")
+        fun anchors(target:MutableMethod,vararg expected:String) {
+            val found=target.instructions.mapNotNull { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string }.toSet()
+            if(!found.containsAll(expected.toList()))throw PatchException("Following wire anchors changed: ${target.definingClass}->${target.name}")
+        }
+        fun calls(target:MutableMethod,type:String,name:String,args:List<String>,result:String):Boolean=
+            target.instructions.any {
+                val ref=(it as? ReferenceInstruction)?.reference as? MethodReference
+                ref?.definingClass==type && ref.name==name && ref.parameterTypes.map { it.toString() }==args && ref.returnType==result
+            }
+        method(SESSION,"getUserId",emptyList(),STRING);method(SESSION,"hasEnded",emptyList(),"Z")
+        method(NATIVE_ACTIVITY,"A1v",emptyList(),"LX/01xj;")
+        method(USER,"A7M",emptyList(),STRING);method(USER,"A8L",emptyList(),STRING)
+        val apiArgs=listOf(SESSION,STRING,STRING,STRING,STRING)
+        val nativeRequest=method(API,"A00",apiArgs,"LX/02DN;")
+        val serialized=method(API,"A05",listOf(SESSION,STRING,STRING,STRING,STRING,STRING,STRING,"I","Z","Z","Z","Z"),REQUEST)
+        anchors(serialized,"query","max_id","filter_dismissed_users")
+        if(!calls(nativeRequest,API,"A05",serialized.params,REQUEST))throw PatchException("Following request factory changed")
+        val route=method("Lcom/instagram/profile/notificationsettings/SubscriptionManagementRepository;","B6y",listOf(STRING,STRING),"LX/02DN;")
+        anchors(route,"friendships/%s/following/","subscription_notification_management_page")
+        if(!calls(route,API,"A00",apiArgs,"LX/02DN;"))throw PatchException("Following own-account route changed")
+        // Verify that the native wire writes query from A05 p2 and max_id from p4.
+        fun serializedArgument(wire:String,parameterRegister:Int) {
+            val code=serialized.instructions.toList()
+            val at=code.indexOfFirst { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string==wire }
+            val invoke=code.getOrNull(at+1) as? com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+            val ref=(code.getOrNull(at+1) as? ReferenceInstruction)?.reference as? MethodReference
+            if(at<0||serialized.implementation!!.registerCount!=15||invoke==null||
+                invoke.registerCount!=3||invoke.registerC!=3||invoke.registerD!=0||invoke.registerE!=parameterRegister||
+                ref?.name!="A0K"||ref.definingClass!="LX/06t9;")
+                throw PatchException("Following request argument changed: $wire")
+        }
+        serializedArgument("query",5);serializedArgument("max_id",7)
+
+        val finish=method(REQUEST,"Flp",emptyList(),"V")
+        anchors(finish,"onFinish","onFail","onSuccess")
+        if(!calls(finish,NATIVE_CALLBACK,"A0C",listOf(OBJECT),"V")||
+            !calls(finish,NATIVE_CALLBACK,"A0B",listOf("LX/05OB;"),"V"))throw PatchException("Following callback dispatch changed")
+        method(REQUEST,"A0B",listOf(NATIVE_CALLBACK),"V");method(REQUEST,"cancel",emptyList(),"V")
+        method("LX/02yg;","A04",listOf("LX/0lmd;","I"),"V")
+        val nativeCallback=classDefBy(NATIVE_CALLBACK)
+        if(!AccessFlags.PUBLIC.isSet(nativeCallback.accessFlags)||AccessFlags.FINAL.isSet(nativeCallback.accessFlags)||
+            nativeCallback.superclass!=OBJECT||nativeCallback.methods.any { it.name=="<init>" })throw PatchException("Following callback construction changed")
+
+        method(RESPONSE,"getItems",emptyList(),LIST);method(RESPONSE,"D1c",emptyList(),STRING)
+        method(RESPONSE,"Hz7",emptyList(),OBJECT);method(RESPONSE,"EkW",emptyList(),"Z")
+        anchors(method("LX/05hR;","EkW",emptyList(),"Z"),"ok")
+        val parser=method("LX/0HNn;","unsafeParseFromJson",listOf("LX/06o3;"),OBJECT)
+        anchors(parser,"users","has_more","next_max_id")
+        val code=parser.instructions.toList()
+        if(parser.implementation!!.registerCount!=62)throw PatchException("Following parser register layout changed")
+        fun parserResult(wire:String,register:Int) {
+            val at=code.indexOfFirst { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string==wire }
+            val result=code.drop(at+1).take(10).singleOrNull { it.opcode==Opcode.MOVE_RESULT_OBJECT } as? OneRegisterInstruction
+            if(at<0||result?.registerA!=register)throw PatchException("Following nullable parser value changed: $wire")
+        }
+        parserResult("has_more",24);parserResult("next_max_id",49)
+        val usersAt=code.indexOfFirst { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string=="users" }
+        if(usersAt<0||code.drop(usersAt+1).take(10).none { it.opcode==Opcode.NEW_INSTANCE&&(it as? OneRegisterInstruction)?.registerA==8 })
+            throw PatchException("Following nullable users parser changed")
+        val ctor=mutableClassDefBy(MODEL).methods.single { it.name=="<init>" }
+        val constructorCall=code.singleOrNull {
+            val ref=(it as? ReferenceInstruction)?.reference as? MethodReference
+            ref?.definingClass==MODEL&&ref.name=="<init>"&&ref.parameterTypes.map { it.toString() }==ctor.params
+        } as? RegisterRangeInstruction
+        if(constructorCall?.startRegister!=13||constructorCall.registerCount!=47||ctor.implementation!!.registerCount!=49)
+            throw PatchException("Following model constructor mapping changed")
+        fun nullableGetter(name:String,field:String,result:String,valueRegister:Int) {
+            val getter=method(MODEL,name,emptyList(),result)
+            val getCode=getter.instructions.toList()
+            if(getCode.size!=2||(getCode[0] as? ReferenceInstruction)?.reference.let { it as? FieldReference }?.let {
+                    it.definingClass==MODEL&&it.name==field&&it.type==result
+                }!=true)throw PatchException("Following nullable getter changed: $name")
+            val constructorCode=ctor.instructions.toList()
+            val at=constructorCode.indexOfFirst {
+                val ref=(it as? ReferenceInstruction)?.reference as? FieldReference
+                it.opcode==Opcode.IPUT_OBJECT&&ref?.definingClass==MODEL&&ref.name==field
+            }
+            val assign=constructorCode.getOrNull(at) as? TwoRegisterInstruction
+            val move=constructorCode.getOrNull(at-1) as? TwoRegisterInstruction
+            if(at<0||assign?.registerB!=2||(assign.registerA!=valueRegister&&
+                !(assign.registerA==0&&constructorCode[at-1].opcode==Opcode.MOVE_OBJECT_FROM16&&move?.registerA==0&&move.registerB==valueRegister)))
+                throw PatchException("Following nullable constructor field changed: $field")
+        }
+        nullableGetter("CTs","A0C",BOOLEAN,13)
+        nullableGetter("D1c","A0b",STRING,38)
+        nullableGetter("EA2","A0l",LIST,48)
+
+        mutableClassDefBy(CALLBACK).apply {
+            setSuperClass(NATIVE_CALLBACK)
+            addBridge("A0C",listOf(OBJECT),"V",2,"""
+                invoke-virtual { p0, p1 }, $CALLBACK->success($OBJECT)V
+                return-void
+            """)
+            addBridge("A0B",listOf("LX/05OB;"),"V",2,"""
+                invoke-virtual { p0, p1 }, $CALLBACK->failure($OBJECT)V
+                return-void
+            """)
+        }
+        mutableClassDefBy(BRIDGE).apply {
+            fun bridge(name:String,args:List<String>,result:String,registers:Int,body:String) {
+                val stub=methods.single { it.name==name&&it.params==args&&it.returnType==result }
+                methods.remove(stub);addBridge(name,args,result,registers,body,stub.accessFlags)
+            }
+            bridge("session",listOf(ACTIVITY),OBJECT,2,"""
+                instance-of v0, p0, $NATIVE_ACTIVITY
+                if-eqz v0, :missing
+                check-cast p0, $NATIVE_ACTIVITY
+                invoke-virtual { p0 }, $NATIVE_ACTIVITY->A1v()LX/01xj;
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("owner",listOf(OBJECT),STRING,2,"""
+                instance-of v0, p0, $SESSION
+                if-eqz v0, :missing
+                check-cast p0, $SESSION
+                invoke-virtual { p0 }, $SESSION->hasEnded()Z
+                move-result v0
+                if-nez v0, :missing
+                invoke-virtual { p0 }, $SESSION->getUserId()$STRING
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("fetch",listOf(OBJECT,STRING,STRING,CALLBACK),OBJECT,9,"""
+                if-eqz p3, :missing
+                invoke-static { p0 }, $BRIDGE->owner($OBJECT)$STRING
+                move-result-object v0
+                invoke-static { v0, p1, p2 }, $PAGE->requestAllowed($STRING$STRING$STRING)Z
+                move-result v0
+                if-eqz v0, :missing
+                check-cast p0, $SESSION
+                move-object v0, p0
+                move-object v1, p1
+                const/4 v2, 0x0
+                const-string v3, "subscription_notification_management_page"
+                move-object v4, p2
+                invoke-static/range { v0 .. v4 }, $API->A00($SESSION$STRING$STRING$STRING$STRING)LX/02DN;
+                move-result-object v0
+                check-cast v0, $REQUEST
+                invoke-virtual { v0, p3 }, $REQUEST->A0B($NATIVE_CALLBACK)V
+                const v1, 0x518fd50f
+                invoke-static { v0, v1 }, LX/02yg;->A04(LX/0lmd;I)V
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("cancel",listOf(OBJECT),"V",2,"""
+                instance-of v0, p0, $REQUEST
+                if-eqz v0, :done
+                check-cast p0, $REQUEST
+                invoke-virtual { p0 }, $REQUEST->cancel()V
+                :done
+                return-void
+            """)
+            fun getter(name:String,type:String,native:String,result:String) {
+                bridge(name,listOf(OBJECT),result,2,"""
+                    instance-of v0, p0, $type
+                    if-eqz v0, :missing
+                    check-cast p0, $type
+                    invoke-virtual { p0 }, $type->$native()$result
+                    move-result-object v0
+                    return-object v0
+                    :missing
+                    const/4 v0, 0x0
+                    return-object v0
+                """)
+            }
+            getter("users",RESPONSE,"getItems",LIST);getter("cursor",RESPONSE,"D1c",STRING)
+            getter("id",USER,"A7M",STRING);getter("username",USER,"A8L",STRING)
+        }
+        mutableClassDefBy(PAGE).apply {
+            fun bridge(name:String,result:String,registers:Int,body:String) {
+                val stub=methods.single { it.name==name&&it.params==listOf(OBJECT)&&it.returnType==result }
+                methods.remove(stub);addBridge(name,listOf(OBJECT),result,registers,body,stub.accessFlags)
+            }
+            bridge("acknowledged","Z",2,"""
+                instance-of v0, p0, $RESPONSE
+                if-eqz v0, :missing
+                check-cast p0, $RESPONSE
+                invoke-virtual { p0 }, $RESPONSE->EkW()Z
+                move-result v0
+                return v0
+                :missing
+                const/4 v0, 0x0
+                return v0
+            """)
+            fun raw(name:String,native:String,result:String) {
+                bridge(name,result,3,"""
+                    instance-of v0, p0, $RESPONSE
+                    if-eqz v0, :missing
+                    check-cast p0, $RESPONSE
+                    invoke-virtual { p0 }, $RESPONSE->Hz7()$OBJECT
+                    move-result-object v0
+                    instance-of v1, v0, $MODEL
+                    if-eqz v1, :missing
+                    check-cast v0, $MODEL
+                    invoke-virtual { v0 }, $MODEL->$native()$result
+                    move-result-object v0
+                    return-object v0
+                    :missing
+                    const/4 v0, 0x0
+                    return-object v0
+                """)
+            }
+            raw("rawUsers","EA2",LIST);raw("hasMore","CTs",BOOLEAN)
+        }
+    }
+}

@@ -27,6 +27,8 @@ REQUIRED_PATCHES = {
     "Notes tray", "Settings entry point", "Grayscale", "Preserve post caption",
     "Single shared Reel player", "Account-scoped Story exclusions",
     "Isolated Reel comment actions", "Isolated Reel native social sheets",
+    "Verified following directory pagination", "Account-scoped feed cache exclusions",
+    "Block native Reel navigation",
 }
 FORBIDDEN_PATCHES = {"Debug bridge", "Install-packages permission", "Ghost mode", "Signature check bypass"}
 FORBIDDEN_CLASSES = tuple(
@@ -36,9 +38,38 @@ FORBIDDEN_CLASSES = tuple(
 PLAYER_ACTIVITY = "com.feurstagram.extension.SingleReelActivity"
 NATIVE_SHEET_ACTIVITY = "com.instagram.urlhandlers.sharesheet.ShareSheetUrlHandlerActivity"
 FOLLOWING_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
-                     ("FollowingNative", "FollowingCallback", "FollowingAccountLoader", "FollowingDirectory", "ScopedFeedMutes", "ScopedContentMutes", "StoryMuteFilter", "StoryAccess", "FeedMuteSettings", "FeedPostActions", "FeedPostState", "FeedDeliveryLedger", "NativePostInfo", "ReelDetails", "ReelSocialNative", "ReelSocialState", "ReelSocialController", "ReelActionCallback", "ReelCommentPages", "ReelCommentComposer", "ReelCommentIndex", "ReelCommentNative", "ReelNativeRoutes", "ReelRouteNative", "ReelRoutePermit")}
+                     ("FollowingNative", "FollowingPageNative", "FeedCacheAccess", "FeedCacheNative", "ReelNavigationGate", "FollowingCallback", "FollowingAccountLoader", "FollowingDirectory", "ScopedFeedMutes", "ScopedContentMutes", "StoryMuteFilter", "StoryAccess", "FeedMuteSettings", "FeedPostActions", "FeedPostState", "FeedDeliveryLedger", "NativePostInfo", "ReelDetails", "ReelSocialNative", "ReelSocialState", "ReelSocialController", "ReelActionCallback", "ReelCommentPages", "ReelCommentComposer", "ReelCommentIndex", "ReelCommentNative", "ReelNativeRoutes", "ReelRouteNative", "ReelRoutePermit")}
 PLAYER_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
                   ("SingleReelActivity", "SingleReelHandoff", "SingleReelPlaybackState", "CabessaUi")}
+
+
+def check_application_manifest(text: str) -> None:
+    """Reject a debuggable or test-only final APK even if badging omits a flag."""
+    applications = []
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        match = re.match(r"^(\s*)E: application(?:\s|$)", line)
+        if not match:
+            continue
+        depth = len(match[1])
+        attrs = {}
+        for child in lines[index + 1:]:
+            if not child.strip():
+                continue
+            if len(child) - len(child.lstrip()) <= depth or child.lstrip().startswith("E:"):
+                break
+            attr = re.match(r"\s*A: (?:android:|http://schemas\.android\.com/apk/res/android:)([\w]+)(?:\([^)]*\))?=(.*)", child)
+            if attr:
+                attrs[attr[1]] = attr[2]
+        applications.append(attrs)
+    if len(applications) != 1:
+        fail("Exactly one application element is required in the final APK manifest.")
+    for flag in ("debuggable", "testOnly"):
+        value = applications[0].get(flag)
+        # Android defaults both to false when absent. Resource references and
+        # malformed/unknown values cannot establish a safe release flag.
+        if value is not None and not re.match(r"(?:false|\(type 0x12\)0x0)(?:\s|$)", value):
+            fail("The final APK must not enable android:" + flag + ".")
 
 
 def check_player_manifest(text: str) -> None:
@@ -224,7 +255,7 @@ def check_badging(text: str) -> None:
     package = re.search(r"^package: name='([^']+)'", text, re.M)
     if not package or package[1] != PACKAGE:
         fail("Unexpected application package.")
-    if not re.search(r"^package: .*versionCode='386214578'(?: |$)", text, re.M):
+    if not re.search(r"^package: .*versionCode='386214579'(?: |$)", text, re.M):
         fail("Unexpected Cabessa Social versionCode.")
     label = re.search(r"^application-label:'([^']*)'", text, re.M)
     if not label or label[1] != LABEL:
@@ -364,6 +395,7 @@ def main(args: list[str]) -> None:
     elif command == "source-snapshot":
         Path(values[1]).write_text(json.dumps(source_files(Path(values[0])), indent=2) + "\n")
     elif command == "check-player":
+        check_application_manifest(Path(values[1]).read_text())
         check_player_manifest(Path(values[1]).read_text())
         check_player_classes(Path(values[0]))
         print("Opaque non-exported isolated player Activity and defined implementation classes verified.")

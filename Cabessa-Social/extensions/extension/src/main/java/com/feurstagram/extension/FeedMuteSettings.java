@@ -14,8 +14,12 @@ import java.util.*;
 /** Account-local post and Story selections, backed by the native following directory. */
 final class FeedMuteSettings {
     private FeedMuteSettings(){}
+    static void showForView(View view){
+        Activity owner=Activities.forViewStrict(view);
+        if(owner!=null)show(owner);
+    }
     static void show(Context context){
-        Activity a=Activities.forContext(context);
+        Activity a=Activities.unwrap(context);
         if(a==null||!Activities.hasWindow(a))return;
         try{new Screen(a).show();}
         catch(RuntimeException error){Toast.makeText(a,tr(a,"Could not open content settings.","לא ניתן לפתוח את ניהול התוכן."),Toast.LENGTH_SHORT).show();}
@@ -54,7 +58,7 @@ final class FeedMuteSettings {
             });
             load=CabessaUi.primaryButton(a,tr(a,"Load all following","טען את כל הנעקבים"));
             page.content.addView(load);
-            load.setOnClickListener(v->{if(loader.running())loader.stop();else if(loader.directory.complete()){offset=0;loader.refresh();}else loader.start();});
+            load.setOnClickListener(v->{if(loader.running())loader.stop();else if(loader.directory.complete()||loader.directory.restartRequired()){offset=0;loader.refresh();}else loader.start();});
             search=new EditText(a);search.setSingleLine(true);search.setHint(tr(a,"Search username","חיפוש שם משתמש"));
             search.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
             search.setTextDirection(View.TEXT_DIRECTION_LTR);search.setTextColor(palette.text);search.setHintTextColor(palette.secondary);
@@ -107,14 +111,19 @@ final class FeedMuteSettings {
                 String reason=d.problem();
                 state+="\n"+("timeout".equals(reason)?tr(a,"Request timed out. You can retry.","תם זמן ההמתנה. ניתן לנסות שוב."):
                     "request_failed".equals(reason)?tr(a,"The native request failed. No automatic retry.","הבקשה נכשלה. אין ניסיון אוטומטי נוסף."):
+                    "no_progress".equals(reason)?tr(a,"Several pages added no accounts. Continue only when you choose to retry.","כמה עמודים לא הוסיפו חשבונות. אפשר להמשיך בניסיון נוסף לפי בחירתך."):
+                    d.restartRequired()?tr(a,"The local loading limit was reached. The list remains partial; refresh starts a new load.","הגעת למגבלת הטעינה המקומית. הרשימה נשארת חלקית; רענון מתחיל טעינה חדשה."):
                     tr(a,"The list could not be verified as complete.","לא ניתן היה לאמת שהרשימה מלאה."));
             }
             status.setText(state);
             FeedPostState.Snapshot seen=FeedPostState.snapshot(a,current?loader.owner:null);
-            viewedCount.setText(seen.valid?tr(a,"Manually marked as viewed: ","סומנו כנצפו באופן ידני: ")+seen.viewed.size():tr(a,"Viewed history unavailable","היסטוריית צפייה אינה זמינה"));
+            viewedCount.setText(seen.valid?tr(a,"Manually marked as viewed: ","סומנו כנצפו באופן ידני: ")+seen.viewed.size():
+                current&&FeedPostState.restartRequired(loader.owner)?
+                    tr(a,"The last history save could not be verified. Restart the app before changing it again.","לא ניתן לאמת את שמירת היסטוריית הצפייה. הפעל מחדש את האפליקציה לפני שינוי נוסף."):
+                    tr(a,"Viewed history unavailable. Reopen this screen to retry.","היסטוריית הצפייה אינה זמינה. פתח מחדש את המסך כדי לנסות שוב."));
             viewedFilter.setEnabled(current&&seen.valid);
             viewedFilter.setText(seen.hideViewed?tr(a,"Show marked posts too","הצג גם פוסטים שסומנו"):tr(a,"Hide marked posts","הסתר פוסטים שסומנו כנצפו"));
-            load.setEnabled(current);load.setText(loader.running()?tr(a,"Stop loading","עצור טעינה"):d.complete()?tr(a,"Refresh list","רענן רשימה"):d.size()>0?tr(a,"Continue loading","המשך טעינה"):tr(a,"Load all following","טען את כל הנעקבים"));
+            load.setEnabled(current);load.setText(loader.running()?tr(a,"Stop loading","עצור טעינה"):d.complete()||d.restartRequired()?tr(a,"Refresh list","רענן רשימה"):d.size()>0?tr(a,"Continue loading","המשך טעינה"):tr(a,"Load all following","טען את כל הנעקבים"));
             mode.setText(hiddenOnly?tr(a,"Show following","הצג נעקבים"):tr(a,"Show hidden accounts","הצג חשבונות מוסתרים"));
             mode.setEnabled(current&&selections.valid);
             List<FollowingDirectory.Account> result=new ArrayList<>();

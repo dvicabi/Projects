@@ -53,6 +53,10 @@ resets both settings on exit. Run only against a disposable emulator.
 8. The source is stopped before a metadata lookup begins. While that lookup
    remains pending, Back cancels it and revokes the scoped request capability;
    a late callback cannot reopen the player.
+9. Reusing a previous player's Intent after its handoff closed cannot prepare
+   the saved media URL. This is a real stale-Intent test, not a simulated process kill.
+10. Replacing the source's synthetic session with a different session object
+    for the same owner revokes playback when the covered player resumes.
 
 The test also renders actual production inbox buttons, profile shortcut, settings
 and hidden-account pages in Hebrew and English, light and dark themes. A second pass uses a genuine
@@ -68,6 +72,16 @@ root is polled for up to 3 seconds (scaled only by the documented timeout option
 to allow UiAutomation to connect after a display-density change; a missing or
 different-app hierarchy still fails the check.
 
+The content-management fixture seeds three synthetic following accounts into
+the real screen, with Feed-only, Story-only and Both exclusions. All nine actual
+checkbox states, RTL/LTR direction and their touch targets are asserted in every
+render variant. A second content screenshot scrolls to the actual choices,
+so the title and loading controls cannot conceal them from visual review.
+This replaces the older legacy-name-only fixture, which no
+longer exercised the current account-based choices. Native following requests
+are not made. Explicit synthetic player actions wait for the source window to
+regain focus, as a real user tap would require; production checks stay intact.
+
 ## Scope and test double
 
 `SingleReelSource` is replaced in the test APK. Its test implementation
@@ -76,6 +90,11 @@ never compiled into the release APK**. Production URL authorization remains
 covered by `tests/test_single_reel_source.py`. Two empty patch-time native request
 bridge bodies (`nativeFetch` and `nativeCancel`) are replaced by a pending test
 request; all loader lifecycle and request authorization code remains unchanged.
+`FollowingNative.session` and `owner` are also replaced at their empty patch-time
+bridge bodies to identify only the synthetic source/UI Activities. This gives the
+real handoff and player a controllable account identity; it does not bypass their
+ownership, source-stop, replacement-session or revocation logic. The fixture uses
+no real account and contains no authentication material.
 Original production source hashes and exact override descriptions are recorded
 in `build/android-smoke/source-receipt.json`.
 

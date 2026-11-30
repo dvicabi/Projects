@@ -29,10 +29,10 @@ public class GateHarness {
     }
     public static void main(String[] args) {
         for (String invalid : new String[]{null, "", "abc", "12/34", "12?x=3", "12_", "12_3_4", "-12"}) {
-            if (SharedReelRequestGate.authorize(invalid, NOW) != null)
+            if (SharedReelRequestGate.authorize(invalid, NOW,()->true) != null)
                 throw new AssertionError("Invalid media ID authorized");
         }
-        String token = SharedReelRequestGate.authorize("123456789_42", NOW);
+        String token = SharedReelRequestGate.authorize("123456789_42", NOW,()->true);
         String selected = request(token, "[\"123456789_42\"]");
         allowed(selected);
         allowed(selected + "&include_embedded=1");
@@ -60,14 +60,25 @@ public class GateHarness {
                 || SharedReelRequestGate.sameMediaId("123456789_42", "123456789_43")
                 || SharedReelRequestGate.sameMediaId("123456789", "123456789_fake"))
             throw new AssertionError("Response identity comparison");
-        String other = SharedReelRequestGate.authorize("777", NOW);
+        String other = SharedReelRequestGate.authorize("777", NOW,()->true);
         SharedReelRequestGate.revoke(token);
         denied(selected);
         allowed(request(other, "[\"777\"]"));
         if (SharedReelRequestGate.allows(URI.create(request(other, "[\"777\"]")), NOW + 30_000_000_000L))
             throw new AssertionError("Expired capability was accepted");
-        String oldest = SharedReelRequestGate.authorize("1", NOW);
-        for (int n = 2; n <= 5; n++) SharedReelRequestGate.authorize(Integer.toString(n), NOW);
+        boolean[] owner={true};
+        String bound=SharedReelRequestGate.authorize("800",NOW,()->owner[0]);
+        String boundRequest=request(bound,"[\"800\"]");
+        allowed(boundRequest);owner[0]=false;denied(boundRequest);
+        owner[0]=true;denied(boundRequest);
+        if(SharedReelRequestGate.authorize("800",NOW,null)!=null)
+            throw new AssertionError("Missing owner predicate accepted");
+        String broken=SharedReelRequestGate.authorize("801",NOW,()->{throw new IllegalStateException("ended session");});
+        denied(request(broken,"[\"801\"]"));
+        broken=SharedReelRequestGate.authorize("802",NOW,()->{throw new LinkageError("missing native bridge");});
+        denied(request(broken,"[\"802\"]"));
+        String oldest = SharedReelRequestGate.authorize("1", NOW,()->true);
+        for (int n = 2; n <= 5; n++) SharedReelRequestGate.authorize(Integer.toString(n), NOW,()->true);
         denied(request(oldest, "[\"1\"]"));
         SharedReelRequestGate.revoke(null);
         System.out.println("One selected ID, exact origin/path/module, duplicate parameters, expiry, revocation, bounded pending grants: OK");

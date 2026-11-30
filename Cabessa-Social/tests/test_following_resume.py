@@ -16,6 +16,7 @@ public class Handler {
  public boolean post(Runnable task){task.run();return true;}
  public boolean postDelayed(Runnable task,long delay){delayed.add(task);return true;}
  public void removeCallbacks(Runnable task){delayed.remove(task);}
+ public void removeCallbacksAndMessages(Object ignored){delayed.clear();}
 }""",
     "android/app/Activity.java": """package android.app;
 public class Activity {
@@ -67,7 +68,7 @@ public class FollowingResumeHarness {
    visible[0]=current[0]?ref[0].directory.size():0;
   });
   FollowingAccountLoader loader=ref[0];
-  check(loader.directory.append(null,java.util.List.of(new FollowingDirectory.Account("12","friend")),"page-2"),"fixture page");
+  check(loader.directory.append(null,java.util.List.of(new FollowingDirectory.Account("12","friend")),"page-2",true),"fixture page");
   host.getApplication().resume(other);
   check(renders[0]==0,"unrelated resume rendered owner screen");
   host.getApplication().resume(host);
@@ -108,7 +109,7 @@ class FollowingResumeTests(unittest.TestCase):
                 path.write_text(source, encoding="utf-8")
                 files.append(path)
             files += [SOURCE / name for name in (
-                "FeedMuteRules.java", "FollowingDirectory.java",
+                "FeedMuteRules.java", "FollowingDirectory.java", "FollowingPageNative.java",
                 "FollowingCallback.java", "FollowingAccountLoader.java",
             )]
             subprocess.run(["javac", "-encoding", "UTF-8", "-d", directory, *map(str, files)], check=True)

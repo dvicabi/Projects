@@ -1,0 +1,104 @@
+{
+  "inputs": {
+    "diagnostic_only_not_release": true,
+    "input_apk_sha256": "8853331a7899bd84eb3ad28e3b89379ee283f6706d34aa269055b45c8ece7752",
+    "production_bundle_sha256": "b122396b757d789fd883040128bff7e8eea749d7767d0de7acfd4d257e23f092",
+    "diagnostic_bundle_sha256": "84514f3981b91be27e6ea3c634bd653ce16a48ef65b60c484af4d1e1174c739a",
+    "changed_bundle_entries": [
+      "com/feurstagram/patches/shared/Constants.class"
+    ],
+    "production_compatibility": "com.instagram.android/456.0.0.53.78",
+    "diagnostic_compatibility": "com.dvircab.social/456.0.0.53.78",
+    "selected_patch": "Verified following directory pagination",
+    "source_sha256": {
+      "patches/src/main/kotlin/com/feurstagram/patches/network/FollowingPaginationPatch.kt": "538bacb54034600a68e8d04b12ba0d357de7b570435bfb0bc725fd9e7c3aabda",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingNative.java": "3a2f42abaae124bcf71721a9431ce8a8fae05353e6d31991bc1c7435c59b2b49",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingPageNative.java": "44811e52f82741723f18285be5ee21766e3c44cdfdd9281f15be7eda12d47acc",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingCallback.java": "72d2bfd359cf4caaf55f3601cd8344f231c46a9d793fbde558895326a0bbbe33",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingAccountLoader.java": "86d07a663567e6b9877bb38a9f8b467ddc427bad2cc1f4c1fe1cbfdcdffeb8bd",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingDirectory.java": "2bf93bf26c689175b79aaf04533f4aeaf998dac99725679907f3106852b3efbd"
+    },
+    "limitations": [
+      "Only the standalone Following patch is applied to the older already-patched APK.",
+      "Other new native/UI integration is not verified by this diagnostic.",
+      "No signing, installation, live requests, or real-account action."
+    ]
+  },
+  "patch_result": {
+    "success": true,
+    "packageName": "com.dvircab.social",
+    "packageVersion": "456.0.0.53.78",
+    "isMount": false,
+    "appliedPatches": [
+      "Verified following directory pagination"
+    ],
+    "failedPatches": [],
+    "stepResults": [
+      {
+        "step": "PATCHING",
+        "success": true
+      },
+      {
+        "step": "REBUILDING",
+        "success": true
+      }
+    ]
+  },
+  "emitted_dex_verification": {
+    "apk_sha256": "d3cb8dad813ed35de72ed2de0e0b8f3e5acfe9503791dcb55d008d4f23865977",
+    "request_bridges": [
+      "session",
+      "owner",
+      "fetch",
+      "cancel",
+      "users",
+      "cursor",
+      "id",
+      "username"
+    ],
+    "request_bridge_count": 8,
+    "new_nullable_page_bridges": [
+      "acknowledged",
+      "rawUsers",
+      "hasMore"
+    ],
+    "new_page_bridge_count": 3,
+    "native_callback_overrides": [
+      "A0C(Object)",
+      "A0B(LX/05OB;)"
+    ],
+    "factory_signature": "LX/0Xbk;->A00(Lcom/instagram/common/session/UserSession;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)LX/02DN;",
+    "factory_argument_order": [
+      "session",
+      "own following path",
+      "null query",
+      "subscription_notification_management_page",
+      "continuation cursor"
+    ],
+    "wire_arguments": {
+      "query": "A05 p2 (v5)",
+      "max_id": "A05 p4 (v7)"
+    },
+    "nullable_model_fields": {
+      "users": "EA2/A0l",
+      "has_more": "CTs/A0C",
+      "next_max_id": "D1c/A0b"
+    },
+    "response_status_gated": true,
+    "loader_validation_before_conversion": true,
+    "callback_weak_reference": true,
+    "exact_native_class_count": 14,
+    "scope": "Static emitted-DEX verification only. No signature, ART, device or live Instagram behavior assertion."
+  },
+  "current_source_hashes_match": true,
+  "signed": false,
+  "installed": false,
+  "live_service_requested": false,
+  "original_report_sha256": {
+    "diagnostic-inputs.json": "f5ab52b84f9e670e2a56482d425fe34d0e60df46b7899407e6c178c13ae35682",
+    "patch-result.json": "8c16d358af82b3a33c698fdefb335cf8811fa7288e470305b20d61da1b708287",
+    "following-dex.json": "d70cbea9415e54f8a8a9812e2eb70137fff8d553e4f84602973a860e325a73ea",
+    "final-receipt.json": "b815079eed61e3fbb1ca410152a5ab39a27fdb5064c2396c076f3ca4f4d25371"
+  },
+  "report_note": "Original CLI/verification fields are preserved except the private absolute APK output path. Original reports are identified by SHA-256."
+}

@@ -262,6 +262,17 @@ val feedItemFilterPatch = bytecodePatch(
             userGetter("authorName","A8L")
         }
         mutableClassDefBy(actionsType).apply {
+            val session=methods.single { it.name=="nativeSession" };methods.remove(session)
+            addBridge("nativeSession",listOf(objType),objType,2,"""
+                instance-of v0, p0, $feedDelegate
+                if-eqz v0, :missing
+                check-cast p0, $feedDelegate
+                iget-object v0, p0, $feedDelegate->A00:$sessionType
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """,session.accessFlags)
             val owner=methods.single { it.name=="nativeOwner" };methods.remove(owner)
             addBridge("nativeOwner",listOf(objType),strType,2,"""
                 instance-of v0, p0, $feedDelegate

@@ -1,55 +1,96 @@
-> **Historical upstream documentation (FeurStagram).** This describes upstream toggles removed from Cabessa Social; the active policy is [NETWORK_POLICY.md](NETWORK_POLICY.md). The 0.1.5 local exclusions store is documented in [FEED_EXCLUSIONS.md](FEED_EXCLUSIONS.md).
+# Cabessa Social privacy and local data
 
-# Privacy
+This describes the 0.1.8.3 development source. The last signed installation is
+0.1.6. Source inspection and synthetic tests do not establish the behavior of
+all proprietary Instagram code or a live signed-in account.
 
-Feurstagram is designed to remove distracting and intrusive parts of Instagram.
+## Data added by Cabessa Social
 
-## Data collection
+| Data | Location and purpose | Lifetime / limits |
+| --- | --- | --- |
+| Feed and Story exclusions | Private Android preferences `cabessa_feed_exclusions_v2`; numeric signed-in owner ID, selected author IDs and displayed usernames | Kept on this phone across restarts; separate feed and Story keys; up to 10,000 choices per channel and owner |
+| Manually viewed posts | Private preferences `cabessa_viewed_posts_v1`; owner ID, canonical post/author IDs and the optional hide-marked flag | Only an explicit local mark writes history; loading or scrolling does not mark a post; up to 10,000 marks per owner |
+| Display preference | Private preferences `instagram_social_display` | Grayscale choice; content restrictions cannot be relaxed by preferences |
+| Legacy selections | The earlier `cabessa_feed_exclusions_v1` store | Preserved for reference; no silent import into the currently signed-in account |
+| Following directory | Screen-owned process memory | Up to 10,000 accounts, 1,000 pages and 500 accounts per response; loading stops on pause/close, timeout, invalid metadata or repeated lack of progress |
+| Delivery evidence / lookup policy | Bounded process memory | Main-feed ledger up to 6,000 keys; hot preference policies up to eight owners per cache; no viewing event or remote mutation |
+| Selected Reel, comments and draft | Player/controller process state | Bound to the exact native session and selected media; draft is retained for same-process configuration changes and cleared when the controller closes |
+| Selected request permission | Process memory | One media ID, a fresh module, live owner/session predicate, maximum 30 seconds and four pending grants; revoked on cancellation or identity loss |
 
-Feurstagram itself does not collect analytics, credentials, personal data, or usage data.
+Sources: [content preferences](../extensions/extension/src/main/java/com/feurstagram/extension/ScopedContentMutes.java),
+[manual marks](../extensions/extension/src/main/java/com/feurstagram/extension/FeedPostState.java),
+[directory](../extensions/extension/src/main/java/com/feurstagram/extension/FollowingDirectory.java),
+[request gate](../extensions/extension/src/main/java/com/feurstagram/extension/SharedReelRequestGate.java).
 
-The GitHub Pages site does not load third-party analytics scripts.
+A failed write is not reported as saved. If Android changed memory before a
+failed commit, the code attempts to restore the confirmed prior state. If that
+rollback also cannot be verified, changes for that owner are disabled until a
+process restart. Feed filtering uses the confirmed baseline. Unknown feed
+storage denies recognized feed items instead of treating missing data as an
+empty exclusion list. This does not guarantee durability across hardware or OS
+failures beyond Android's commit result.
 
-## Credentials
+The isolated player currently carries a validated CDN URL in its private
+Activity Intent for same-process recreation. It never shares that URL through
+the copy/share controls. A restored Intent or saved playback position alone
+cannot authorize playback after the live handoff has expired or the process has
+been lost. This is an authorization protection, not a claim that Android never
+retains Activity/task metadata. The player is non-exported.
 
-Feurstagram does not collect, store, proxy, or transmit Instagram usernames, passwords, or session tokens.
+## Account authentication and user actions
 
-Authentication is handled by Instagram inside the app.
+Instagram's existing account and session machinery remains responsible for login,
+2FA and native account storage. The added code refers to native session objects
+in memory; it does not add a password form, proxy, credential database or an
+application-owned account backend. Exact session object identity is checked in
+addition to the numeric account ID, so signing back into the same account cannot
+reuse an earlier player's permission.
 
-## Network behavior
+Likes, saves, comments, reporting and Direct sharing use the signed-in account's
+native operations. They require user actions and acknowledgement where exposed
+by the reviewed contract. They are real Instagram actions, not local decoration.
+No such actions were sent to a live account during development validation.
+Read receipts, typing and Story-view reporting keep their native behavior;
+there is no Ghost Mode in this product.
 
-Content requests (feed, discovery, Reels, stories) keep Instagram's native
-transport. The content switches filter successful delivery responses locally, after
-reception, so blocked lists do not reach the interface. HTTP errors and security
-notices retain Instagram's handling.
+## Network and diagnostics
 
-**Telemetry is blocked by default.** With *Block telemetry* on (Settings → Privacy),
-the requests that upload Instagram's usage analytics are cancelled before they leave
-the phone: client event batches (`/pigeon_nest`, `/logging_client_events`), the
-experiment-exposure log, activity-feed impression logs and Meta's ad-measurement
-pixel in the in-app browser. Sign-in, two-factor, integrity and security checks,
-configuration, uploads and messages are never cancelled. Read receipts, the typing
-indicator and story views are separate ghost-mode options (Settings → Privacy, all
-off by default): when on, Instagram's "mark thread seen" mutation is not queued, the
-composer no longer reports typing, and the request that reports watched stories is
-cancelled on the phone. The switch can be turned
-off at any time, including under the permanent lock, which restores Instagram's own
-telemetry.
+The extension has no newly added analytics collector or remote diagnostics
+upload. Known Instagram/Meta telemetry routes are blocked by the fixed policy.
+This is not a claim that all Instagram telemetry is removed. Native transport,
+CDN requests and uninspected paths remain part of the proprietary client.
+See [the current network policy](NETWORK_POLICY.md) for the precise scope.
 
-Hidden content still consumes API data; CDN assets for removed media are not fetched
-just to simulate viewing them. No synthetic views, interactions or periodic traffic
-are generated. The optional Following-only feed still changes the pagination header
-when the feed is visible.
+Source tests and diagnostic patch applications use synthetic data or a private
+local APK. Their public receipts contain source/tool hashes, method contracts,
+counts and pass/fail results. A release private key, APK signing password,
+account token, cookie or authenticated response body is not part of those
+receipts. There is no Debug interface, external updater or automatic traffic
+capture in the added production code.
 
-Feurstagram's own code does not collect these data or route requests through a proxy.
-See the README for the selected paths and filtering behavior. This behavior does not
-guarantee that Instagram will accept a modified client or prevent account
-restrictions.
+## Backup and network-security audit
 
-## Third parties
+The inspected signed 0.1.6 APK has `allowBackup=true`. Its referenced backup and
+data-extraction XML include only the native `autobackupprefs` shared-preference
+file; the added Cabessa preference file names are not included. The inspected
+rules also exclude file/database/external data. This is a static observation of
+that exact APK, not proof of every vendor backup implementation or a future APK.
+No broad backup or TLS rewrite was introduced in 0.1.8.3.
 
-Feurstagram is not affiliated with Instagram, Meta, Facebook, or any third party.
+The base network-security configuration is mixed: the default permits cleartext,
+while declared service-domain configurations disallow it and selected link-shim
+exceptions permit it. Native trust anchors/pinning are retained. The inspected
+application is not debuggable or test-only. See the
+[audit matrix](STABILITY_PRIVACY_AUDIT_0183.md) for evidence and pending tests.
 
-## Recommendation
+## Remaining validation
 
-If you do not want to trust a prebuilt APK, build Feurstagram yourself from source.
+An exact-base integrated build, real login/2FA, account switching, notification
+and external-link routes, uploads, backup/restore and actual network traffic
+still need owner-device acceptance before the signed beta. Those results cannot
+be inferred from unit tests, static DEX inspection or the synthetic Android
+player harness. Preference export/import and voluntary redacted diagnostics are
+planned later and are not present now.
+
+Historical upstream privacy text is retained separately in
+[upstream/PRIVACY.md](upstream/PRIVACY.md); it is not the current Cabessa policy.

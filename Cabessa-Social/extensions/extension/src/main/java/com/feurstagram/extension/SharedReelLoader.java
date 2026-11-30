@@ -21,7 +21,9 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
     private static final long LOAD_TIMEOUT_MS = 20000L;
 
     private final WeakReference<Activity> activity;
+    private final WeakReference<Activity> origin;
     private final String mediaId;
+    private final String ownerId;
     private Object session;
     private final String module;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -29,8 +31,10 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
     private boolean finished;
     private boolean registered;
 
-    private SharedReelLoader(Activity activity, String mediaId, String module) {
+    private SharedReelLoader(Activity activity,Activity origin,String ownerId,String mediaId,String module) {
         this.activity = new WeakReference<>(activity);
+        this.origin = new WeakReference<>(origin);
+        this.ownerId = ownerId;
         this.mediaId = mediaId;
         this.module = module;
     }
@@ -44,13 +48,16 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
 
     /** A Reel attachment click is always consumed, including lookup failures. */
     public static void open(Context context, Object session, String mediaId, String shortcode) {
+        final Activity origin = Activities.unwrap(context);
+        final String owner = owner(session);
         String resolved = mediaId;
         if (resolved == null && shortcode != null) {
-            try { resolved = nativeIdFromCode(shortcode); } catch (Throwable ignored) {}
+            String validCode=ReelDetails.code(shortcode);
+            if(validCode!=null)try { resolved = nativeIdFromCode(validCode); } catch (RuntimeException|LinkageError ignored) {}
         }
         final String selected = resolved;
-        if (Looper.myLooper() == Looper.getMainLooper()) openSelected(context, session, selected);
-        else MAIN.post(() -> openSelected(context, session, selected));
+        if (Looper.myLooper() == Looper.getMainLooper()) openSelected(origin, session, owner, selected);
+        else MAIN.post(() -> openSelected(origin, session, owner, selected));
     }
 
     /** Only the explicit native CLIPS sticker click calls this. Match the original
@@ -59,28 +66,33 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
         open(context, session, primaryId != null ? primaryId : fallbackId, null);
     }
 
-    private static void openSelected(Context context, Object session, String mediaId) {
+    private static void openSelected(Activity origin,Object session,String owner,String mediaId) {
+        if(!Activities.hasWindow(origin)||!origin.hasWindowFocus()||!SingleReelHandoff.owns(origin,session,owner))return;
         SharedReelLoader previous = active.get();
         if (previous != null) previous.finish(false, null);
         // The opaque screen pauses the source immediately, including the lookup
         // interval. Its handoff keeps the session only in private process memory.
-        SingleReelPlayer.resolve(context, session, mediaId);
+        SingleReelPlayer.resolve(origin, session, mediaId);
     }
 
     /** Called by the isolated foreground Activity after its source-stop barrier. */
     static void loadInPlayer(Activity owner, Object session, String mediaId) {
         SharedReelLoader previous = active.get();
         if (previous != null) previous.finish(false, null);
-        if (!Activities.hasWindow(owner) || session == null) {
+        Activity source=owner instanceof SingleReelActivity?((SingleReelActivity)owner).socialOrigin():null;
+        String account=owner(session);
+        if (!Activities.hasWindow(owner) || !(owner instanceof SingleReelActivity)
+                ||!((SingleReelActivity)owner).socialForeground()||!SingleReelHandoff.owns(source,session,account)) {
             SingleReelPlayer.unavailable(owner);
             return;
         }
-        String module = SharedReelRequestGate.authorize(mediaId);
+        WeakReference<Activity> sourceRef=new WeakReference<>(source);
+        String module = SharedReelRequestGate.authorize(mediaId,()->SingleReelHandoff.owns(sourceRef.get(),session,account));
         if (module == null) {
             SingleReelPlayer.unavailable(owner);
             return;
         }
-        SharedReelLoader loader = new SharedReelLoader(owner, mediaId, module);
+        SharedReelLoader loader = new SharedReelLoader(owner,source,account,mediaId,module);
         loader.session=session;
         active = new WeakReference<>(loader);
         try {
@@ -98,9 +110,21 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
             } else {
                 loader.request = request;
             }
-        } catch (Throwable ignored) {
+        } catch (RuntimeException|LinkageError ignored) {
             loader.finish(true, null);
         }
+    }
+
+    private static String owner(Object session){
+        try{return FeedMuteRules.id(FollowingNative.owner(session));}
+        catch(RuntimeException|LinkageError ignored){return null;}
+    }
+
+    private boolean current(){
+        Activity viewer=activity.get(),source=origin.get();
+        return !finished&&SharedReelRequestGate.active(module)&&viewer instanceof SingleReelActivity&&Activities.hasWindow(viewer)
+                &&((SingleReelActivity)viewer).socialForeground()&&((SingleReelActivity)viewer).socialOrigin()==source
+                &&SingleReelHandoff.owns(source,session,ownerId);
     }
 
     void success(Object response) {
@@ -109,6 +133,7 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
             return;
         }
         if (finished) return;
+        if(!current()){finish(true,null);return;}
         Object selected = null;
         try {
             List<?> media = nativeResponseMedia(response);
@@ -120,7 +145,7 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
                     }
                 }
             }
-        } catch (Throwable ignored) { selected = null; }
+        } catch (RuntimeException|LinkageError ignored) { selected = null; }
         finish(true, selected);
     }
 
@@ -141,6 +166,7 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
     /** Must run on the UI thread. Later callbacks are ignored after this point. */
     private void finish(boolean presentResult, Object media) {
         if (finished) return;
+        boolean current=presentResult&&current();
         finished = true;
         handler.removeCallbacksAndMessages(null);
         SharedReelRequestGate.revoke(module);
@@ -153,11 +179,14 @@ public final class SharedReelLoader implements Application.ActivityLifecycleCall
         if (active.get() == this) active.clear();
         Object selectedSession=session;session=null;
         if (!presentResult || !Activities.hasWindow(owner)) return;
-        if (media == null || !SingleReelPlayer.openSelected(owner,selectedSession,media,mediaId)) SingleReelPlayer.unavailable(owner);
+        boolean opened=false;
+        if(current&&media!=null)try{opened=SingleReelPlayer.openSelected(owner,selectedSession,media,mediaId);}
+        catch(RuntimeException|LinkageError ignored){}
+        if(!opened)SingleReelPlayer.unavailable(owner);
     }
 
     private static void cancelSafely(Object request) {
-        try { nativeCancel(request); } catch (Throwable ignored) {}
+        try { nativeCancel(request); } catch (RuntimeException|LinkageError ignored) {}
     }
 
     @Override public void onActivityPaused(Activity a) { if (a == activity.get()) finish(false, null); }

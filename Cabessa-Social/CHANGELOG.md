@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.8.3 — feed reliability, owned playback and native navigation (source only)
+
+- Fix the native own-following factory argument order: null search query, original module context, exact owner path and cursor. Require explicit successful users/has_more metadata before complete state.
+- Bound response/page/account sizes, stop repeated no-progress pages, preserve last-good continuation, and retain hard-limit state until an explicit refresh.
+- Cancel directory work on pause/stop/close; reject old callbacks and replacement sessions even for the same numeric owner. Resume never starts a new fetch automatically.
+- Recheck saved hide/viewed policies on decoded eager/cold cache lists and inside both inspected main-feed delivery loops. Skip hidden candidates using the native iterator/rejected-ID continuation.
+- Preserve feed cursor/status/nested data after filtering, including empty pages. Missing request ownership no longer bypasses the timeline filter.
+- Roll back failed viewed-history commits that changed memory; use confirmed policy and disable edits after an unverified rollback. Reject conflicting author ID fields.
+- Require attached window-token ownership and exact native session for local feed actions and deferred native options; replace an older open local sheet with a new valid selection.
+- Require a live owner-bound selected-Reel handoff before lookup, URL access, preparation and playback. Reject same-owner session replacement, stale Intents, queued stop-after-resume callbacks and process restoration without live authority.
+- Block four common native Clips viewer/prefetch entries and a separately discovered Reel URL fragment launcher. No generic URL interception or unsupported automatic conversion to single-Reel playback.
+- Add release gates for the three native patches, implementation classes and compiled application debug/test flags; versionCode 386214579.
+- Replace the active historical privacy text with a current local-data audit; inspect existing backup/extraction/TLS resources without rewriting native authentication or trust configuration.
+- Extend the synthetic Android harness to ten playback/identity cases and actual Feed/Story/Both checkbox fixtures, including scrolled Hebrew/English renders. Runtime results remain a separate evidence category.
+- Local source/release verification: 109 + 15 tests passed, 67 Java and 26 Kotlin sources compiled. Three separate unsigned native diagnostics are static evidence, not full original-base or live-account validation. No signed release APK.
+
+
 ## 0.1.8.2 — isolated Reel comment and native sheet actions (source only)
 
 - Compose text comments and replies to a proven root comment inside the isolated player; retain the exact in-memory draft across configuration changes.

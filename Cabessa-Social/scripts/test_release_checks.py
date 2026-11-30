@@ -8,7 +8,7 @@ from pathlib import Path
 from release_checks import (
     FORBIDDEN_CLASSES, OWN_KEY_PATCH, REQUIRED_PATCHES,
     check_badging, check_base_signers, check_dex, check_report, normalize_digest, signer_digests,
-    check_player_manifest,
+    check_player_manifest, check_application_manifest,
 )
 
 
@@ -17,10 +17,26 @@ def good_report():
             "stepResults": [{"step": "APPLY_PATCHES", "success": True}]}
 
 
-GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214578'\napplication-label:'Cabessa Social'\n"
+GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214579'\napplication-label:'Cabessa Social'\n"
 
 
 class ReleaseGateTests(unittest.TestCase):
+    def test_compiled_application_rejects_debug_test_and_unknown_flags(self):
+        app = '  E: application (line=1)\n'
+        check_application_manifest(app)
+        for prefix in ('android:', 'http://schemas.android.com/apk/res/android:'):
+            for flag in ('debuggable', 'testOnly'):
+                for value in ('false', '(type 0x12)0x0'):
+                    check_application_manifest(app + f'    A: {prefix}{flag}={value}\n')
+                for value in ('true', '(type 0x12)0xffffffff', '@0x7f010001', 'unknown'):
+                    with self.subTest(prefix=prefix, flag=flag, value=value), self.assertRaises(ValueError):
+                        check_application_manifest(app + f'    A: {prefix}{flag}={value}\n')
+        for malformed in ('', app + app):
+            with self.subTest(malformed=malformed), self.assertRaises(ValueError):
+                check_application_manifest(malformed)
+        # A child Activity flag must not be misread as an application flag.
+        check_application_manifest(app + '    E: activity (line=2)\n      A: android:debuggable=true\n')
+
     def test_player_manifest_rejects_missing_duplicate_exported_or_translucent_activity(self):
         activity = ('  E: activity (line=1)\n'
                     '    A: android:name(0x01010003)="com.feurstagram.extension.SingleReelActivity"\n'
@@ -70,6 +86,14 @@ class ReleaseGateTests(unittest.TestCase):
             with self.subTest(report=report), self.assertRaises(ValueError):
                 check_report(report, False)
 
+    def test_following_cache_and_reel_boundaries_cannot_be_omitted(self):
+        for patch in ("Verified following directory pagination", "Account-scoped feed cache exclusions",
+                      "Block native Reel navigation"):
+            report = good_report()
+            report["appliedPatches"].remove(patch)
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, patch):
+                check_report(report, False)
+
     def test_failed_patch_rejects_even_when_required_names_are_present(self):
         report = good_report()
         report["failedPatches"] = [{"name": "Other", "error": "Fingerprint no longer matches"}]
@@ -97,7 +121,7 @@ class ReleaseGateTests(unittest.TestCase):
         rejected = (
             GOOD_BADGING.replace("com.dvircab.social", "com.instagram.android"),
             GOOD_BADGING.replace("Cabessa Social", "Instagram"),
-            GOOD_BADGING.replace("386214578", "386214574"),
+            GOOD_BADGING.replace("386214579", "386214574"),
             GOOD_BADGING + "application-debuggable\n",
             GOOD_BADGING + "uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'\n",
         )

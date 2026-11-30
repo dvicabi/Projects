@@ -23,14 +23,25 @@ final class FeedAuthor {
             Map<String, Object> user = object(media.get("user"));
             if (user == null) return null;
             String name = FeedMuteRules.name(string(user.get("username")));
-            String id = FeedMuteRules.id(string(user.get("pk")));
-            if (id == null) id = FeedMuteRules.id(string(user.get("pk_id")));
-            if (id == null) id = FeedMuteRules.id(string(user.get("id")));
+            String id = identity(user);
+            if (id == null) return null;
             String rawId=string(media.get("id")),rawPk=string(media.get("pk"));
             String key=FeedPostKey.of(rawId!=null?rawId:rawPk,id);
             if(rawId!=null&&rawPk!=null&&!java.util.Objects.equals(key,FeedPostKey.of(rawPk,id)))key=null;
             return name==null?null:new FeedAuthor(id,name,key);
         } catch (RuntimeException ignored) { return null; }
+    }
+    private static String identity(Map<String,Object> user) {
+        String found = null;
+        for (String field : new String[]{"pk", "pk_id", "id"}) {
+            if (!user.containsKey(field)) continue;
+            String candidate = FeedMuteRules.id(string(user.get(field)));
+            // A contradictory present identity cannot be repaired by choosing a
+            // preferred field. Leave this unsupported item to the native parser.
+            if (candidate == null || (found != null && !found.equals(candidate))) return null;
+            found = candidate;
+        }
+        return found;
     }
     private static String string(Object v) { return v instanceof String ? (String) v : null; }
     @SuppressWarnings("unchecked") private static Map<String, Object> object(Object v) {

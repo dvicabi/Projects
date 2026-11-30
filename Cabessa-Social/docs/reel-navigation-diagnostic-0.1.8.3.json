@@ -1,0 +1,104 @@
+{
+  "scope": "Isolated native-navigation patch diagnostic; unsigned, not a release or Android runtime test.",
+  "base_instagram_version": "456.0.0.53.78",
+  "input_apk": "cabessa-social-0.1.6.apk",
+  "applied_patch": "Block native Reel navigation",
+  "patch_result": {
+    "success": true,
+    "outputPath": "/workspace/scratch/c5785238e035/inspection/navigation-final-diagnostic-0183/navigation-diagnostic-unsigned.apk",
+    "packageName": "com.dvircab.social",
+    "packageVersion": "456.0.0.53.78",
+    "isMount": false,
+    "appliedPatches": [
+      "Block native Reel navigation"
+    ],
+    "failedPatches": [],
+    "stepResults": [
+      {
+        "step": "PATCHING",
+        "success": true
+      },
+      {
+        "step": "REBUILDING",
+        "success": true
+      }
+    ]
+  },
+  "diagnostic_bundle": {
+    "production_bundle_sha256": "ba1d23c061b0ea912d41bf32ae1e3b7c2761d9ffe7bbd04bf0835469bec0d5bc",
+    "production_extension_dex_sha256": "66988e4b72921d20f5a8ab1b1342034458386bd999e2f368d58122466ab795bb",
+    "diagnostic_bundle_sha256": "fb009b24c8526f449beab33a43790ceed7b54cfcb2f244b852b96cc1f462ddce",
+    "changed_entries": [
+      "com/feurstagram/patches/shared/Constants.class"
+    ],
+    "changes": "Clone compatibility metadata only; native patch/Java logic unmodified."
+  },
+  "emitted_dex_verification": {
+    "apk_sha256": "4c13ff51133f644b6f37d1458cc51ccccffe977334980e02d2a0c029bbedf843",
+    "baseline_apk_sha256": "8853331a7899bd84eb3ad28e3b89379ee283f6706d34aa269055b45c8ece7752",
+    "guarded_common_entries": [
+      "A08",
+      "A0D",
+      "A0E",
+      "A0G"
+    ],
+    "guarded_reel_deeplink_launcher": "LX/0XcO;->A02",
+    "reel_fragment_factory_preserved": true,
+    "fixed_reels_blocked_policy": true,
+    "prefetch_has_no_ui_or_repeated_side_effect": true,
+    "native_viewer_bodies_preserved": true,
+    "inspected_handlers_preserved": [
+      "LX/06ZS;",
+      "Lcom/instagram/challenge/activity/ChallengeActivity;",
+      "Lcom/instagram/login/loggedoutapp/activity/LoggedOutAppActivity;",
+      "Lcom/instagram/urlhandler/MainSessionUrlHandlerActivity;",
+      "Lcom/instagram/urlhandlers/media/MediaExternalUrlHandlerActivity;"
+    ],
+    "direct_reel_urls_and_notifications": "Blocked at inspected common entries and the separate Reel URL fragment launcher; isolated playback and exhaustive route coverage not implemented by this guard.",
+    "scope": "Static emitted-DEX evidence only; no ART, device, all-route coverage or live account assertion."
+  },
+  "negative_controls": [
+    {
+      "input": "navigation-diagnostic-unsigned.apk",
+      "expected_rejection": "Native guard is not first, or does not consume blocked navigation: A02",
+      "actual_rejection": "Native guard is not first, or does not consume blocked navigation: A02",
+      "input_sha256": "c47c5812bd85bd9580c7fba456a837c7cdb08725383f9d722bf92a02798e9ccc"
+    },
+    {
+      "input": "cabessa-social-0.1.6.apk",
+      "expected_rejection": "Missing navigation/native classes",
+      "actual_rejection": "Missing navigation/native classes: {'Lcom/feurstagram/extension/ReelNavigationGate;'}",
+      "input_sha256": "8853331a7899bd84eb3ad28e3b89379ee283f6706d34aa269055b45c8ece7752"
+    }
+  ],
+  "focused_jvm_tests": {
+    "passed": 19,
+    "suites": {
+      "test_shared_reel_loader.py": 6,
+      "test_single_reel_player.py": 3,
+      "test_single_reel_lifecycle.py": 8,
+      "test_shared_reel_gate.py": 1,
+      "test_single_reel_source.py": 1
+    },
+    "log_sha256": "ff20352ff2502ed410b140bcf59ac8ca835acc74bbb9acb9f66420388f57a098",
+    "scope": "Production Java control flow with documented Android/native doubles; no live account/native decoder execution."
+  },
+  "source_sha256": {
+    "patches/src/main/kotlin/com/feurstagram/patches/direct/ReelNavigationGuardPatch.kt": "408c08f7c993e10d505c16327710c12554520908ede0a9b8abe521b25d96632e",
+    "scripts/verify_reel_navigation_dex.py": "e4edba973407eeb5de1e6cddd2285cdeb62571810f0f4e1c92b588f902cfefe0",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelNavigationGate.java": "81b79446ede1ff1f25f4c7394d346914e19c8804a8a1f4c25bc6869d441f601b",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SharedReelLoader.java": "8d1fb68c633207b47ed6fe1dfb0fa047973ee00e94384ad2460c86ee74e1dd7d",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SharedReelRequestGate.java": "53f6b20dbcd715d29f1d13882c68a9b8ed53a4775af30e57d015130aee001755",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelPlayer.java": "b455c87c0838846a603718ebd94fb38a087b678b01f1c789cc14be7ef2355b18",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelHandoff.java": "356951205466b1eef05bd31fa13a9aa00e51c3fb0f0c20b3246074ded1086bce",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelActivity.java": "7926301720b7de45087bb8b148679ff621643dee7d9077f5262a475057aca7d7",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelSource.java": "dac840c968909598c7ffb67ecc8c5bde7f419c9bcbfb67782f869967369f0ce5",
+    "tests/test_shared_reel_loader.py": "7ac7bf4e152481a32c61790758ba5eaea69dfe5ad94c75b5ffd33ba0098d54b3",
+    "tests/test_single_reel_player.py": "7a87ae345564ac93f7f98fa16bafd50d0edd916a9582420127e54ea7d8e67306",
+    "tests/test_single_reel_lifecycle.py": "2a0d6ef865730181380a83bbefb4c58f0e0d1261447473533140e5a37c5d1cc5",
+    "tests/test_shared_reel_gate.py": "322e0aac22cb69ede785fed49314826ea6f54f54861c3f07eb3f2fe92f8c9058",
+    "tests/test_single_reel_source.py": "186c4522ec1071270681c764de6680040839719fb94edec5a819eb8a8c94c9ac"
+  },
+  "live_instagram_actions": false,
+  "signed_release_apk": false
+}

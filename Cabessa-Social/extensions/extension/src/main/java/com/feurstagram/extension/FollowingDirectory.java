@@ -4,7 +4,8 @@ import java.util.*;
 
 /** A complete directory means the native continuation has ended, never just a loaded page. */
 final class FollowingDirectory {
-    static final int MAX_ACCOUNTS = 10000, MAX_PAGES = 1000;
+    static final int MAX_ACCOUNTS = 10000, MAX_PAGES = 1000, MAX_PAGE_ACCOUNTS = 500;
+    static final int MAX_NO_PROGRESS_PAGES = 5;
     static final class Account {
         final String id,name;
         Account(String id,String name) {
@@ -15,17 +16,18 @@ final class FollowingDirectory {
     private final Map<String,Account> accounts = new LinkedHashMap<>();
     private final Set<String> cursors = new HashSet<>();
     private String cursor;
-    private int pages;
-    private boolean complete,failed;
+    private int pages,noProgress;
+    private boolean complete,failed,requiresRestart;
     private String problem;
-    void reset(){accounts.clear();cursors.clear();cursor=null;pages=0;complete=false;failed=false;problem=null;}
+    void reset(){accounts.clear();cursors.clear();cursor=null;pages=0;noProgress=0;complete=false;failed=false;requiresRestart=false;problem=null;}
     String cursor(){return cursor;}
     int size(){return accounts.size();}
     boolean complete(){return complete;}
     boolean failed(){return failed;}
     String problem(){return problem;}
-    void fail(String reason){failed=true;problem=reason;}
-    void retry(){if(!complete){failed=false;problem=null;}}
+    boolean restartRequired(){return requiresRestart;}
+    void fail(String reason){failed=true;problem=reason;requiresRestart|="account_limit".equals(reason)||"page_limit".equals(reason);}
+    void retry(){if(!complete&&!restartRequired()){failed=false;problem=null;noProgress=0;}}
     boolean contains(String id){return accounts.containsKey(id);}
     Account find(String id){return accounts.get(id);}
     List<Account> search(String query){
@@ -36,9 +38,13 @@ final class FollowingDirectory {
         result.sort(Comparator.comparing((Account a)->a.name).thenComparing(a->a.id));
         return result;
     }
-    boolean append(String requested,List<Account> page,String next){
+    boolean append(String requested,List<Account> page,String next,Boolean hasMore){
         if(complete||failed||!Objects.equals(cursor,requested))return false;
-        if(page==null){fail("invalid_page");return false;}
+        if(page==null||page.size()>MAX_PAGE_ACCOUNTS){fail("invalid_page");return false;}
+        if(!FollowingPageNative.paginationValid(hasMore,next)){fail("invalid_pagination");return false;}
+        if(next!=null&&next.isEmpty())next=null;
+        if(next!=null&&(next.equals(requested)||cursors.contains(next))){fail("cursor_loop");return false;}
+        if(pages>=MAX_PAGES){fail("page_limit");return false;}
         // Validate every item before committing the page.
         Map<String,Account> merged=new LinkedHashMap<>(accounts);
         for(Account a:page){
@@ -46,13 +52,17 @@ final class FollowingDirectory {
             merged.put(a.id,a);
             if(merged.size()>MAX_ACCOUNTS){fail("account_limit");return false;}
         }
-        if(next!=null && next.isEmpty())next=null;
-        if(next!=null && (next.length()>4096 || next.equals(requested) || cursors.contains(next))){fail("cursor_loop");return false;}
-        if(pages>=MAX_PAGES){fail("page_limit");return false;}
+        int stalled=merged.size()==accounts.size()&&Boolean.TRUE.equals(hasMore)?noProgress+1:0;
+        if(stalled>=MAX_NO_PROGRESS_PAGES){fail("no_progress");return false;}
         accounts.clear();accounts.putAll(merged);pages++;
+        noProgress=stalled;
         cursor=next;
-        if(next==null)complete=true;
+        if(Boolean.FALSE.equals(hasMore))complete=true;
         else cursors.add(next);
+        // Keep the last valid page and its continuation, but never fetch past a
+        // hard local bound or describe that bound as the end of the service list.
+        if(!complete&&pages>=MAX_PAGES)fail("page_limit");
+        else if(!complete&&accounts.size()>=MAX_ACCOUNTS)fail("account_limit");
         return true;
     }
 }

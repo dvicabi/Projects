@@ -62,7 +62,10 @@ public final class ResponseFilter {
             RESPONSES.remove(dispatcher);
             // Account-scoped policies apply only to exact content delivery
             // families. DMs, login, uploads and native error bodies stay native.
-            if (RequestPolicy.isTimeline(uri) && owner != null) FOLLOWING.put(dispatcher, new FollowingMuteFilter(owner));
+            // A missing/changed captured owner has no confirmed exclusion policy.
+            // The timeline filter withholds recognized posts while preserving
+            // unrelated rows and native continuation metadata in that case.
+            if (RequestPolicy.isTimeline(uri)) FOLLOWING.put(dispatcher, new FollowingMuteFilter(owner));
             else if (RequestPolicy.isStoryDelivery(uri) && owner != null)
                 STORIES.put(dispatcher, new StoryMuteFilter(owner, RequestPolicy.storyTarget(uri)));
         }

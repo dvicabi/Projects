@@ -4,8 +4,19 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-/** Replaces the two empty, patch-time native request stubs only in the test APK. */
+/** Synthetic request/session bridges only in the separate framework test APK. */
 final class SmokeNativeBridge {
+    static final class Session {
+        final String owner;
+        boolean ended;
+        Session(String owner){this.owner=owner;}
+    }
+    private static final Session UI_SESSION=new Session("100");
+    static Object session(android.app.Activity activity){
+        if(activity instanceof SmokeHostActivity)return ((SmokeHostActivity)activity).session;
+        return activity instanceof SmokeUiActivity?UI_SESSION:null;
+    }
+    static String owner(Object session){return session instanceof Session&&!((Session)session).ended?((Session)session).owner:null;}
     static volatile Pending last;
     static final class Pending {
         NativeReelCallback callback;

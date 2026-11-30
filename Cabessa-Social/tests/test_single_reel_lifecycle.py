@@ -28,7 +28,11 @@ public class Handler {
   public static void expire(){for(Runnable r:new ArrayList<>(pending)){if(pending.contains(r))r.run();}}
 }''',
     'android/app/Activity.java': '''package android.app;
-public class Activity { private final Application app; public Activity(Application app){this.app=app;} public Application getApplication(){return app;} }''',
+public class Activity {
+ public static final class Session {public String owner;public boolean ended;public Session(String owner){this.owner=owner;}}
+ private final Application app;public Object session=new Session("100");public boolean destroyed,throwSession;
+ public Activity(Application app){this.app=app;} public Application getApplication(){return app;}
+}''',
     'android/app/Application.java': '''package android.app;
 import android.os.Bundle; import java.util.*;
 public class Application {
@@ -41,8 +45,16 @@ public class Application {
  public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks c){observers.remove(c);}
  public void pause(Activity a){for(ActivityLifecycleCallbacks c:new ArrayList<>(observers))c.onActivityPaused(a);}
  public void stop(Activity a){for(ActivityLifecycleCallbacks c:new ArrayList<>(observers))c.onActivityStopped(a);}
- public void destroy(Activity a){for(ActivityLifecycleCallbacks c:new ArrayList<>(observers))c.onActivityDestroyed(a);}
+ public void destroy(Activity a){a.destroyed=true;for(ActivityLifecycleCallbacks c:new ArrayList<>(observers))c.onActivityDestroyed(a);}
+ public void resume(Activity a){for(ActivityLifecycleCallbacks c:new ArrayList<>(observers))c.onActivityResumed(a);}
 }''',
+    'com/feurstagram/extension/FollowingNative.java': '''package com.feurstagram.extension;
+class FollowingNative {
+ static Object session(android.app.Activity a){if(a.throwSession)throw new IllegalStateException();return a.session;}
+ static String owner(Object s){return s instanceof android.app.Activity.Session&&!((android.app.Activity.Session)s).ended?((android.app.Activity.Session)s).owner:null;}
+}''',
+    'com/feurstagram/extension/Activities.java': '''package com.feurstagram.extension;
+class Activities {static boolean isUsable(android.app.Activity a){return a!=null&&!a.destroyed;}}''',
     'com/feurstagram/extension/LifecycleHarness.java': '''package com.feurstagram.extension;
 import android.app.*; import android.os.*;
 public final class LifecycleHarness {
@@ -86,11 +98,12 @@ public final class LifecycleHarness {
   check(SingleReelHandoff.find(h.id)==h&&app.observers.size()==1,"handoff not registered before launch");
   app.pause(origin);app.stop(other);check(!h.isStopped()&&notifications[0]==0,"pause or unrelated stop released barrier");
   app.stop(origin);check(!h.isStopped()&&notifications[0]==0,"inline callback preceded FragmentActivity stop completion");Handler.runPosted();check(h.isStopped()&&!h.hasTimedOut()&&notifications[0]==1,"origin stop failed to release barrier");
-  app.destroy(origin);Handler.expire();check(notifications[0]==1,"duplicate lifecycle or stale timeout notified again");
-  check(app.observers.isEmpty(),"stopped origin retained lifecycle observer");
+  Handler.expire();check(notifications[0]==1,"stale timeout notified again");
+  check(app.observers.size()==1&&h.validIdentity(),"stopped source must remain observable while player lives");
   h.detach();h.attach(()->notifications[0]++);check(notifications[0]==2,"recreated player lost completed handoff");
+  app.destroy(origin);check(notifications[0]==3&&!h.validIdentity()&&app.observers.isEmpty(),"destroyed source did not revoke playback");
   h.close();check(SingleReelHandoff.find(h.id)==null&&Handler.pending.isEmpty(),"finished player retained handoff");
-  h=SingleReelHandoff.begin(origin);app.destroy(origin);Handler.runPosted();check(h.isStopped(),"destroyed origin left barrier waiting");h.close();break;
+  origin=new Activity(app);h=SingleReelHandoff.begin(origin);app.destroy(origin);Handler.runPosted();check(!h.isStopped()&&!h.validIdentity(),"destroyed origin released source barrier");h.close();break;
  }
  case "timeout": {
   Application app=new Application();Activity origin=new Activity(app);SingleReelHandoff h=SingleReelHandoff.begin(origin);int[] notifications={0};
@@ -102,10 +115,37 @@ public final class LifecycleHarness {
   check(SingleReelHandoff.find(id)==null&&app.observers.isEmpty(),"uncreated target leaked pending handoff");
   h=SingleReelHandoff.begin(origin);h.attach(()->notifications[0]++);app.stop(origin);h.close();Handler.runPosted();
   check(notifications[0]==1,"queued stop callback resurrected a closed handoff");
-  h=SingleReelHandoff.begin(origin);Object session=new Object();h.setSelection(session,"123");
+  h=SingleReelHandoff.begin(origin);Object session=origin.session;h.setSelection(session,"123");
   check(h.takeSelection()==null,"session exposed before source stopped");app.stop(origin);Handler.runPosted();
   SingleReelHandoff.Selection chosen=h.takeSelection();check(chosen!=null&&chosen.session==session&&chosen.mediaId.equals("123"),"private selection lost");
   check(h.takeSelection()==null,"session consumed more than once");h.close();break;
+ }
+ case "stop_resume_race": {
+  Application app=new Application();Activity origin=new Activity(app);SingleReelHandoff h=SingleReelHandoff.begin(origin);int[] notifications={0};
+  h.setSelection(origin.session,"123");h.attach(()->notifications[0]++);
+  app.stop(origin);check(!h.isStopped(),"source stop completed inline");
+  app.resume(origin);Handler.runPosted();
+  check(!h.validIdentity()&&!h.isStopped()&&h.takeSelection()==null,"queued source-stop completion authorized a resumed source");
+  check(notifications[0]==1&&app.observers.isEmpty(),"source resume did not revoke once and unregister");
+  app.stop(origin);Handler.runPosted();check(!h.validIdentity()&&!h.isStopped(),"later stop resurrected revoked handoff");
+  h.close();break;
+ }
+ case "identity": {
+  Application app=new Application();Activity origin=new Activity(app);SingleReelHandoff h=SingleReelHandoff.begin(origin);int[] notifications={0};
+  h.attach(()->notifications[0]++);Object original=origin.session;
+  check(h.validIdentity(),"initial owner missing");origin.session=new Activity.Session("100");
+  check(!h.validIdentity(),"same-owner replacement session was trusted");app.resume(new Activity(app));
+  check(notifications[0]==1&&!h.validIdentity(),"account replacement did not notify player");origin.session=original;
+  check(!h.validIdentity(),"revoked handoff resurrected when old session returned");h.close();
+  origin=new Activity(app);h=SingleReelHandoff.begin(origin);((Activity.Session)origin.session).ended=true;
+  check(!h.validIdentity(),"ended session authorized private playback");h.close();
+  origin=new Activity(app);h=SingleReelHandoff.begin(origin);origin.throwSession=true;
+  check(!h.validIdentity(),"native session exception did not fail closed");h.close();
+  origin=new Activity(app);origin.session=null;h=SingleReelHandoff.begin(origin);check(!h.validIdentity(),"missing session authorized handoff");h.close();
+  origin=new Activity(app);h=SingleReelHandoff.begin(origin);h.attach(()->notifications[0]++);app.stop(origin);Handler.runPosted();
+  check(h.validIdentity()&&h.isStopped(),"valid stopped owner rejected");app.resume(origin);
+  check(!h.validIdentity(),"resumed Story source kept playback authority");h.close();
+  check(app.observers.isEmpty(),"revocation leaked observers");break;
  }
  default:throw new AssertionError("unknown test");
  }}
@@ -126,7 +166,7 @@ class SingleReelLifecycleTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(body, encoding='utf-8')
             sources.append(path)
-        sources += [SOURCE / 'SingleReelPlaybackState.java', SOURCE / 'SingleReelHandoff.java']
+        sources += [SOURCE / name for name in ('SingleReelPlaybackState.java','SingleReelHandoff.java','FeedMuteRules.java','SharedReelRequestGate.java','RequestPolicy.java')]
         subprocess.run(['javac', '-encoding', 'UTF-8', '-d', str(folder), *map(str, sources)], check=True)
 
     @classmethod
@@ -153,6 +193,12 @@ class SingleReelLifecycleTests(unittest.TestCase):
 
     def test_handoff_timeout_and_cleanup(self):
         self.run_scenario('timeout')
+
+    def test_handoff_owner_session_and_source_revocation(self):
+        self.run_scenario('identity')
+
+    def test_source_resume_before_queued_stop_completion_revokes_handoff(self):
+        self.run_scenario('stop_resume_race')
 
 
 if __name__ == '__main__':

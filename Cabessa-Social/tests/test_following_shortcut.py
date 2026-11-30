@@ -47,7 +47,7 @@ public class Button extends TextView { public Button(android.content.Context c){
 public class Toast { public static final int LENGTH_SHORT=0;public static int shown;public static Toast makeText(android.content.Context c,String s,int t){return new Toast();}public void show(){shown++;} }''',
 'com/feurstagram/extension/Hiders.java': '''package com.feurstagram.extension;
 public class Hiders { static android.view.ViewGroup bar;static android.view.ViewGroup tabBar(android.view.View v){return bar;}static String tabName(android.view.View v){return v.name;} }''',
-'com/feurstagram/extension/FeedMuteSettings.java': 'package com.feurstagram.extension; class FeedMuteSettings {static int opens; static void show(android.content.Context c){opens++;}}',
+'com/feurstagram/extension/FeedMuteSettings.java': 'package com.feurstagram.extension; class FeedMuteSettings {static int opens; static void show(android.content.Context c){opens++;} static void showForView(android.view.View v){opens++;}}',
 'com/feurstagram/extension/CabessaUi.java': '''package com.feurstagram.extension;
 public class CabessaUi {public static class Palette {public int secondary;}public static Palette colors(android.content.Context c){return new Palette();}public static int dp(android.content.Context c,float n){return Math.round(n*c.getResources().getDisplayMetrics().density);}public static android.widget.Button primaryButton(android.content.Context c,String s){android.widget.Button b=new android.widget.Button(c);b.setText(s);return b;}public static android.widget.Button secondaryButton(android.content.Context c,String s){return primaryButton(c,s);} }''',
 'com/feurstagram/extension/Quoicouview.java': 'package com.feurstagram.extension; public class Quoicouview {}',

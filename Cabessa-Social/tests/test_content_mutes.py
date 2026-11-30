@@ -88,6 +88,7 @@ public class ContentHarness {
   c.failCommits=2;check(!set("100","12",ScopedContentMutes.Target.BOTH,true),"failed write and rollback");
   check(!s("100").valid&&ScopedContentMutes.restartRequired("100"),"ambiguous disk unavailable");
   check(ScopedFeedMutes.hiddenIds("100").contains("12"),"confirmed feed hide retained during storage quarantine");
+  check(ScopedContentMutes.hidesFeed("100","12")&&!ScopedContentMutes.hidesFeed("100","99"),"cached feed uses only confirmed pre-failure choices");
   check(ScopedContentMutes.hidesStory("100","99"),"unknown storage blocks story access");
   check(!set("100","13",ScopedContentMutes.Target.STORY,true),"no overwrite uncertain store");
   check(set("200","99",ScopedContentMutes.Target.STORY,true),"failure does not quarantine other account");break;
@@ -115,6 +116,23 @@ public class ContentHarness {
   seed("story_hidden_300",Set.of("34|friend"));
   check(ScopedContentMutes.hidesStory("300","34"),"valid Story choice survives bad feed key");
   check(!ScopedContentMutes.hidesStory("300","12"),"native Story choice does not borrow feed rule");break;
+ case "feed_cache":
+  check(!ScopedContentMutes.hidesFeed("100","12"),"initial feed visible");int feedReads=c.readCalls;
+  for(int i=0;i<100;i++)check(!ScopedContentMutes.hidesFeed("100","12"),"cached feed visible");
+  check(c.readCalls==feedReads,"feed cache does not reparse per pool item");
+  check(set("100","12",ScopedContentMutes.Target.STORY,true),"story-only choice");
+  check(!ScopedContentMutes.hidesFeed("100","12"),"story choice never hides cached feed");
+  check(set("100","12",ScopedContentMutes.Target.FEED,true),"feed hide");
+  check(ScopedContentMutes.hidesFeed("100","12"),"feed policy invalidated on save");
+  check(!ScopedContentMutes.hidesFeed("200","12"),"cached choices do not cross accounts");
+  check(set("100","12",ScopedContentMutes.Target.FEED,false),"restore feed");
+  check(!ScopedContentMutes.hidesFeed("100","12")&&ScopedContentMutes.hidesStory("100","12"),"restoring feed preserves Story policy");
+  for(int i=300;i<309;i++)ScopedContentMutes.hidesFeed(Integer.toString(i),"12");
+  int afterOwners=c.readCalls;ScopedContentMutes.hidesFeed("100","12");
+  check(c.readCalls==afterOwners+1,"feed policy cache bounded to eight owners");
+  check(ScopedContentMutes.hidesFeed(null,"12")&&ScopedContentMutes.hidesFeed("100","bad"),"unknown identity cannot borrow a policy");
+  c.failReads=true;check(!s("100").valid&&ScopedContentMutes.hidesFeed("100","12"),"known read failure invalidates cached policy and denies feed row");
+  c.failReads=false;check(!ScopedContentMutes.hidesFeed("100","12"),"successful reread recovers confirmed policy");break;
  case "cache":
   check(!ScopedContentMutes.hidesStory("100","12"),"initial visible");int reads=c.readCalls;
   for(int i=0;i<100;i++)check(!ScopedContentMutes.hidesStory("100","12"),"cached visible");check(c.readCalls==reads,"no full store parse per viewer item");
@@ -166,6 +184,9 @@ class ContentMuteTests(unittest.TestCase):
 
     def test_corrupt_story_preferences_never_disable_valid_feed_exclusions(self):
         self.run_cases('independent_reads')
+
+    def test_native_feed_cache_is_bounded_account_scoped_and_invalidated(self):
+        self.run_cases('feed_cache')
 
 
 if __name__ == '__main__':

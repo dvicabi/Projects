@@ -19,6 +19,7 @@ public final class SmokeHostActivity extends Activity {
     static volatile long stoppedAt;
     static volatile boolean preparedBeforeStopReturned;
     MediaPlayer sourcePlayer;
+    Object session=new SmokeNativeBridge.Session("100");
 
     static File fixture(Activity context) throws Exception {
         File file = new File(context.getFilesDir(), "fixture.mp4");

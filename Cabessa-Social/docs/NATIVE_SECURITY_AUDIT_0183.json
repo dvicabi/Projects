@@ -1,0 +1,46 @@
+{
+  "scope": "Read-only exact APK audit; no network interception or device backup test",
+  "input": "Cabessa Social 0.1.6 / Instagram 456.0.0.53.78",
+  "input_apk_sha256": "8853331a7899bd84eb3ad28e3b89379ee283f6706d34aa269055b45c8ece7752",
+  "application": {
+    "debuggable": false,
+    "testOnly": false,
+    "allowBackup": true
+  },
+  "resources": {
+    "fullBackupContent": "res/7tm.xml",
+    "dataExtractionRules": "res/7tn.xml",
+    "networkSecurityConfig": "res/7tq.xml"
+  },
+  "backup": {
+    "included_sharedpref_files": [
+      "autobackupprefs"
+    ],
+    "excluded_root_domains": [
+      "file",
+      "database",
+      "external"
+    ],
+    "legacy_requires_client_side_encryption": true,
+    "cloud_disabled_without_encryption_capability": true,
+    "cabessa_preference_names_explicitly_included": false,
+    "vendor_runtime_validated": false
+  },
+  "network_security": {
+    "base_cleartext_permitted": true,
+    "service_domain_cleartext_permitted": false,
+    "selected_link_shim_exceptions_permit_cleartext": true,
+    "trust_anchors": "native system trust",
+    "native_pins_modified": false,
+    "traffic_capture_performed": false
+  },
+  "decoded_evidence_sha256": {
+    "manifest-0183-audit.txt": "db9af861d70ee7cfbe34931fb947450cc73c1fdf649676db92092b45777e7352",
+    "resources-0183-audit.txt": "373768942b78b7c877c071fc2e4ee56f7bbbde7afca6a00033a48af21497befe",
+    "native-7tm-0183.txt": "efbf4fd6d44d4da8e9fc54d1832ea6859cabd80d60e115168d13bde4e1275d1a",
+    "native-7tn-0183.txt": "a4a0a8e512401f765980e15a4356246e0cb9f787ce62c5786660dbf26242cb7b",
+    "native-7tq-0183.txt": "5f793e665b8fe8a83e53c40895eb1044595cd2a02b10cfc167abb02858e10216"
+  },
+  "new_gate": "Compiled final application manifest rejects debuggable/testOnly true and unknown resource-valued flags; absent flags follow Android default false.",
+  "release_private_key_used": false
+}

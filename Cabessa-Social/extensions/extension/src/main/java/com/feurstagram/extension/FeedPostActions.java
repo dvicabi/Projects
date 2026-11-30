@@ -19,24 +19,27 @@ public final class FeedPostActions {
     private static WeakReference<Dialog> active=new WeakReference<>(null);
     private FeedPostActions(){}
     public static String nativeOwner(Object delegate){return null;}
+    public static Object nativeSession(Object delegate){return null;}
     public static void nativeOptions(Object delegate,View view,Object media,Object row,int position){}
-    private static boolean current(Activity a,Object delegate,String owner){
-        if(!Activities.hasWindow(a)||owner==null)return false;
-        try{return owner.equals(nativeOwner(delegate))&&owner.equals(FollowingNative.owner(FollowingNative.session(a)));}
+    private static boolean current(Activity a,Object delegate,Object session,String owner){
+        if(!Activities.hasWindow(a)||session==null||owner==null)return false;
+        try{return session==nativeSession(delegate)&&session==FollowingNative.session(a)
+                &&owner.equals(nativeOwner(delegate))&&owner.equals(FollowingNative.owner(session));}
         catch(RuntimeException|LinkageError error){return false;}
     }
     public static boolean offer(Object delegate,View view,Object media,Object row,int position){
         if(view==null||!view.isAttachedToWindow()||Looper.myLooper()!=Looper.getMainLooper())return false;
         Dialog dialog=null;
         try{
-            Activity a=Activities.forView(view);
+            Activity a=Activities.forViewStrict(view);
+            Object session=nativeSession(delegate);
             String owner=FeedMuteRules.id(nativeOwner(delegate));
             String author=FeedMuteRules.id(NativePostInfo.authorId(media));
             String name=FeedMuteRules.name(NativePostInfo.authorName(media));
             String key=FeedPostKey.of(NativePostInfo.mediaId(media),author);
-            if(name==null||owner==null||owner.equals(author)||!current(a,delegate,owner)
+            if(name==null||owner==null||owner.equals(author)||!current(a,delegate,session,owner)
                 ||!FeedDeliveryLedger.matches(owner,key,author)||Block.isReelMedia(media))return false;
-            Dialog old=active.get();if(old!=null&&old.isShowing())return true;
+            Dialog old=active.get();if(old!=null&&old.isShowing())old.dismiss();
             FeedPostState.Snapshot state=FeedPostState.snapshot(a,owner);
             if(!state.valid)return false;
             boolean viewed=state.viewed.contains(key);
@@ -53,13 +56,13 @@ public final class FeedPostActions {
             subtitle.setText(viewed?tr(a,"Marked as viewed locally","סומן כנצפה במכשיר"):tr(a,"Not marked as viewed","טרם סומן כנצפה"));content.addView(subtitle);
             Button mark=CabessaUi.secondaryButton(a,viewed?tr(a,"Mark as not viewed","סמן כלא נצפה"):tr(a,"Mark as viewed","סמן כנצפה"));add(content,mark);
             mark.setOnClickListener(v->{
-                if(!valid(a,delegate,owner,media,key,author)){sheet.dismiss();return;}
+                if(!valid(a,delegate,session,owner,media,key,author)){sheet.dismiss();return;}
                 boolean saved=FeedPostState.mark(a,owner,key,!viewed);sheet.dismiss();notice(a,saved);
             });
             if(!hidden){
                 Button hide=CabessaUi.secondaryButton(a,tr(a,"Hide this account from feed","הסתר את החשבון הזה מהפיד"));add(content,hide);
                 hide.setOnClickListener(v->{
-                    if(!valid(a,delegate,owner,media,key,author)){sheet.dismiss();return;}
+                    if(!valid(a,delegate,session,owner,media,key,author)){sheet.dismiss();return;}
                     boolean saved=ScopedFeedMutes.set(a,owner,author,name,true);sheet.dismiss();notice(a,saved);
                 });
             }
@@ -67,7 +70,8 @@ public final class FeedPostActions {
             original.setOnClickListener(v->{
                 sheet.dismiss();
                 view.post(()->{
-                    if(!view.isAttachedToWindow()||!current(a,delegate,owner))return;
+                    if(!view.isAttachedToWindow()||Activities.forViewStrict(view)!=a
+                            ||!valid(a,delegate,session,owner,media,key,author))return;
                     try{nativeOptions(delegate,view,media,row,position);}
                     catch(RuntimeException|LinkageError error){Toast.makeText(a,tr(a,"Reopen the post options.","פתח מחדש את אפשרויות הפוסט."),Toast.LENGTH_SHORT).show();}
                 });
@@ -87,9 +91,10 @@ public final class FeedPostActions {
             active=new WeakReference<>(sheet);return true;
         }catch(RuntimeException|LinkageError error){if(dialog!=null&&dialog.isShowing())dialog.dismiss();return false;}
     }
-    private static boolean valid(Activity a,Object delegate,String owner,Object media,String key,String author){
-        try{return current(a,delegate,owner)&&author.equals(NativePostInfo.authorId(media))
-            &&key.equals(FeedPostKey.of(NativePostInfo.mediaId(media),author))&&FeedDeliveryLedger.matches(owner,key,author);}
+    private static boolean valid(Activity a,Object delegate,Object session,String owner,Object media,String key,String author){
+        try{return current(a,delegate,session,owner)&&author.equals(NativePostInfo.authorId(media))
+            &&key.equals(FeedPostKey.of(NativePostInfo.mediaId(media),author))&&FeedDeliveryLedger.matches(owner,key,author)
+            &&!Block.isReelMedia(media);}
         catch(RuntimeException|LinkageError error){return false;}
     }
     private static void add(LinearLayout c,Button b){

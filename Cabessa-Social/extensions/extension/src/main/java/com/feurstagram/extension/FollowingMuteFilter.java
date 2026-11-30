@@ -13,7 +13,7 @@ final class FollowingMuteFilter {
     private final String owner;
     private final FeedPostState.Snapshot viewed;
     FollowingMuteFilter(String owner){
-        this.owner=owner;hiddenIds=ScopedFeedMutes.hiddenIds(owner);viewed=FeedPostState.snapshot(null,owner);
+        this.owner=owner;hiddenIds=ScopedContentMutes.feedPolicyIds(owner);viewed=FeedPostState.snapshot(null,owner);
     }
     private static final int MAX_ITEM = 1024 * 1024;
     private int depth;
@@ -83,7 +83,7 @@ final class FollowingMuteFilter {
         if (!streaming) {
             byte[] bytes=item.toByteArray();
             FeedAuthor author=FeedAuthor.fromItem(bytes);
-            if(author==null || (!hiddenIds.contains(author.id)&&!viewed.hides(author.postKey))) {
+            if(author==null || (hiddenIds!=null&&!hiddenIds.contains(author.id)&&!viewed.hides(author.postKey))) {
                 if(author!=null)FeedDeliveryLedger.remember(owner,author.postKey,author.id);
                 prefix(out); out.write(bytes,0,bytes.length);
             }

@@ -37,7 +37,7 @@ def main():
         "--manifest", HERE / "AndroidManifest.xml", "--min-sdk-version", "28", "--target-sdk-version", "37",
         "-A", OUT / "assets", "--java", OUT / "generated", OUT / "resources.zip")
     production = sorted((ROOT / "extensions/extension/src/main/java").rglob("*.java"))
-    sources = [p for p in production if p.name not in {"SingleReelSource.java", "SharedReelLoader.java"}]
+    sources = [p for p in production if p.name not in {"SingleReelSource.java", "SharedReelLoader.java", "FollowingNative.java"}]
     loader = next(p for p in production if p.name == "SharedReelLoader.java").read_text()
     for original, replacement in {
         "public static Object nativeFetch(Object session, String jsonIds, String module, NativeReelCallback callback) { return null; }":
@@ -51,6 +51,17 @@ def main():
     loader_file = OUT / "generated/com/feurstagram/extension/SharedReelLoader.java"
     loader_file.parent.mkdir(parents=True, exist_ok=True)
     loader_file.write_text(loader)
+    following = next(p for p in production if p.name == "FollowingNative.java").read_text()
+    for original,replacement in {
+        "public static Object session(Activity activity){return null;}":
+            "public static Object session(Activity activity){return SmokeNativeBridge.session(activity);}",
+        "public static String owner(Object session){return null;}":
+            "public static String owner(Object session){return SmokeNativeBridge.owner(session);}",
+    }.items():
+        if following.count(original)!=1:
+            raise SystemExit("Synthetic session bridge contract changed; review the fixture before continuing")
+        following=following.replace(original,replacement)
+    (loader_file.parent / "FollowingNative.java").write_text(following)
     sources += sorted((HERE / "java").rglob("*.java"))
     sources += sorted((OUT / "generated").rglob("*.java"))
     run("javac", "--release", "17", "-encoding", "UTF-8", "-classpath", ANDROID,
@@ -75,7 +86,8 @@ def main():
         "production_sources": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                                for p in production if p.name != "SingleReelSource.java"},
         "test_doubles": ["SingleReelSource allows only local file/loopback fixtures; production CDN gate excluded from this APK",
-                         "Only nativeFetch/nativeCancel placeholder bridge bodies in SharedReelLoader are replaced; its lifecycle and request gate remain production code"],
+                         "Only nativeFetch/nativeCancel placeholder bridge bodies in SharedReelLoader are replaced; its lifecycle and request gate remain production code",
+                         "FollowingNative session/owner placeholder bridges resolve only synthetic SmokeHostActivity/SmokeUiActivity sessions; actual identity, handoff, invalidation and Activity playback logic remain production code"],
         "scope": "Android framework and synthetic caller; no Instagram account or real Story integration",
     }, indent=2) + "\n")
     print(OUT / "cabessa-framework-smoke.apk")

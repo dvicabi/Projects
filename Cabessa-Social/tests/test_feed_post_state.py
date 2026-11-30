@@ -43,7 +43,8 @@ public class PostHarness {
   c.readFail=false;check(FeedPostState.snapshot(c,"100").viewed.contains(post),"read failure destroyed marks");
   c.fail=true;check(!FeedPostState.mark(c,"100",post,false),"write failure reported");c.fail=false;
   check(FeedPostState.snapshot(c,"100").viewed.contains(post),"failed unmark preserved");
-  check(FeedPostState.mark(c,"100",post,false)&&FeedPostState.snapshot(c,"100").viewed.isEmpty(),"undo");
+  check(FeedPostState.restartRequired("100")&&!FeedPostState.mark(c,"100",post,false),"failed rollback requires restart before another edit");
+  check(FeedPostState.mark(c,"200",post,true)&&FeedPostState.mark(c,"200",post,false)&&FeedPostState.snapshot(c,"200").viewed.isEmpty(),"undo on independent valid account");
   check("https://www.instagram.com/reel/Ab_9-x/".equals(ReelDetails.shareUrl("Ab_9-x")),"canonical link");
   for(String s:new String[]{"https://cdninstagram.com/path?token=abc","abc?x=1","../post","a/b"," ",""})check(ReelDetails.shareUrl(s)==null,"unsafe share source");
   for(int i=0;i<6100;i++)FeedDeliveryLedger.remember("300",i+"_99","99");

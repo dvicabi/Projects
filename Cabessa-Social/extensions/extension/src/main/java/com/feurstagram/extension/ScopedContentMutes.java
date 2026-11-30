@@ -17,11 +17,12 @@ final class ScopedContentMutes {
     private static final int MAX_RULES = 10000;
     private static final Set<String> uncertainOwners = new HashSet<>();
     private static final Map<String,Map<String,String>> confirmedFeedBeforeFailure = new LinkedHashMap<>();
-    private static final Map<String,StoryPolicy> storyPolicies = new LinkedHashMap<>(8, .75f, true);
-    private static final class StoryPolicy {
+    private static final Map<String,ContentPolicy> storyPolicies = new LinkedHashMap<>(8, .75f, true);
+    private static final Map<String,ContentPolicy> feedPolicies = new LinkedHashMap<>(8, .75f, true);
+    private static final class ContentPolicy {
         final SharedPreferences store;
         final Set<String> ids;
-        StoryPolicy(SharedPreferences store, Set<String> ids) {
+        ContentPolicy(SharedPreferences store, Set<String> ids) {
             this.store = store;
             this.ids = Collections.unmodifiableSet(new HashSet<>(ids));
         }
@@ -78,7 +79,7 @@ final class ScopedContentMutes {
             SharedPreferences p = prefs(context);
             return p == null ? invalid()
                 : new Snapshot(true, read(p, "hidden_" + owner), read(p, "story_hidden_" + owner));
-        } catch (RuntimeException ignored) { storyPolicies.remove(owner); return invalid(); }
+        } catch (RuntimeException ignored) { storyPolicies.remove(owner); feedPolicies.remove(owner); return invalid(); }
     }
     static synchronized boolean restartRequired(String owner) { return uncertainOwners.contains(owner); }
     /** A broken Story key must not disable otherwise valid pre-existing feed exclusions. */
@@ -90,7 +91,7 @@ final class ScopedContentMutes {
             SharedPreferences p = prefs(context);
             return p == null ? Collections.emptyMap()
                 : Collections.unmodifiableMap(read(p, "hidden_" + owner));
-        } catch (RuntimeException ignored) { return Collections.emptyMap(); }
+        } catch (RuntimeException ignored) { feedPolicies.remove(owner); return Collections.emptyMap(); }
     }
     static synchronized Set<String> hiddenIds(String owner, Target target) {
         if (target == Target.FEED)
@@ -108,9 +109,9 @@ final class ScopedContentMutes {
         try {
             SharedPreferences p = prefs(null);
             if (p == null) return true;
-            StoryPolicy policy = storyPolicies.get(owner);
+            ContentPolicy policy = storyPolicies.get(owner);
             if (policy == null || policy.store != p) {
-                policy = new StoryPolicy(p, read(p, "story_hidden_" + owner).keySet());
+                policy = new ContentPolicy(p, read(p, "story_hidden_" + owner).keySet());
                 storyPolicies.put(owner, policy);
                 while (storyPolicies.size() > 8) storyPolicies.remove(storyPolicies.keySet().iterator().next());
             }
@@ -118,6 +119,34 @@ final class ScopedContentMutes {
         } catch (RuntimeException ignored) {
             storyPolicies.remove(owner);
             return true;
+        }
+    }
+    /** Proven main-feed cache rows only; a missing account/store is never a global fallback. */
+    static synchronized boolean hidesFeed(String owner, String author) {
+        if (FeedMuteRules.id(author) == null) return true;
+        Set<String> policy = feedPolicyIds(owner);
+        return policy == null || policy.contains(author);
+    }
+    /** One immutable response policy, or null when no confirmed feed policy can be read. */
+    static synchronized Set<String> feedPolicyIds(String owner) {
+        if (FeedMuteRules.id(owner) == null) return null;
+        if (uncertainOwners.contains(owner)) {
+            Map<String,String> confirmed = confirmedFeedBeforeFailure.get(owner);
+            return confirmed == null ? null : Collections.unmodifiableSet(new HashSet<>(confirmed.keySet()));
+        }
+        try {
+            SharedPreferences p = prefs(null);
+            if (p == null) return null;
+            ContentPolicy policy = feedPolicies.get(owner);
+            if (policy == null || policy.store != p) {
+                policy = new ContentPolicy(p, read(p, "hidden_" + owner).keySet());
+                feedPolicies.put(owner, policy);
+                while (feedPolicies.size() > 8) feedPolicies.remove(feedPolicies.keySet().iterator().next());
+            }
+            return policy.ids;
+        } catch (RuntimeException ignored) {
+            feedPolicies.remove(owner);
+            return null;
         }
     }
     static synchronized boolean set(Context context, String owner, String id, String name,
@@ -142,6 +171,7 @@ final class ScopedContentMutes {
             // BOTH is derived, never a third stored flag. Both maps share one transaction.
             attempted = true;
             storyPolicies.remove(owner);
+            feedPolicies.remove(owner);
             if (write(p, owner, feed, stories)) return true;
         } catch (RuntimeException ignored) { /* rollback below if commit may have changed memory */ }
         if (attempted) {

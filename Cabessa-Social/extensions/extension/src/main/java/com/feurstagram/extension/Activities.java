@@ -96,6 +96,23 @@ final class Activities {
         return latest();
     }
 
+    /** Sensitive account actions require the actual attached window, never a stand-in. */
+    static Activity forViewStrict(View view) {
+        if (view == null || !view.isAttachedToWindow()) return null;
+        IBinder token = view.getApplicationWindowToken();
+        if (token == null) token = view.getWindowToken();
+        if (token == null) return null;
+        Activity own = unwrap(view.getContext());
+        if (hasWindow(own) && token == decorToken(own)) return own;
+        synchronized (ALIVE) {
+            for (int i = ALIVE.size() - 1; i >= 0; i--) {
+                Activity candidate = ALIVE.get(i).get();
+                if (hasWindow(candidate) && token == decorToken(candidate)) return candidate;
+            }
+        }
+        return null;
+    }
+
     /** A usable Activity for {@code context}: itself, or the latest resumed one. */
     static Activity forContext(Context context) {
         Activity own = unwrap(context);

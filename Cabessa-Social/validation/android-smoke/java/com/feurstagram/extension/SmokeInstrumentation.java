@@ -71,7 +71,7 @@ public final class SmokeInstrumentation extends Instrumentation {
             result.put("fixture_duration_seconds", 60);
             result.put("screenshots", new JSONArray(screenshots));
             result.put("scope", "Actual Android Activity/MediaPlayer with synthetic caller and local fixtures; not real Instagram Story integration");
-            result.put("test_doubles", "Local fixture URL resolver plus empty nativeFetch/nativeCancel bridge bodies only; release URL gate and real native bridges validated separately");
+            result.put("test_doubles", "Local fixture URL resolver, empty nativeFetch/nativeCancel bridges, and synthetic FollowingNative session/owner bridges; actual handoff and playback ownership logic are production code");
             Files.write(new File(output, "smoke-result" + (suffix.isEmpty() ? "" : "-" + suffix) + ".json").toPath(), result.toString(2).getBytes(StandardCharsets.UTF_8));
         } catch (Exception error) { exit = Activity.RESULT_CANCELED; }
         Bundle report = new Bundle();
@@ -131,6 +131,17 @@ public final class SmokeInstrumentation extends Instrumentation {
         await("Back returns source", 5000, () -> restored.isDestroyed() && SmokeHostActivity.resumed && origin.sourcePlayer.isPlaying());
         checks.add("back_releases_shared_decoder_and_returns_to_source");
 
+        ActivityMonitor staleMonitor=addMonitor(SingleReelActivity.class.getName(),null,false);
+        main(()->{origin.startActivity(new Intent(restored.getIntent()));return null;});
+        SingleReelActivity stale=(SingleReelActivity)waitForMonitorWithTimeout(staleMonitor,scaled(5000));
+        removeMonitor(staleMonitor);
+        require(stale!=null,"Stale handoff test Activity did not start");
+        await("stale saved URL rejected without live handoff",5000,()->(Boolean)field(stale,"failed"));
+        require(main(()->field(stale,"player")==null),"Stale handoff prepared a decoder");
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        await("stale handoff Back returns source",5000,()->SmokeHostActivity.resumed);
+        checks.add("stale_handoff_cannot_reopen_saved_media_url");
+
         SingleReelActivity missing = launch(origin, "file:///not-a-real-video-cabessa-test.mp4");
         await("unavailable media shows failure", 5000, () -> (Boolean) field(missing, "failed"));
         require(main(() -> field(missing, "player") == null && !origin.sourcePlayer.isPlaying()), "Failure leaked a decoder or resumed hidden source");
@@ -152,8 +163,9 @@ public final class SmokeInstrumentation extends Instrumentation {
             checks.add("late_preparation_cannot_restart_background_playback");
         }
         SmokeNativeBridge.last = null;
+        await("source window focused before selected metadata action",5000,origin::hasWindowFocus);
         ActivityMonitor lookupMonitor = addMonitor(SingleReelActivity.class.getName(), null, false);
-        main(() -> { SharedReelLoader.openFromStory(origin, new Object(), "123456_789", null); return null; });
+        main(() -> { SharedReelLoader.openFromStory(origin, FollowingNative.session(origin), "123456_789", null); return null; });
         SingleReelActivity lookup = (SingleReelActivity) waitForMonitorWithTimeout(lookupMonitor, scaled(6000));
         removeMonitor(lookupMonitor);
         require(lookup != null, "Pending lookup did not open the opaque Activity first");
@@ -169,11 +181,22 @@ public final class SmokeInstrumentation extends Instrumentation {
         SystemClock.sleep(300);
         require(main(() -> SmokeHostActivity.resumed && origin.sourcePlayer.isPlaying()), "Late metadata callback reopened the player");
         checks.add("source_stops_before_pending_metadata_lookup_and_back_revokes_request");
+
+        SingleReelActivity switched=launch(origin,fixture);
+        await("account replacement fixture starts",5000,()->playing(switched));
+        SmokeCoverActivity switchCover=cover(switched);
+        main(()->{origin.session=new SmokeNativeBridge.Session("100");switchCover.finish();return null;});
+        await("same-owner replacement session revokes playback",5000,()->(Boolean)field(switched,"failed"));
+        require(main(()->field(switched,"player")==null&&!origin.sourcePlayer.isPlaying()),"Replacement session retained private playback");
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        await("revoked player Back returns source",5000,()->SmokeHostActivity.resumed);
+        checks.add("same_owner_replacement_session_revokes_playback_on_return");
         main(() -> { origin.finish(); return null; });
         waitForIdleSync();
     }
 
     private SingleReelActivity launch(SmokeHostActivity origin, String url) throws Exception {
+        await("source window focused before explicit player action",5000,origin::hasWindowFocus);
         ActivityMonitor monitor = addMonitor(SingleReelActivity.class.getName(), null, false);
         main(() -> { SingleReelPlayer.launch(origin, url); return null; });
         SingleReelActivity viewer = (SingleReelActivity) waitForMonitorWithTimeout(monitor, scaled(6000));
@@ -237,11 +260,34 @@ public final class SmokeInstrumentation extends Instrumentation {
                             require(dialogContent.getChildAt(0).getLayoutDirection() == expected,
                                     "Actual production settings page has incorrect RTL/LTR direction");
                         }
+                        if ("feed".equals(scene)) {
+                            require(ui.contentDialog!=null&&ui.contentDialog.isShowing(),"Production content dialog did not appear");
+                            ViewGroup dialogContent=(ViewGroup)ui.contentDialog.findViewById(android.R.id.content);
+                            require(dialogContent.getChildAt(0).getLayoutDirection()==expected,"Content controls have incorrect RTL/LTR direction");
+                            java.util.List<Boolean> actual=new java.util.ArrayList<>();
+                            collectContentChoices(dialogContent,actual);
+                            require(actual.equals(java.util.Arrays.asList(true,false,false,false,true,false,true,true,true)),
+                                    "Feed / Story / Both controls differ from the three synthetic saved choices: "+actual);
+                            checkTargets(dialogContent);
+                        }
                         return null;
                     });
                     if ("inbox".equals(scene)) main(() -> { checkTargets(ui.getWindow().getDecorView()); return null; });
                     checkAccessibleTargets(ui.getResources().getDisplayMetrics().density);
                     screenshot(scene + "-" + variant + "-" + (dark ? "dark" : "light"));
+                    if ("feed".equals(scene)) {
+                        main(()->{
+                            View content=ui.contentDialog.findViewById(android.R.id.content);
+                            View first=firstContentChoice(content);
+                            require(first!=null,"No actual content choice available for scrolled render");
+                            View card=(View)first.getParent().getParent();
+                            card.requestRectangleOnScreen(new Rect(0,0,card.getWidth(),card.getHeight()),true);
+                            return null;
+                        });
+                        waitForIdleSync();
+                        checkAccessibleTargets(ui.getResources().getDisplayMetrics().density);
+                        screenshot("feed-choices-"+variant+"-"+(dark?"dark":"light"));
+                    }
                     if ("settings".equals(scene) || "feed".equals(scene)) {
                         sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
                         waitForIdleSync();
@@ -273,6 +319,21 @@ public final class SmokeInstrumentation extends Instrumentation {
         if (view instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) view).getChildCount(); i++) checkTargets(((ViewGroup) view).getChildAt(i));
     }
 
+    private void collectContentChoices(View view,java.util.List<Boolean> choices) {
+        if(view instanceof android.widget.CheckBox)choices.add(((android.widget.CheckBox)view).isChecked());
+        if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)
+            collectContentChoices(((ViewGroup)view).getChildAt(i),choices);
+    }
+
+    private View firstContentChoice(View view) {
+        if(view instanceof android.widget.CheckBox)return view;
+        if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++) {
+            View found=firstContentChoice(((ViewGroup)view).getChildAt(i));
+            if(found!=null)return found;
+        }
+        return null;
+    }
+
     private void checkAccessibleTargets(float density) {
         android.app.UiAutomation automation = getUiAutomation();
         AccessibilityNodeInfo root = null;
@@ -294,7 +355,8 @@ public final class SmokeInstrumentation extends Instrumentation {
         int found = 0;
         String type = String.valueOf(node.getClassName());
         if (node.isVisibleToUser() && ("android.widget.Button".equals(type)
-                || "android.widget.ImageButton".equals(type) || "android.widget.Switch".equals(type))) {
+                || "android.widget.ImageButton".equals(type) || "android.widget.Switch".equals(type)
+                || "android.widget.CheckBox".equals(type))) {
             Rect box = new Rect();
             node.getBoundsInParent(box);
             require(box.height() >= minimum - 1, "Accessible control target shorter than48dp: " + node.getText() + ": " + box);

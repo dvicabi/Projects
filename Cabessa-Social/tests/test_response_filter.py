@@ -24,12 +24,13 @@ import java.net.URI;
 import java.nio.*;
 import java.util.*;
 public class Harness {
-    static class Request { URI uri; String owner="100"; Request(String url) { uri = URI.create(url); } }
+    static class Request { URI uri; String owner="100"; boolean throwOwner; Request(String url) { uri = URI.create(url); } }
     static class Response { int status; Response(int value) { status = value; } }
     static class Media { String product; Media(String value) { product = value; } }
     static byte[] data(String text) throws Exception { return text.getBytes("UTF-8"); }
     public static void main(String[] args) throws Exception {
         if (args.length > 0 && args[0].equals("lifecycle")) { lifecycle(); return; }
+        if (args.length > 0 && args[0].equals("ownership")) { ownership(); return; }
         BufferedReader reader = new BufferedReader(new InputStreamReader(System.in));
         String line;
         while ((line = reader.readLine()) != null) {
@@ -84,7 +85,7 @@ public class Harness {
             try { Block.onRequest(URI.create(url)); throw new AssertionError("request allowed " + url); }
             catch (IOException expected) { }
         }
-        String selectedModule = SharedReelRequestGate.authorize("123_456");
+        String selectedModule = SharedReelRequestGate.authorize("123_456",()->true);
         URI selectedUri = URI.create("https://i.instagram.com/api/v1/clips/items/?clips_media_ids=%5B%22123_456%22%5D&container_module=" + selectedModule);
         Block.onRequest(selectedUri);
         if (Block.hidesResponse(selectedUri)) throw new AssertionError("selected Reel response hidden");
@@ -149,7 +150,7 @@ public class Harness {
             ResponseFilter.onResponse(dispatch,new Response(200),late);
             ByteBuffer result=ResponseFilter.onBody(dispatch,late,ByteBuffer.wrap(data(filteredInput)));
             byte[] output=new byte[result.remaining()];result.get(output);
-            String expected=scenario==0?"{\"feed_items\":[],\"next_max_id\":\"keep\"}":filteredInput;
+            String expected="{\"feed_items\":[],\"next_max_id\":\"keep\"}";
             if(!expected.equals(new String(output,"UTF-8")))throw new AssertionError("account snapshot scenario "+scenario);
             ResponseFilter.onComplete(dispatch);
         }
@@ -197,6 +198,50 @@ public class Harness {
         if (!((Map<?,?>) field.get(null)).isEmpty()) throw new AssertionError("active states remain");
         System.out.println("HTTP errors, fixed feed, scoped paths, Reels, telemetry, concurrency and cleanup: OK");
     }
+    static void ownership() throws Exception {
+        FeedMutes.enabled=true;
+        String post="{\"media_or_ad\":{\"id\":\"1_123\",\"user\":{\"pk\":123,\"username\":\"old\"}}}";
+        String foreign="{\"kind\":\"foreign\",\"user\":{\"pk\":123,\"username\":\"old\"}}";
+        String tail=", \"next_max_id\" : \"opaque/=?&_\", \"more_available\":true, \"has_more\":true, \"paging_info\":{\"max_id\":[1,\"nested\"],\"has_more\":true}, \"nested\":{\"items\":["+post+"]}, \"status\":\"ok\"}";
+        String input="{ \"feed_items\":["+post+","+foreign+",null]"+tail;
+        String hidden="{ \"feed_items\":["+foreign+",null]"+tail;
+        for(int scenario=0;scenario<8;scenario++)for(int chunk:new int[]{1,7,64}){
+            Request request=new Request("https://i.instagram.com/api/v1/feed/timeline/?max_id=older");Object dispatcher=new Object();
+            if(scenario==1)request.owner=null;
+            if(scenario==2)request.throwOwner=true;
+            if(scenario==4)request.owner="bad";
+            if(scenario==6)request.owner="200";
+            if(scenario!=0)ResponseFilter.captureOwner(request);
+            if(scenario==3){request.owner="200";ResponseFilter.captureOwner(request);}
+            if(scenario==7)request.owner="200";
+            ResponseFilter.onResponse(dispatcher,new Response(200),request);
+            ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] bytes=data(input);
+            for(int off=0;off<bytes.length;off+=chunk){
+                ByteBuffer source=ByteBuffer.wrap(Arrays.copyOfRange(bytes,off,Math.min(bytes.length,off+chunk))).asReadOnlyBuffer();
+                ByteBuffer result=ResponseFilter.onBody(dispatcher,request,source);
+                if(source.position()!=0)throw new AssertionError("owner filter consumed source");
+                while(result.hasRemaining())out.write(result.get());
+            }
+            String expected=scenario==6?input:hidden;
+            if(!expected.equals(new String(out.toByteArray(),"UTF-8")))
+                throw new AssertionError("known/unknown captured account boundary "+scenario+" chunk "+chunk);
+            ResponseFilter.onComplete(dispatcher);
+            ByteBuffer after=ByteBuffer.wrap(bytes);
+            if(ResponseFilter.onBody(dispatcher,request,after)!=after)throw new AssertionError("account policy state retained after completion");
+        }
+        // An unknown owner is not a reason to alter errors or a foreign route.
+        for(String url:new String[]{"https://i.instagram.com/api/v1/feed/timeline/","https://i.instagram.com/api/v1/direct_v2/threads/1/","https://example.com/api/v1/feed/timeline/"})
+            for(int status:new int[]{200,401,429,500}){
+                Request request=new Request(url);Object dispatcher=new Object();ResponseFilter.onResponse(dispatcher,new Response(status),request);
+                ByteBuffer source=ByteBuffer.wrap(data(input));ByteBuffer result=ResponseFilter.onBody(dispatcher,request,source);
+                String expected=status==200&&RequestPolicy.isTimeline(request.uri)?hidden:input;
+                byte[] bytes=new byte[result.remaining()];result.get(bytes);
+                if(!expected.equals(new String(bytes,"UTF-8")))throw new AssertionError("unknown owner scope "+status+" "+url);
+                ResponseFilter.onComplete(dispatcher);
+            }
+        if(FeedDeliveryLedger.matches("100","1_123","123")||!FeedDeliveryLedger.matches("200","1_123","123"))
+            throw new AssertionError("ambiguous request identity granted delivery evidence");
+    }
 }
 '''
 
@@ -213,7 +258,7 @@ class ResponseFilterTests(unittest.TestCase):
             text = text.replace("static URI requestUri(Object request) { return null; }",
                                 "static URI requestUri(Object request) { return ((Harness.Request)request).uri; }")
             text = text.replace("static String requestOwner(Object request) { return null; }",
-                                'static String requestOwner(Object request) { return ((Harness.Request)request).owner; }')
+                                'static String requestOwner(Object request) { Harness.Request r=(Harness.Request)request;if(r.throwOwner)throw new IllegalStateException("owner unavailable");return r.owner; }')
             text = text.replace("static int responseStatus(Object response) { return 0; }",
                                 "static int responseStatus(Object response) { return ((Harness.Response)response).status; }")
             text = text.replace("static String mediaProductType(Object media) { return null; }",
@@ -222,7 +267,7 @@ class ResponseFilterTests(unittest.TestCase):
         (cls.build / "Harness.java").write_text(HARNESS)
         (cls.build / "FeedPostState.java").write_text('package com.feurstagram.extension; class FeedPostState {static class Snapshot {boolean hides(String key){return false;}} static Snapshot snapshot(Object c,String owner){return new Snapshot();}}')
         (cls.build / "ScopedFeedMutes.java").write_text('package com.feurstagram.extension; class ScopedFeedMutes {static java.util.Set<String> hiddenIds(String owner){return FeedMutes.enabled && "100".equals(owner)?java.util.Collections.singleton("123"):java.util.Collections.emptySet();}}')
-        (cls.build / "ScopedContentMutes.java").write_text('package com.feurstagram.extension; class ScopedContentMutes {static class Snapshot {boolean valid=true;java.util.Map<String,String> stories=java.util.Collections.emptyMap();}static Snapshot snapshot(Object c,String owner){return new Snapshot();}}')
+        (cls.build / "ScopedContentMutes.java").write_text('package com.feurstagram.extension; class ScopedContentMutes {static java.util.Set<String> feedPolicyIds(String owner){return FeedMuteRules.id(owner)==null?null:ScopedFeedMutes.hiddenIds(owner);} static class Snapshot {boolean valid=true;java.util.Map<String,String> stories=java.util.Collections.emptyMap();}static Snapshot snapshot(Object c,String owner){return new Snapshot();}}')
         (cls.build / "FeedMutes.java").write_text("package com.feurstagram.extension; class FeedMutes {static boolean enabled;static boolean observeAndHide(String id,String name){return enabled && \"123\".equals(id);}}")
         (cls.build / "Config.java").write_text("package com.feurstagram.extension; class Config {"
             + "".join(f"static boolean is{x}Blocked() {{ return false; }}" for x in ("Feed", "Stories", "Comments"))
@@ -299,6 +344,9 @@ class ResponseFilterTests(unittest.TestCase):
 
     def test_response_lifecycle(self):
         subprocess.run([self.java, "-cp", str(self.build), "com.feurstagram.extension.Harness", "lifecycle"], check=True)
+
+    def test_missing_or_changed_request_owner_keeps_native_metadata(self):
+        subprocess.run([self.java, "-cp", str(self.build), "com.feurstagram.extension.Harness", "ownership"], check=True)
 
     def test_cursor_value_types_and_escaped_keys(self):
         inputs, expected = [], []

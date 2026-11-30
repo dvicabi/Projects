@@ -11,8 +11,8 @@ iterations before a new APK. No external updater or temporary unlock mode.
 | 0.1.8.1 | Reels-style overlay, native like/unlike, save/unsave and text comment reading | Source verification; native application and actual server acceptance open |
 | Before the next release | Manage my content: per-account Feed / Story / Both selections, account-safe network filtering and cached native Story guards | Source and isolated-patch verification; exact-base integration and device acceptance open |
 | 0.1.8.2 | Text comment creation, replies to root comments, comment likes, dual reply pagination, native Direct share/report sheets and a read-only creator card | Source implementation and separate native-patch diagnostics passed; full original-base integration, keyboard/UI and live-account acceptance open |
-| 0.1.8.3 | Feed reliability and navigation: all-following pagination/account switch, empty filtered pages, cached content, post/deep-link entry points | Explicit state, verified boundaries, no false completion |
-| 0.1.8.4 | Stability/security/privacy audit: login/2FA, notification paths, storage, lifecycle, resource limits, network and update identity | Audit and source gates; enumerate remaining device tests |
+| 0.1.8.3 | Feed reliability and navigation: all-following pagination/account switch, empty filtered pages, cached content, post/deep-link entry points | Source fixes, JVM tests and separate native diagnostics completed; exact-base/device acceptance remains open |
+| 0.1.8.4 | Stability/security/privacy audit: login/2FA, notification paths, storage, lifecycle, resource limits, network and update identity | Started with session/lifecycle/storage fixes, compiled-manifest gates and native backup/network audit; complete integration and device cases remain |
 | 0.1.9 | Onboarding, independent branding, voluntary redacted diagnostics, preference export/import | No credentials in export; source checks |
 | 0.2.0 | Owner-only signed beta, only after preceding source milestones and exact-base patch application pass | Full install, live-account/device acceptance by owner |
 | 1.0.0 | Stable release after owner/pilot defects and distribution review | Actual device evidence, safety/privacy and distribution rights |
@@ -33,3 +33,17 @@ ready merely because compilation passes. Live login, 2FA, account switching,
 notifications, links, upload, media, real pagination, traffic and update
 compatibility are mandatory acceptance cases. Before sharing the modified
 proprietary APK, review the distribution rights and account risks.
+
+## Completed now and next steps
+
+0.1.8.3 closes the identified source defects in following request/pagination,
+main-feed cache policy, failed local writes, sensitive View/session ownership,
+selected-Reel restoration and five inspected native viewer entries. The first
+0.1.8.4 audit work is recorded in
+[the stability/privacy matrix](docs/STABILITY_PRIVACY_AUDIT_0183.md).
+
+Next: finish 0.1.8.4 integration and route/back-state checks, including native
+Android ART on the exact supported original base. Then implement 0.1.9's user
+onboarding and carefully bounded preference portability/diagnostics. The signed
+0.2.0 owner beta is still deferred; a passing source suite alone does not open
+that gate. Remaining social-feature gaps from 0.1.8.2 also remain explicit.

@@ -18,6 +18,7 @@ public final class SmokeUiActivity extends Activity {
     static Locale processLocale = Locale.ENGLISH;
     static boolean dark;
     static float fontScale = 1f;
+    android.app.Dialog contentDialog;
 
     @Override protected void attachBaseContext(Context base) {
         Configuration config = new Configuration(base.getResources().getConfiguration());
@@ -63,13 +64,38 @@ public final class SmokeUiActivity extends Activity {
         } else if ("inbox".equals(scene)) {
             root.addView(new StoriesTrayRow.Host(this));
         } else if ("feed".equals(scene)) {
-            getWindow().getDecorView().post(() -> {
-                FeedMutes.hide(this, null, "example_profile");
-                FeedMutes.hide(this, null, "second_profile");
-                FeedMuteSettings.show(this);
-            });
+            getWindow().getDecorView().post(this::showContentFixture);
         } else {
             getWindow().getDecorView().post(() -> Settings.show(this));
+        }
+    }
+
+    /** Synthetic accounts in the real screen; no native request or production override. */
+    private void showContentFixture() {
+        try {
+            String owner=FollowingNative.owner(FollowingNative.session(this));
+            for(String id:new String[]{"123","456","789"})
+                if(!ScopedContentMutes.set(this,owner,id,null,ScopedContentMutes.Target.BOTH,false))
+                    throw new IllegalStateException("Synthetic choices could not be reset");
+            if(!ScopedContentMutes.set(this,owner,"123","example_profile",ScopedContentMutes.Target.FEED,true)
+                    ||!ScopedContentMutes.set(this,owner,"456","second_profile",ScopedContentMutes.Target.STORY,true)
+                    ||!ScopedContentMutes.set(this,owner,"789","third_profile",ScopedContentMutes.Target.BOTH,true))
+                throw new IllegalStateException("Synthetic selections could not be saved");
+            Class<?> type=Class.forName("com.feurstagram.extension.FeedMuteSettings$Screen");
+            java.lang.reflect.Constructor<?> constructor=type.getDeclaredConstructor(Activity.class);
+            constructor.setAccessible(true);Object screen=constructor.newInstance(this);
+            java.lang.reflect.Field loaderField=type.getDeclaredField("loader");loaderField.setAccessible(true);
+            FollowingAccountLoader loader=(FollowingAccountLoader)loaderField.get(screen);
+            if(!loader.directory.append(null,java.util.Arrays.asList(
+                    new FollowingDirectory.Account("123","example_profile"),
+                    new FollowingDirectory.Account("456","second_profile"),
+                    new FollowingDirectory.Account("789","third_profile")),null,false))
+                throw new IllegalStateException("Synthetic following directory could not be seeded");
+            java.lang.reflect.Method show=type.getDeclaredMethod("show");show.setAccessible(true);show.invoke(screen);
+            java.lang.reflect.Field dialogField=type.getDeclaredField("dialog");dialogField.setAccessible(true);
+            contentDialog=(android.app.Dialog)dialogField.get(screen);
+        } catch(ReflectiveOperationException error) {
+            throw new IllegalStateException("Real content screen fixture contract changed",error);
         }
     }
 }

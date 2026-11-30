@@ -97,7 +97,7 @@ public final class StoriesTrayRow {
             int margin = CabessaUi.dp(context,16);
             params.setMargins(margin,CabessaUi.dp(context,8),margin,CabessaUi.dp(context,12));
             addView(panel,params);
-            manage.setOnClickListener(view -> FeedMuteSettings.show(context));
+            manage.setOnClickListener(FeedMuteSettings::showForView);
             following.setOnClickListener(view -> {
                 if (!openFollowing(view)) {
                     Toast.makeText(context, hebrew ? "פיד הנעקבים אינו זמין כרגע" : "Following feed is not available right now", Toast.LENGTH_SHORT).show();

@@ -132,12 +132,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
                 }, handler).build();
         SingleReelPlayer.created(this);
         handoff = SingleReelHandoff.find(getIntent().getLongExtra(EXTRA_HANDOFF, -1));
-        if (handoff != null) handoff.attach(this::onHandoffChanged);
-        else if (saved != null && saved.getBoolean("sourceStopped", false)) {
-            // Process restoration: the previous process and its decoder no
-            // longer exist. Restored playback still requires a fresh Play tap.
-            state.sourceStopped();
-        } else fail(true);
+        if (handoff != null && handoff.validIdentity()) handoff.attach(this::onHandoffChanged);
+        else expirePlaybackIdentity();
         if (source == null && !lookupPending) fail(false);
     }
 
@@ -145,10 +141,11 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     void presentSource(String candidate){presentSource(candidate,null,null);}
     void presentSource(String candidate,String creator,String shortcode){
         if (failed || isFinishing()) return;
+        if (!ensurePlaybackIdentity()) return;
         lookupPending = false;
         source = SingleReelSource.authorizedCdnUrl(candidate);
-        // Only the signed CDN URL may survive Activity recreation. The native
-        // session and pending request are never placed in Intent/saved state.
+        // A URL may survive same-process recreation only with its live handoff.
+        // It never substitutes for account ownership after process restoration.
         author=source==null?null:ReelDetails.author(creator);
         code=source==null?null:ReelDetails.code(shortcode);
         getIntent().putExtra(EXTRA_AUTHOR,author);getIntent().putExtra(EXTRA_CODE,code);
@@ -291,7 +288,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         if(social!=null)social.detach(false);
         social=controller;if(social!=null)social.attach(this);socialChanged();
     }
-    boolean socialForeground(){return socialResumed&&!failed&&!isFinishing()&&!isDestroyed()&&state!=null&&state.hasStoppedSource();}
+    boolean socialForeground(){return socialResumed&&!failed&&!isFinishing()&&!isDestroyed()&&state!=null
+            &&state.hasStoppedSource()&&handoff!=null&&handoff.validIdentity();}
     Activity socialOrigin(){return handoff==null?null:handoff.originActivity();}
     boolean socialActionFocus(boolean inComments){
         if(!socialForeground())return false;
@@ -559,7 +557,13 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     @Override public Object onRetainNonConfigurationInstance(){return social;}
 
     private void onHandoffChanged() {
-        if (handoff.hasTimedOut()) { fail(true); return; }
+        if (handoff != null && handoff.hasTimedOut()) {
+            expirePlaybackIdentity();
+            status.setText(text("הסטורי הקודם עדיין לא נעצר. חזור ונסה לפתוח את הסרטון שוב.",
+                    "The previous Story has not stopped. Go back and open the video again."));
+            return;
+        }
+        if (!ensurePlaybackIdentity()) return;
         if (handoff.isStopped()) {
             state.sourceStopped();
             prepareIfPossible();socialChanged();
@@ -568,6 +572,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
 
     @Override protected void onResume() {
         super.onResume();
+        if (!ensurePlaybackIdentity()) return;
         state.resume();socialResumed=true;socialChanged();
         // Activity recreation may preserve an already-focused Window without
         // delivering another onWindowFocusChanged(true) to this new instance.
@@ -628,7 +633,6 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         saved.putLong("position", savedPosition);
         saved.putBoolean("finished", finished);
         saved.putBoolean("muted",muted);
-        saved.putBoolean("sourceStopped", state.hasStoppedSource());
         super.onSaveInstanceState(saved);
     }
 
@@ -646,6 +650,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
 
     private void prepareIfPossible() {
         if (!state.canPrepare()) return;
+        if (!ensurePlaybackIdentity()) return;
         if (lookupPending && !lookupStarted) {
             SingleReelHandoff.Selection selection = handoff == null ? null : handoff.takeSelection();
             lookupStarted = true;
@@ -665,6 +670,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
             created.setLooping(false);
             created.setOnPreparedListener(mp -> {
                 if (failed || player != mp) return;
+                if (!ensurePlaybackIdentity()) return;
                 handler.removeCallbacks(prepareTimeout);
                 prepared = true;
                 state.prepared();
@@ -726,6 +732,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
 
     private void maybeStart() {
         if (!state.canStart() || !hasWindowFocus() || restoringPosition || player == null || isFinishing()) return;
+        if (!ensurePlaybackIdentity()) return;
         if (!focusHeld) {
             try { focusHeld = audio != null && audio.requestAudioFocus(focusRequest) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED; }
             catch (RuntimeException ignored) { focusHeld = false; }
@@ -754,6 +761,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
 
     private void toggle() {
         if (!prepared || player == null || failed) return;
+        if (!ensurePlaybackIdentity()) return;
         try {
             if (state.playbackRequested()) {
                 state.pauseRequested();
@@ -822,6 +830,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             if (!prepared || player == null || failed) return;
+            if (!ensurePlaybackIdentity()) return;
             updateProgress();
             try { if (player != null && player.isPlaying()) handler.postDelayed(this, 300); }
             catch (IllegalStateException ignored) { fail(false); }
@@ -849,6 +858,28 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         Matrix matrix = new Matrix();
         matrix.setScale(videoWidth * scale / width, videoHeight * scale / height, width / 2f, height / 2f);
         texture.setTransform(matrix);
+    }
+
+    private boolean ensurePlaybackIdentity() {
+        if (handoff != null && handoff.validIdentity()) return true;
+        expirePlaybackIdentity();
+        return false;
+    }
+
+    /** Saved URLs and stopped-source flags cannot recreate an account capability. */
+    private void expirePlaybackIdentity() {
+        lookupPending=false;pendingPlayerAction=0;
+        if(commentsDialog!=null)commentsDialog.dismiss();
+        if(social!=null){social.detach(false);social=null;}
+        SharedReelLoader.cancel(this);ReelNativeRoutes.closeFor(this);
+        source=null;author=null;code=null;
+        getIntent().removeExtra(EXTRA_SOURCE);getIntent().removeExtra(EXTRA_AUTHOR);getIntent().removeExtra(EXTRA_CODE);
+        getIntent().putExtra(EXTRA_LOOKUP,false);
+        if(handoff!=null)handoff.close();
+        fail(false);updateDetails();socialChanged();
+        status.setText(text("הצפייה הזו אינה זמינה עוד. חזור לחשבון המחובר ופתח שוב את הסרטון.",
+                "This viewing session has ended. Return to the signed-in account and reopen the video."));
+        status.setVisibility(View.VISIBLE);
     }
 
     private void fail(boolean sourceBusy) {

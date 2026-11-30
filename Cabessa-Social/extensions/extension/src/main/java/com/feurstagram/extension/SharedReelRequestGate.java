@@ -10,10 +10,11 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.function.BooleanSupplier;
 
 /**
- * An in-memory capability for one explicit DM selection. This never enables a
- * Reel feed: both a fresh per-request module and exactly one media ID must match.
+ * An in-memory capability for one explicit Direct/Story selection. This never
+ * enables a Reel feed: the live owner, fresh request module and one ID must match.
  * There are no preferences, credentials, persisted IDs or timed global unlocks.
  */
 final class SharedReelRequestGate {
@@ -28,15 +29,17 @@ final class SharedReelRequestGate {
     private static final class Grant {
         final String id;
         final long started;
-        Grant(String id, long started) { this.id = id; this.started = started; }
+        final BooleanSupplier identity;
+        Grant(String id, long started,BooleanSupplier identity) { this.id = id; this.started = started; this.identity=identity; }
     }
 
-    static String authorize(String mediaId) {
-        return authorize(mediaId, System.nanoTime());
+    static String authorize(String mediaId,BooleanSupplier identity) {
+        return authorize(mediaId,System.nanoTime(),identity);
     }
 
-    static synchronized String authorize(String mediaId, long now) {
+    static synchronized String authorize(String mediaId,long now,BooleanSupplier identity) {
         if (mediaId == null || !ID.matcher(mediaId).matches()) return null;
+        if(identity==null)return null;
         prune(now);
         while (PENDING.size() >= MAX_PENDING) {
             Iterator<String> first = PENDING.keySet().iterator();
@@ -44,12 +47,25 @@ final class SharedReelRequestGate {
             first.remove();
         }
         String module = "cabessa_single_" + UUID.randomUUID().toString().replace("-", "");
-        PENDING.put(module, new Grant(mediaId, now));
+        PENDING.put(module, new Grant(mediaId, now,identity));
         return module;
     }
 
     static synchronized void revoke(String module) {
         if (module != null) PENDING.remove(module);
+    }
+
+    static synchronized boolean active(String module) {
+        prune(System.nanoTime());
+        return valid(module,PENDING.get(module));
+    }
+
+    private static boolean valid(String module,Grant grant) {
+        if(grant==null)return false;
+        boolean valid;
+        try { valid=grant.identity.getAsBoolean(); } catch(RuntimeException|LinkageError ignored) { valid=false; }
+        if(!valid)PENDING.remove(module);
+        return valid;
     }
 
     static boolean allows(URI uri) {
@@ -67,6 +83,7 @@ final class SharedReelRequestGate {
         Grant grant = PENDING.get(query.get("container_module"));
         String ids = query.get("clips_media_ids");
         if (grant == null || ids == null) return false;
+        if(!valid(query.get("container_module"),grant))return false;
         Matcher selected = ONE_ID.matcher(ids);
         // Require the exact requested representation here. The response-model
         // comparison below permits Instagram to append its owner suffix.
