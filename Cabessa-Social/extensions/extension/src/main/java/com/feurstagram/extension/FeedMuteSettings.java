@@ -23,9 +23,9 @@ final class FeedMuteSettings {
         final Settings.Page page;
         final Dialog dialog;
         final LinearLayout rows;
-        final TextView status,count;
+        final TextView status,count,viewedCount;
         final EditText search;
-        final Button load,mode,prev,next;
+        final Button load,mode,prev,next,viewedFilter;
         final FollowingAccountLoader loader;
         boolean hiddenOnly;
         int offset;
@@ -40,6 +40,16 @@ final class FeedMuteSettings {
             status=new TextView(a);Settings.body(status);
             status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             page.content.addView(status);
+            viewedCount=new TextView(a);Settings.body(viewedCount);page.content.addView(viewedCount);
+            viewedFilter=CabessaUi.secondaryButton(a,tr(a,"Hide marked posts","הסתר פוסטים שסומנו כנצפו"));
+            page.content.addView(viewedFilter);
+            viewedFilter.setOnClickListener(v->{
+                if(!loader.current())return;
+                FeedPostState.Snapshot state=FeedPostState.snapshot(a,loader.owner);
+                if(!state.valid)return;
+                boolean ok=FeedPostState.setFilter(a,loader.owner,!state.hideViewed);
+                Toast.makeText(a,ok?tr(a,"Saved. Refresh the feed to apply.","נשמר. רענן את הפיד כדי להחיל."):tr(a,"Could not save.","לא ניתן לשמור."),Toast.LENGTH_SHORT).show();render();
+            });
             load=CabessaUi.primaryButton(a,tr(a,"Load all following","טען את כל הנעקבים"));
             page.content.addView(load);
             load.setOnClickListener(v->{if(loader.running())loader.stop();else if(loader.directory.complete()){offset=0;loader.refresh();}else loader.start();});
@@ -87,6 +97,10 @@ final class FeedMuteSettings {
                     tr(a,"The list could not be verified as complete.","לא ניתן היה לאמת שהרשימה מלאה."));
             }
             status.setText(state);
+            FeedPostState.Snapshot seen=FeedPostState.snapshot(a,current?loader.owner:null);
+            viewedCount.setText(seen.valid?tr(a,"Manually marked as viewed: ","סומנו כנצפו באופן ידני: ")+seen.viewed.size():tr(a,"Viewed history unavailable","היסטוריית צפייה אינה זמינה"));
+            viewedFilter.setEnabled(current&&seen.valid);
+            viewedFilter.setText(seen.hideViewed?tr(a,"Show marked posts too","הצג גם פוסטים שסומנו"):tr(a,"Hide marked posts","הסתר פוסטים שסומנו כנצפו"));
             load.setEnabled(current);load.setText(loader.running()?tr(a,"Stop loading","עצור טעינה"):d.complete()?tr(a,"Refresh list","רענן רשימה"):d.size()>0?tr(a,"Continue loading","המשך טעינה"):tr(a,"Load all following","טען את כל הנעקבים"));
             mode.setText(hiddenOnly?tr(a,"Show following","הצג נעקבים"):tr(a,"Show hidden accounts","הצג חשבונות מוסתרים"));
             List<FollowingDirectory.Account> result=new ArrayList<>();

@@ -15,6 +15,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.feurstagram.patches.quoicouview.addBridge
 import com.feurstagram.patches.shared.Constants.COMPATIBILITY_INSTAGRAM
@@ -175,6 +176,115 @@ val feedItemFilterPatch = bytecodePatch(
     extendWith(EXTENSION)
 
     execute {
+        // Inspected 456 main-feed header overflow delegate. Keep the original menu
+        // as an explicit option; do not hook the global profile/Story/DM menus.
+        val feedDelegate = "LX/00R1;"
+        val sessionType = "Lcom/instagram/common/session/UserSession;"
+        val userType = "Lcom/instagram/user/model/User;"
+        val viewType = "Landroid/view/View;"
+        val rowType = "LX/0024;"
+        val strType = "Ljava/lang/String;"
+        val objType = "Ljava/lang/Object;"
+        val infoType = "Lcom/feurstagram/extension/NativePostInfo;"
+        val actionsType = "Lcom/feurstagram/extension/FeedPostActions;"
+        val delegate = mutableClassDefBy(feedDelegate)
+        val menuParams = listOf(viewType, MEDIA_TYPE, rowType, "I")
+        val menu = delegate.methods.singleOrNull {
+            it.name=="FSZ" && it.parameterTypes.map { p -> p.toString() }==menuParams && it.returnType=="V"
+        }?:throw PatchException("Main-feed overflow click changed")
+        if(delegate.fields.none { it.name=="A00" && it.type==sessionType && AccessFlags.PUBLIC.isSet(it.accessFlags) } ||
+            menu.implementation?.registerCount!=6 || menu.instructions.none { ins ->
+                val ref=(ins as? ReferenceInstruction)?.reference as? MethodReference
+                ref?.definingClass=="LX/0IaT;" && ref.name=="FSZ" && ref.parameterTypes.map { p -> p.toString() }==menuParams
+            })throw PatchException("Main-feed menu or session contract changed")
+        val originalMenu="cabessaOriginalPostOptions"
+        if(delegate.methods.any { it.name==originalMenu })throw PatchException("Duplicate feed menu")
+        delegate.methods.add(ImmutableMethod.of(menu).toMutable().apply { name=originalMenu })
+        menu.addInstructions(0,"""
+            invoke-static/range { p0 .. p4 }, $actionsType->offer($objType$viewType$objType${objType}I)Z
+            move-result v0
+            if-eqz v0, :cabessa_original_menu
+            return-void
+            :cabessa_original_menu
+            nop
+        """.trimIndent())
+
+        fun checkedGetter(type:String,name:String,result:String,wire:String?=null) {
+            val method=classDefBy(type).methods.singleOrNull {
+                it.name==name&&it.parameterTypes.isEmpty()&&it.returnType==result&&AccessFlags.PUBLIC.isSet(it.accessFlags)
+            }?:throw PatchException("Post metadata accessor changed: $type->$name")
+            if(wire!=null&&method.implementation?.instructions?.none {
+                ((it as? ReferenceInstruction)?.reference as? StringReference)?.string==wire
+            }!=false)throw PatchException("Post metadata field changed: $wire")
+        }
+        checkedGetter(MEDIA_TYPE,"getId",strType)
+        checkedGetter(MEDIA_TYPE,"A3T",userType,"user")
+        checkedGetter(MEDIA_TYPE,"A7M",strType,"code")
+        checkedGetter(userType,"A7M",strType)
+        checkedGetter(userType,"A8L",strType)
+        mutableClassDefBy(infoType).apply {
+            fun bridge(name:String,code:String) {
+                val stub=methods.single { it.name==name };methods.remove(stub)
+                addBridge(name,listOf(objType),strType,2,code,stub.accessFlags)
+            }
+            fun directGetter(name:String,getter:String) {
+                bridge(name,"""
+                    instance-of v0, p0, $MEDIA_TYPE
+                    if-eqz v0, :missing
+                    check-cast p0, $MEDIA_TYPE
+                    invoke-virtual { p0 }, $MEDIA_TYPE->$getter()$strType
+                    move-result-object v0
+                    return-object v0
+                    :missing
+                    const/4 v0, 0x0
+                    return-object v0
+                """)
+            }
+            fun userGetter(name:String,getter:String) {
+                bridge(name,"""
+                    instance-of v0, p0, $MEDIA_TYPE
+                    if-eqz v0, :missing
+                    check-cast p0, $MEDIA_TYPE
+                    invoke-virtual { p0 }, $MEDIA_TYPE->A3T()$userType
+                    move-result-object v0
+                    if-eqz v0, :missing
+                    invoke-virtual { v0 }, $userType->$getter()$strType
+                    move-result-object v0
+                    return-object v0
+                    :missing
+                    const/4 v0, 0x0
+                    return-object v0
+                """)
+            }
+            directGetter("mediaId","getId")
+            directGetter("shortcode","A7M")
+            userGetter("authorId","A7M")
+            userGetter("authorName","A8L")
+        }
+        mutableClassDefBy(actionsType).apply {
+            val owner=methods.single { it.name=="nativeOwner" };methods.remove(owner)
+            addBridge("nativeOwner",listOf(objType),strType,2,"""
+                instance-of v0, p0, $feedDelegate
+                if-eqz v0, :missing
+                check-cast p0, $feedDelegate
+                iget-object v0, p0, $feedDelegate->A00:$sessionType
+                invoke-static { v0 }, Lcom/feurstagram/extension/FollowingNative;->owner($objType)$strType
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """,owner.accessFlags)
+            val options=methods.single { it.name=="nativeOptions" };methods.remove(options)
+            addBridge("nativeOptions",listOf(objType,viewType,objType,objType,"I"),"V",5,"""
+                check-cast p0, $feedDelegate
+                check-cast p2, $MEDIA_TYPE
+                check-cast p3, $rowType
+                invoke-virtual/range { p0 .. p4 }, $feedDelegate->$originalMenu($viewType$MEDIA_TYPE${rowType}I)V
+                return-void
+            """,options.accessFlags)
+        }
+
         val productGetter = mediaProductGetterFingerprint.method
         mutableClassDefBy(BLOCK_CLASS).apply {
             val stub = methods.single { it.name == "mediaProductType" }
