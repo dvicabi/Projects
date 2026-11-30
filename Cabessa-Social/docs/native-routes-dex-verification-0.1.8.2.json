@@ -1,0 +1,53 @@
+{
+  "scope": "Isolated native-route patch diagnostic, not a production release or Android device test",
+  "base_instagram_version": "456.0.0.53.78",
+  "input_apk": "cabessa-social-0.1.6.apk",
+  "input_apk_sha256": "8853331a7899bd84eb3ad28e3b89379ee283f6706d34aa269055b45c8ece7752",
+  "patch_source": "patches/src/main/kotlin/com/feurstagram/patches/direct/ReelNativeRoutesPatch.kt",
+  "patch_source_sha256": "e51edf8c51360c7c7e3e8fb80f88ff0715b09ec1807b2bf97d9ec7285e3a3017",
+  "diagnostic_changes_only": [
+    "Compatibility metadata targets existing com.dvircab.social clone",
+    "Omit dependsOn(singleSharedReelPatch) in scratch diagnostic copy because the old player patch is already present; production dependency unchanged"
+  ],
+  "native_contract_checks": "Unchanged; all passed",
+  "applied_patch": "Isolated Reel native social sheets",
+  "command_flags": [
+    "--unsigned",
+    "--exclusive",
+    "--bytecode-mode=FULL",
+    "--validate",
+    "--disable-purge"
+  ],
+  "output_apk_sha256": "8b85371a4f3185678a00556e2a05f48037cfe191a26e5fd4bec1204a3240146b",
+  "verification": {
+    "native_contract_patch_applied": true,
+    "new_route_classes_present": true,
+    "direct_selected_reel_card": true,
+    "report_real_native_flow": true,
+    "no_native_viewer_route_in_bridges": true,
+    "host_nonce_branch_before_native_text_route": true,
+    "owned_direct_auxiliary_row_guard": true,
+    "owned_central_clips_guards": [
+      "A08",
+      "A0D",
+      "A0E",
+      "A0G"
+    ],
+    "creator_metadata_from_selected_media_user": true,
+    "signed_release_apk": false,
+    "device_runtime_test": false
+  },
+  "scope_limit": "Emitted native-bridge/host-guard evidence is from the successful diagnostic snapshot. Final coordinator Java has additional late-cache/exception handling verified by the deterministic lifecycle harness; it must be included in the final bundle build.",
+  "lifecycle_harness": "tests/test_reel_native_routes_lifecycle.py",
+  "lifecycle_tests_passed": 9,
+  "permit_harness": "tests/test_reel_native_routes.py",
+  "permit_tests_passed": 4,
+  "live_messages_or_reports_sent": false,
+  "runtime_acceptance_pending": [
+    "Native recipient UI/send acknowledgment",
+    "Report reasons/confirmation/cancellation",
+    "Keyboard/draft behavior",
+    "Account/session changes in Android runtime",
+    "Story and player audio on return"
+  ]
+}

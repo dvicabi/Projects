@@ -2,7 +2,7 @@ package com.feurstagram.extension;
 
 /** One selected Reel; no optimistic success and no automatic mutation retries. */
 final class ReelSocialState {
-    enum Action { LIKE, UNLIKE, SAVE, UNSAVE, COMMENTS }
+    enum Action { LIKE, UNLIKE, SAVE, UNSAVE, COMMENTS, REPLIES, REPLIES_TAIL, CREATE_COMMENT, LIKE_COMMENT, UNLIKE_COMMENT }
     static final class Ticket {
         final long serial;
         final Action action;
@@ -23,7 +23,7 @@ final class ReelSocialState {
     Ticket beginLike(){return liked==null?null:begin(liked?Action.UNLIKE:Action.LIKE);}
     Ticket beginSave(){return saved==null?null:begin(saved?Action.UNSAVE:Action.SAVE);}
     Ticket beginComments(){return begin(Action.COMMENTS);}
-    private Ticket begin(Action action){
+    Ticket begin(Action action){
         if(closed||pending!=null)return null;
         pending=new Ticket(++serial,action);return pending;
     }
@@ -38,9 +38,14 @@ final class ReelSocialState {
                 break;
             case SAVE: case UNSAVE:
                 saved=confirmed?ticket.action==Action.SAVE:null;break;
-            case COMMENTS: break;
+            default: break;
         }
         return true;
+    }
+    /** A request that definitely never dispatched must not erase confirmed state. */
+    boolean notSent(Ticket ticket){
+        if(closed||ticket==null||pending!=ticket)return false;
+        pending=null;return true;
     }
     void interrupt(){if(pending!=null)finish(pending,false);}
     void close(){interrupt();closed=true;}

@@ -18,7 +18,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-from release_checks import sha256
+from release_checks import REQUIRED_PATCHES, sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = Path(__file__).with_name("manual_toolchain.json")
@@ -121,7 +121,7 @@ def build(tools: dict) -> Path:
     patcher_version = next(line.partition("=")[2].strip() for line in properties.splitlines() if line.startswith("version="))
     metadata = {
         "Manifest-Version": "1.0", "Name": "Cabessa Social Patches",
-        "Description": "Fixed social-only Instagram policy", "Version": "0.1.8.1",
+        "Description": "Fixed social-only Instagram policy", "Version": "0.1.8.2",
         "Patcher-Version": patcher_version, "Author": "Cabessa Social contributors",
         "License": "GPLv3",
     }
@@ -140,13 +140,14 @@ def build(tools: dict) -> Path:
         if name.endswith(".class"):
             if len(content) < 8 or content[:4] != b"\xca\xfe\xba\xbe" or struct.unpack_from(">H", content, 6)[0] > 61:
                 raise ValueError(f"Bundle class is not compatible with the Java 17 patch loader: {name}")
-    staged = work / "cabessa-social-patches-0.1.8.1.mpp"
+    staged = work / "cabessa-social-patches-0.1.8.2.mpp"
     write_zip(staged, entries)
     run([tools["java"], "-jar", tools["cli"], "list-patches", f"--patches={staged}"], work / "bundle-load.log")
     listing = (work / "bundle-load.log").read_text()
     # This smoke check verifies class loading, not applicability to the target APK.
-    if "Content response filtering" not in listing or "Clone" not in listing:
-        raise ValueError(f"The CLI did not discover the expected local patches; see {work / 'bundle-load.log'}")
+    missing = sorted(name for name in REQUIRED_PATCHES if name not in listing)
+    if missing:
+        raise ValueError(f"The CLI did not discover required local patches {missing}; see {work / 'bundle-load.log'}")
     output_dir = ROOT / "patches/build/libs"
     output_dir.mkdir(parents=True, exist_ok=True)
     output = output_dir / staged.name

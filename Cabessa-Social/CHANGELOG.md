@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.8.2 — isolated Reel comment and native sheet actions (source only)
+
+- Compose text comments and replies to a proven root comment inside the isolated player; retain the exact in-memory draft across configuration changes.
+- Use real native creation/idempotence fields and observed edit metrics; require response identity/acknowledgement, block ambiguous reposts, and reconcile only from fresh matching server proof.
+- Read both native reply cursor directions; distinguish omitted parser fields from an explicitly exhausted page.
+- Like/unlike proven comment IDs, with unknown state after an ambiguous mutation and fresh-read recovery.
+- Reject conflicting comment identities before page insertion, bound unique records across all threads, preserve reply-author identity across refresh, and separate server success from local display capacity.
+- Open the native Direct recipient picker for the selected Reel and the native report-reason flow through a one-use, non-exported host; guard inspected native Clips-viewer entries and keep playback paused on return.
+- Add a read-only creator card. Full profile navigation, child-to-child reply semantics, attachments and comment editing/deletion remain outside this milestone.
+- Keep canonical URL sharing separately labelled in the menu. No live Instagram mutations were performed during verification.
+- Android versionCode 386214578. Java/Kotlin compilation and separate new-patch DEX diagnostics passed; full original-base integration and on-device acceptance remain required. No signed release APK.
+
 ## Unreleased: per-account Feed and Story controls
 
 - Rename the existing management screen and entry points to Manage my content / ניהול התוכן שלי.

@@ -39,6 +39,10 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.text.TextUtils;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.text.InputType;
+import android.widget.EditText;
 
 import java.util.Collections;
 import java.util.Locale;
@@ -58,8 +62,15 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     private Dialog commentsDialog;
     private ListView commentList;
     private CommentAdapter commentAdapter;
-    private Button moreComments;
-    private TextView commentsStatus;
+    private Button moreComments,laterComments,refreshComments,threadBack,threadReply,sendComment;
+    private TextView commentsStatus,commentsTitle,threadText,replyLabel,composerStatus;
+    private EditText commentDraft;
+    private ImageButton cancelReply;
+    private LinearLayout threadHeader;
+    private boolean updatingDraft;
+    private int pendingPlayerAction;
+    private long pendingPlayerActionDeadline;
+    private static final int SHARE_LINK=10,SHOW_CAPTION=11,SHOW_CREATOR=12;
     private boolean muted;
     private TextView creatorLabel;
     private ImageButton shareButton,muteButton;
@@ -188,6 +199,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         creatorLabel=label("",15);creatorLabel.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
         creatorLabel.setTextDirection(View.TEXT_DIRECTION_LTR);creatorLabel.setSingleLine(true);creatorLabel.setEllipsize(TextUtils.TruncateAt.END);
         creatorLabel.setShadowLayer(dp(2),0,dp(1),Color.BLACK);metadata.addView(creatorLabel);
+        creatorLabel.setMinHeight(dp(48));creatorLabel.setGravity(Gravity.CENTER_VERTICAL);
+        creatorLabel.setContentDescription(text("פרטי היוצר","Creator details"));creatorLabel.setOnClickListener(v->showCreator());
         captionLabel=label("",14);captionLabel.setGravity(Gravity.START);captionLabel.setMaxLines(3);
         captionLabel.setEllipsize(TextUtils.TruncateAt.END);captionLabel.setShadowLayer(dp(2),0,dp(1),Color.BLACK);
         captionLabel.setOnClickListener(v->showCaption());metadata.addView(captionLabel);
@@ -205,7 +218,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         likeCountLabel=railLabel(rail);
         commentButton=railButton(rail,CabessaUi.Icon.COMMENT,text("תגובות","Comments"),v->showComments());
         commentCountLabel=railLabel(rail);
-        shareButton=railButton(rail,CabessaUi.Icon.SEND,text("שיתוף קישור לסרטון","Share video link"),v->share());
+        shareButton=railButton(rail,CabessaUi.Icon.SEND,text("שיתוף באינסטגרם","Share in Instagram"),v->queuePlayerAction(ReelNativeRoutes.DIRECT));
         saveButton=railButton(rail,CabessaUi.Icon.BOOKMARK,text("שמירה","Save"),v->{if(social!=null)social.save();});
         muteButton=railButton(rail,CabessaUi.Icon.SOUND_ON,text("השתקה","Mute"),v->{
             if(!prepared||player==null||failed)return;
@@ -294,6 +307,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         likeButton.setVisibility(liked==null?View.GONE:View.VISIBLE);
         saveButton.setVisibility(saved==null?View.GONE:View.VISIBLE);
         commentButton.setVisibility(available?View.VISIBLE:View.GONE);
+        shareButton.setVisibility(social!=null&&social.routeAvailable(ReelNativeRoutes.DIRECT)?View.VISIBLE:View.GONE);
+        shareButton.setEnabled(available&&!busy);creatorLabel.setEnabled(available);
         likeButton.setEnabled(available&&!busy);saveButton.setEnabled(available&&!busy);commentButton.setEnabled(available&&!busy);
         CabessaUi.setIcon(likeButton,Boolean.TRUE.equals(liked)?CabessaUi.Icon.HEART_FILLED:CabessaUi.Icon.HEART,true);
         if(Boolean.TRUE.equals(liked))likeButton.setImageTintList(ColorStateList.valueOf(0xffff3040));
@@ -305,8 +320,10 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         commentCountLabel.setText(comments==null?"":Integer.toString(comments));commentCountLabel.setVisibility(comments==null?View.GONE:View.VISIBLE);
         String caption=social==null?"":social.caption;captionLabel.setText(caption);captionLabel.setVisibility(caption.isEmpty()?View.GONE:View.VISIBLE);
         String error=social==null?null:social.error();
-        socialStatus.setText(social!=null&&social.mutationUncertain()?text("לא התקבל אישור לפעולה. פתח את הסרטון מחדש.","Action not confirmed. Reopen the video."):
-            busy?text("מעדכן…","Updating…"):"");
+        socialStatus.setText(social!=null&&social.composer.uncertain()?text("שליחת התגובה לא אושרה. פתח תגובות ורענן.","Comment not confirmed. Open comments and refresh."):
+            social!=null&&social.commentLikeUncertain()?text("מצב לייק לתגובה לא אושר. פתח תגובות ורענן.","A comment like is unconfirmed. Open comments and refresh."):
+            social!=null&&social.mutationUncertain()?text("לא התקבל אישור לפעולה. פתח את הסרטון מחדש.","Action not confirmed. Reopen the video."):
+            busy?text("מעדכן…","Updating…"):"not_sent".equals(error)?text("לא ניתן היה לשלוח את הפעולה.","The action could not be sent."):"");
         socialStatus.setVisibility(socialStatus.length()==0?View.GONE:View.VISIBLE);
         updateCommentSheet();
     }
@@ -317,40 +334,122 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
             .setMessage(social.caption).setPositiveButton(text("סיום","Done"),null).show();
     }
     private void showMore(){
+        if(!socialForeground()||!hasWindowFocus())return;
         state.pauseRequested();pauseMedia();
         java.util.ArrayList<String> labels=new java.util.ArrayList<>();java.util.ArrayList<Runnable> actions=new java.util.ArrayList<>();
         if(ReelDetails.shareUrl(code)!=null&&source!=null&&!failed){
+            labels.add(text("שתף קישור באפליקציה אחרת","Share link in another app"));actions.add(()->queuePlayerAction(SHARE_LINK));
             labels.add(text("העתק קישור","Copy link"));
             actions.add(()->{
                 android.content.ClipboardManager clip=(android.content.ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
                 if(clip!=null)clip.setPrimaryClip(android.content.ClipData.newPlainText("Instagram",ReelDetails.shareUrl(code)));
             });
         }
-        if(social!=null&&!social.caption.isEmpty()){labels.add(text("תיאור מלא","Full caption"));actions.add(this::showCaption);}
+        if(social!=null&&social.current()){
+            labels.add(text("פרטי היוצר","Creator details"));actions.add(()->queuePlayerAction(SHOW_CREATOR));
+            if(!social.caption.isEmpty()){labels.add(text("תיאור מלא","Full caption"));actions.add(()->queuePlayerAction(SHOW_CAPTION));}
+            if(social.routeAvailable(ReelNativeRoutes.REPORT)){labels.add(text("דיווח על הסרטון","Report this video"));actions.add(()->queuePlayerAction(ReelNativeRoutes.REPORT));}
+        }
         labels.add(text("סגירה וחזרה","Close and return"));actions.add(this::finish);
         new android.app.AlertDialog.Builder(this).setItems(labels.toArray(new String[0]),(d,which)->actions.get(which).run())
             .setNegativeButton(text("ביטול","Cancel"),null).show();
     }
+    /** A menu click is not a focused player window. Wait for the actual focus event. */
+    private void queuePlayerAction(int action){
+        if(!socialForeground())return;
+        state.pauseRequested();pauseMedia();
+        pendingPlayerAction=action;pendingPlayerActionDeadline=android.os.SystemClock.elapsedRealtime()+2000L;
+        handler.post(this::consumePlayerAction);
+        handler.postDelayed(this::consumePlayerAction,2100L);
+    }
+    private void consumePlayerAction(){
+        if(pendingPlayerAction==0)return;
+        if(!socialForeground()||android.os.SystemClock.elapsedRealtime()>pendingPlayerActionDeadline){pendingPlayerAction=0;return;}
+        if(!socialActionFocus(false))return;
+        int action=pendingPlayerAction;pendingPlayerAction=0;
+        if(action==SHARE_LINK){share();return;}
+        if(action==SHOW_CAPTION){showCaption();return;}
+        if(action==SHOW_CREATOR){showCreator();return;}
+        if(social==null||!social.launchRoute(action))Toast.makeText(this,text("לא ניתן לפתוח את האפשרות כרגע.","This option is unavailable right now."),Toast.LENGTH_SHORT).show();
+    }
+    private void showCreator(){
+        if(social==null||!social.current()||!socialActionFocus(false))return;
+        state.pauseRequested();pauseMedia();
+        String name=social.creatorName(),bio=social.creatorBio();
+        StringBuilder details=new StringBuilder();
+        if(name!=null&&!name.trim().isEmpty())details.append(name.length()>200?name.substring(0,200):name).append('\n');
+        if(author!=null)details.append('@').append(author).append('\n');
+        if(bio!=null&&!bio.trim().isEmpty())details.append('\n').append(bio.length()>4000?bio.substring(0,4000):bio);
+        if(details.length()==0)details.append(text("אין פרטים זמינים כרגע.","No details are available right now."));
+        new android.app.AlertDialog.Builder(this).setTitle(text("פרטי היוצר","Creator details"))
+            .setMessage(details.toString()).setPositiveButton(text("סיום","Done"),null).show();
+    }
     private void showComments(){
-        if(social==null||!social.current())return;
+        if(social==null||!social.current()||!socialActionFocus(false))return;
         state.pauseRequested();pauseMedia();
         if(commentsDialog!=null&&commentsDialog.isShowing())return;
         Dialog dialog=new Dialog(this);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-        LinearLayout sheet=new LinearLayout(this);sheet.setOrientation(LinearLayout.VERTICAL);sheet.setPadding(dp(16),dp(12),dp(16),dp(12));
+        LinearLayout sheet=new LinearLayout(this);sheet.setOrientation(LinearLayout.VERTICAL);sheet.setPadding(dp(16),dp(4),dp(16),dp(8));
+        sheet.setLayoutDirection(getResources().getConfiguration().getLayoutDirection());
         sheet.setBackground(CabessaUi.rounded(this,CabessaUi.DARK.surface,16));
-        TextView title=label(text("תגובות","Comments"),18);title.setTypeface(Typeface.DEFAULT_BOLD);sheet.addView(title);
-        commentsStatus=label("",13);commentsStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);sheet.addView(commentsStatus);
+        // Headers and pagination scroll with the list, leaving the composer usable
+        // when the keyboard or a large font reduces the available height.
+        LinearLayout header=new LinearLayout(this);header.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout heading=new LinearLayout(this);heading.setGravity(Gravity.CENTER_VERTICAL);
+        ImageButton close=CabessaUi.iconButton(this,CabessaUi.Icon.CLOSE,text("סגירת תגובות","Close comments"),true);
+        close.setOnClickListener(v->dialog.dismiss());heading.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        commentsTitle=label(text("תגובות","Comments"),18);commentsTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        heading.addView(commentsTitle,new LinearLayout.LayoutParams(0,-2,1));
+        refreshComments=commentTextButton(text("רענון","Refresh"));refreshComments.setOnClickListener(v->{if(social!=null)social.refreshComments();});heading.addView(refreshComments);
+        header.addView(heading);
+        commentsStatus=label("",13);commentsStatus.setTextColor(CabessaUi.DARK.secondary);
+        commentsStatus.setPadding(0,0,0,dp(8));commentsStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);header.addView(commentsStatus);
+        threadHeader=new LinearLayout(this);threadHeader.setOrientation(LinearLayout.VERTICAL);
+        threadBack=commentTextButton(text("חזרה לתגובות","Back to comments"));threadBack.setOnClickListener(v->{if(social!=null)social.closeReplies();});threadHeader.addView(threadBack);
+        threadText=label("",14);threadText.setMaxLines(3);threadText.setEllipsize(TextUtils.TruncateAt.END);threadHeader.addView(threadText);
+        threadReply=commentTextButton(text("השב לתגובה","Reply to comment"));
+        threadReply.setOnClickListener(v->{if(social!=null&&social.thread()!=null){social.replyTo(social.thread());focusComposer();}});threadHeader.addView(threadReply);header.addView(threadHeader);
         commentList=new ListView(this);commentList.setDivider(null);commentList.setCacheColorHint(Color.TRANSPARENT);
+        commentList.addHeaderView(header,null,false);
+        LinearLayout paging=new LinearLayout(this);paging.setGravity(Gravity.CENTER_VERTICAL);
+        moreComments=commentTextButton(text("טען תגובות","Load comments"));moreComments.setOnClickListener(v->{if(social!=null)social.loadComments(false);});
+        laterComments=commentTextButton(text("תשובות מאוחרות יותר","Later replies"));laterComments.setOnClickListener(v->{if(social!=null)social.loadComments(true);});
+        paging.addView(moreComments,new LinearLayout.LayoutParams(0,-2,1));paging.addView(laterComments,new LinearLayout.LayoutParams(0,-2,1));
+        commentList.addFooterView(paging,null,false);
         commentAdapter=new CommentAdapter();commentList.setAdapter(commentAdapter);
         sheet.addView(commentList,new LinearLayout.LayoutParams(-1,0,1));
-        moreComments=CabessaUi.secondaryButton(this,text("טען תגובות","Load comments"),true);
-        moreComments.setOnClickListener(v->{if(social!=null)social.comments();});sheet.addView(moreComments);
-        Button done=CabessaUi.secondaryButton(this,text("סיום","Done"),true);done.setOnClickListener(v->dialog.dismiss());sheet.addView(done);
+        LinearLayout replyRow=new LinearLayout(this);replyRow.setGravity(Gravity.CENTER_VERTICAL);
+        replyLabel=label("",12);replyLabel.setTextColor(CabessaUi.DARK.secondary);replyLabel.setSingleLine(true);replyLabel.setEllipsize(TextUtils.TruncateAt.END);
+        replyRow.addView(replyLabel,new LinearLayout.LayoutParams(0,dp(28),1));
+        cancelReply=CabessaUi.iconButton(this,CabessaUi.Icon.CLOSE,text("ביטול תשובה וחזרה לתגובה לסרטון","Cancel reply and comment on the video"),true);
+        cancelReply.setOnClickListener(v->{if(social!=null)social.cancelReply();});replyRow.addView(cancelReply,new LinearLayout.LayoutParams(dp(48),dp(48)));sheet.addView(replyRow);
+        LinearLayout composing=new LinearLayout(this);composing.setGravity(Gravity.BOTTOM);
+        commentDraft=new EditText(this);commentDraft.setTextSize(14);commentDraft.setTextColor(CabessaUi.DARK.text);commentDraft.setHintTextColor(CabessaUi.DARK.secondary);
+        commentDraft.setHint(text("הוסף תגובה…","Add a comment…"));commentDraft.setGravity(Gravity.TOP|Gravity.START);
+        commentDraft.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        commentDraft.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        commentDraft.setMaxLines(getResources().getConfiguration().screenHeightDp<480?1:3);commentDraft.setMinHeight(dp(48));
+        commentDraft.setPadding(dp(12),dp(10),dp(12),dp(10));commentDraft.setBackground(CabessaUi.rounded(this,CabessaUi.DARK.raised,24));
+        commentDraft.setContentDescription(text("טקסט התגובה","Comment text"));
+        composing.addView(commentDraft,new LinearLayout.LayoutParams(0,-2,1));
+        sendComment=commentTextButton(text("שלח","Post"));sendComment.setOnClickListener(v->{if(social!=null)social.submitComment();});composing.addView(sendComment);
+        sheet.addView(composing);
+        composerStatus=label("",12);composerStatus.setTextColor(CabessaUi.DARK.secondary);composerStatus.setPadding(dp(4),dp(4),dp(4),0);sheet.addView(composerStatus);
+        commentDraft.addTextChangedListener(new TextWatcher(){
+            @Override public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            @Override public void onTextChanged(CharSequence s,int start,int before,int count){}
+            @Override public void afterTextChanged(Editable value){if(!updatingDraft&&social!=null){social.draft(value.toString());updateComposer();}}
+        });
         dialog.setContentView(sheet);commentsDialog=dialog;
-        dialog.setOnDismissListener(d->{commentsDialog=null;commentList=null;commentAdapter=null;commentsStatus=null;moreComments=null;if(social!=null)social.pause();});
+        dialog.setOnDismissListener(d->{
+            commentsDialog=null;commentList=null;commentAdapter=null;commentsStatus=null;commentsTitle=null;moreComments=null;laterComments=null;
+            refreshComments=null;threadBack=null;threadReply=null;threadText=null;threadHeader=null;
+            commentDraft=null;sendComment=null;replyLabel=null;cancelReply=null;composerStatus=null;if(social!=null)social.pause();
+        });
         dialog.show();
         Window win=dialog.getWindow();if(win!=null){win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));win.setGravity(Gravity.BOTTOM);
-            win.setLayout(-1,Math.max(dp(180),(int)(getResources().getDisplayMetrics().heightPixels*.66f)));}
+            win.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE|WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
+            win.setLayout(-1,getResources().getConfiguration().screenHeightDp<480?-1:(int)(getResources().getDisplayMetrics().heightPixels*.82f));}
         updateCommentSheet();
         // Wait until the sheet actually has window focus, not a timing guess.
         // A manual Load action remains available if focus is not granted.
@@ -359,27 +458,63 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
             @Override public void onWindowFocusChanged(boolean focused){
                 if(!focused)return;
                 if(sheet.getViewTreeObserver().isAlive())sheet.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
-                if(commentsDialog==dialog&&social!=null&&!social.commentPages.loaded()&&!social.state.busy())social.comments();
+                if(commentsDialog==dialog&&social!=null&&!social.commentsLoaded()&&!social.state.busy())social.comments();
             }
         };
         if(observer.isAlive())observer.addOnWindowFocusChangeListener(onFocus);
-        if(socialActionFocus(true)&&!social.commentPages.loaded())social.comments();
+        if(socialActionFocus(true)&&!social.commentsLoaded())social.comments();
     }
+    private Button commentTextButton(String title){return CabessaUi.button(this,title,Color.TRANSPARENT,0xff8091ff,CabessaUi.DARK,false);}
     private void updateCommentSheet(){
         if(commentsDialog==null||commentAdapter==null||social==null)return;
-        commentAdapter.replace(social.commentPages.items());
-        boolean busy=social.state.busy();boolean complete=social.commentPages.complete(),limited=social.commentPages.limited();
-        commentsStatus.setText(busy?text("טוען תגובות…","Loading comments…"):
+        commentAdapter.replace(social.visibleComments());
+        boolean busy=social.state.busy(),inThread=social.thread()!=null;
+        boolean more=social.canLoadComments(false),later=social.canLoadComments(true);
+        commentsTitle.setText(text(inThread?"תשובות":"תגובות",inThread?"Replies":"Comments"));
+        commentsStatus.setText(social.composer.uncertain()?text("לא התקבל אישור לשליחה. אפשר לרענן כדי לבדוק; שליחה חוזרת חסומה.","Posting is unconfirmed. Refresh to check; another send is blocked."):
+            busy?text(social.composer.busy()?"שולח תגובה…":"מעדכן…",social.composer.busy()?"Posting comment…":"Updating…"):
             "comments_failed".equals(social.error())?text("לא ניתן לטעון תגובות. אפשר לנסות שוב.","Unable to load comments. You can retry."):
-            limited?text("הגענו למגבלת התצוגה המקומית","Local display limit reached"):
-            complete?text("הסתיימה טעינת עמודי תגובות הטקסט","Returned text comment pages loaded"):text("תגובות טקסט לסרטון זה בלבד","Text comments for this video only"));
-        moreComments.setText(text(social.commentPages.loaded()?"טען עוד":"טען תגובות",social.commentPages.loaded()?"Load more":"Load comments"));
-        moreComments.setVisibility(complete||limited?View.GONE:View.VISIBLE);moreComments.setEnabled(!busy&&social.current());
+            social.commentLikeUncertain()?text("מצב לייק לתגובה לא אושר. רענן כדי לבדוק.","A comment like is unconfirmed. Refresh to check."):
+            "not_sent".equals(social.error())?text("הפעולה לא נשלחה. אפשר לנסות שוב.","The action was not sent. You can retry."):
+            "thread_limit".equals(social.error())||social.commentsLimited()?text("הגענו למגבלת התצוגה. רענון יטען את התגובות מחדש.","Display limit reached. Refresh to load comments again."):
+            social.commentsLoaded()&&!more&&!later?text("הסתיימה טעינת עמודי תגובות הטקסט","Returned text comment pages loaded"):
+            text("תגובות טקסט לסרטון זה בלבד","Text comments for this video only"));
+        refreshComments.setEnabled(!busy&&social.current());
+        moreComments.setText(text(inThread?"תשובות קודמות":social.commentsLoaded()?"טען עוד תגובות":"טען תגובות",inThread?"Earlier replies":social.commentsLoaded()?"Load more comments":"Load comments"));
+        moreComments.setVisibility(more?View.VISIBLE:View.GONE);laterComments.setVisibility(later?View.VISIBLE:View.GONE);
+        moreComments.setEnabled(!busy);laterComments.setEnabled(!busy);
+        threadHeader.setVisibility(inThread?View.VISIBLE:View.GONE);threadBack.setEnabled(!busy);threadReply.setEnabled(!busy&&!social.composer.uncertain());
+        ReelCommentIndex.Record parent=inThread?social.commentIndex.get(social.thread()):null;
+        threadText.setText(parent==null?"":"@"+parent.author+"\n"+parent.text);
+        updateComposer();
+    }
+    private void updateComposer(){
+        if(commentDraft==null||social==null)return;
+        boolean locked=social.composer.busy()||social.composer.uncertain();
+        String draft=social.composer.text();
+        if(!commentDraft.getText().toString().equals(draft)){
+            updatingDraft=true;commentDraft.setText(draft);commentDraft.setSelection(draft.length());updatingDraft=false;
+        }
+        commentDraft.setEnabled(!locked&&social.current());sendComment.setEnabled(social.canSubmit());
+        ReelCommentIndex.Record target=social.replyTarget();boolean replying=social.composer.parentId()!=null;
+        replyLabel.setText(replying?(target==null?text("תשובה לתגובה","Reply to comment"):text("תשובה ל־@","Reply to @")+target.author):text("תגובה לסרטון","Comment on this video"));
+        cancelReply.setVisibility(replying?View.VISIBLE:View.GONE);cancelReply.setEnabled(!locked&&!social.state.busy());
+        int points=draft.codePointCount(0,draft.length());
+        composerStatus.setText(locked?text(social.composer.uncertain()?"הטיוטה נשמרת עד לאימות השליחה.":"ממתין לאישור…",social.composer.uncertain()?"Draft retained while posting is unconfirmed.":"Waiting for confirmation…"):
+            !draft.isEmpty()&&!ReelCommentComposer.validText(draft)?text("יש להזין טקסט תקין, עד 2,200 תווים.","Enter valid text, up to 2,200 characters."):
+            replying&&target==null?text("יש לטעון שוב את תגובת המקור לפני השליחה.","Reload the original comment before posting."):
+            points==0?"":points+" / "+ReelCommentComposer.MAX_CODE_POINTS);
+        composerStatus.setVisibility(composerStatus.length()==0?View.GONE:View.VISIBLE);
+    }
+    private void focusComposer(){
+        if(commentDraft==null||!commentDraft.isEnabled())return;
+        commentDraft.requestFocus();
+        android.view.inputmethod.InputMethodManager ime=(android.view.inputmethod.InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+        if(ime!=null)ime.showSoftInput(commentDraft,android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
     }
     private final class CommentAdapter extends BaseAdapter{
-        private java.util.List<ReelCommentPages.Item> items=java.util.Collections.emptyList();
-        void replace(java.util.List<ReelCommentPages.Item> replacement){
-            if(items.size()==replacement.size()&&items.equals(replacement))return;
+        private java.util.List<ReelCommentIndex.Record> items=java.util.Collections.emptyList();
+        void replace(java.util.List<ReelCommentIndex.Record> replacement){
             items=replacement;notifyDataSetChanged();
         }
         @Override public int getCount(){return items.size();}
@@ -387,18 +522,38 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         @Override public long getItemId(int position){return position;}
         @Override public boolean isEnabled(int position){return false;}
         @Override public View getView(int position,View recycled,ViewGroup parent){
-            LinearLayout row;
-            if(recycled instanceof LinearLayout){row=(LinearLayout)recycled;}
-            else{
-                row=new LinearLayout(SingleReelActivity.this);row.setOrientation(LinearLayout.VERTICAL);
-                row.setPadding(0,dp(10),0,dp(8));
-                TextView user=label("",14);user.setTextDirection(View.TEXT_DIRECTION_LTR);user.setTypeface(Typeface.DEFAULT_BOLD);row.addView(user);
-                TextView body=label("",14);body.setTextIsSelectable(true);body.setPadding(0,dp(4),0,0);row.addView(body);
-            }
-            ReelCommentPages.Item item=items.get(position);
-            ((TextView)row.getChildAt(0)).setText("@"+item.author);
-            ((TextView)row.getChildAt(1)).setText(item.text);
-            return row;
+            CommentRow holder=recycled!=null&&recycled.getTag() instanceof CommentRow?(CommentRow)recycled.getTag():new CommentRow();
+            ReelCommentIndex.Record item=items.get(position);final String id=item.id;
+            boolean enabled=social!=null&&social.current()&&!social.state.busy();
+            holder.user.setText("@"+item.author);holder.body.setText(item.text);
+            CabessaUi.setIcon(holder.like,Boolean.TRUE.equals(item.liked)?CabessaUi.Icon.HEART_FILLED:CabessaUi.Icon.HEART,true);
+            if(Boolean.TRUE.equals(item.liked))holder.like.setImageTintList(ColorStateList.valueOf(0xffff3040));
+            holder.like.setContentDescription(text(Boolean.TRUE.equals(item.liked)?"ביטול לייק לתגובה של @":"לייק לתגובה של @",Boolean.TRUE.equals(item.liked)?"Unlike comment by @":"Like comment by @")+item.author);
+            holder.like.setVisibility(item.liked==null?View.GONE:View.VISIBLE);holder.like.setEnabled(enabled);
+            holder.like.setOnClickListener(v->{if(social!=null)social.likeComment(id);});
+            holder.count.setText(item.likes==null?"":Integer.toString(item.likes));holder.count.setVisibility(item.likes==null?View.GONE:View.VISIBLE);
+            holder.reply.setVisibility(item.parentId==null?View.VISIBLE:View.GONE);holder.reply.setEnabled(enabled&&!social.composer.uncertain());
+            holder.reply.setOnClickListener(v->{if(social!=null){social.replyTo(id);focusComposer();}});
+            holder.replies.setText(text("הצג תשובות","View replies")+(item.replies==null?"":" ("+item.replies+")"));
+            holder.replies.setVisibility(item.parentId==null&&(item.replies==null||item.replies>0)?View.VISIBLE:View.GONE);holder.replies.setEnabled(enabled);
+            holder.replies.setOnClickListener(v->{if(social!=null)social.openReplies(id);});
+            return holder.row;
+        }
+    }
+    private final class CommentRow{
+        final LinearLayout row,actions;final TextView user,body,count;final ImageButton like;final Button reply,replies;
+        CommentRow(){
+            row=new LinearLayout(SingleReelActivity.this);row.setGravity(Gravity.TOP);row.setPadding(0,dp(10),0,dp(4));row.setTag(this);
+            LinearLayout content=new LinearLayout(SingleReelActivity.this);content.setOrientation(LinearLayout.VERTICAL);
+            user=label("",14);user.setTextDirection(View.TEXT_DIRECTION_LTR);user.setTypeface(Typeface.DEFAULT_BOLD);content.addView(user);
+            body=label("",14);body.setTextIsSelectable(true);body.setPadding(0,dp(4),0,0);content.addView(body);
+            actions=new LinearLayout(SingleReelActivity.this);reply=commentTextButton(text("השב","Reply"));replies=commentTextButton(text("הצג תשובות","View replies"));
+            reply.setTextSize(12);replies.setTextSize(12);
+            actions.addView(reply,new LinearLayout.LayoutParams(0,-2,.35f));actions.addView(replies,new LinearLayout.LayoutParams(0,-2,.65f));content.addView(actions);
+            row.addView(content,new LinearLayout.LayoutParams(0,-2,1));
+            LinearLayout reaction=new LinearLayout(SingleReelActivity.this);reaction.setOrientation(LinearLayout.VERTICAL);
+            like=CabessaUi.iconButton(SingleReelActivity.this,CabessaUi.Icon.HEART,text("לייק לתגובה","Like comment"),true);reaction.addView(like,new LinearLayout.LayoutParams(dp(48),dp(48)));
+            count=label("",11);count.setGravity(Gravity.CENTER);reaction.addView(count);row.addView(reaction);
         }
     }
     @Override public Object onRetainNonConfigurationInstance(){return social;}
@@ -427,12 +582,14 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         if (state == null) return;
         state.windowFocus(hasFocus);
         if (hasFocus) {
+            consumePlayerAction();
             prepareIfPossible();
             maybeStart();
         } else pauseMedia();
     }
 
     @Override protected void onPause() {
+        pendingPlayerAction=0;
         socialResumed=false;
         if(commentsDialog!=null)commentsDialog.dismiss();
         if(social!=null)social.pause();
@@ -453,6 +610,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     }
 
     @Override protected void onDestroy() {
+        pendingPlayerAction=0;
+        ReelNativeRoutes.closeFor(this);
         if(social!=null)social.detach(isChangingConfigurations());
         state.close();
         releaseMedia();
@@ -608,7 +767,6 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
 
     private void updateDetails(){
         if(creatorLabel!=null){creatorLabel.setText(author==null?"":"@"+author);creatorLabel.setVisibility(author==null?View.GONE:View.VISIBLE);}
-        if(shareButton!=null)shareButton.setVisibility(source!=null&&ReelDetails.shareUrl(code)!=null&&!failed?View.VISIBLE:View.GONE);
     }
     private void updateMute(){
         if(muteButton==null)return;

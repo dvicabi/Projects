@@ -1,0 +1,10 @@
+INFO: Applying 1 patches...
+INFO: Applied: Isolated Reel comment actions
+INFO: Rebuilding APK...
+INFO: Compiling patched dex files (mode: FULL)
+INFO: Changed 36 of 231971 classes to mutable
+INFO: Processing 231971 classes in parallel (4 threads)
+INFO: Patching took 14.1 seconds
+DEX inspection: 18 native bridge methods implemented; 3 parser presence hooks verified.
+Older APK social bridges still contain 2-instruction stubs: likeRequest, saveRequest, commentsRequest, dispatch.
+No installation, signing or account interaction performed.

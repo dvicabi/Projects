@@ -1,0 +1,75 @@
+{
+  "release_version": "0.1.8.2",
+  "android_version_code": 386214578,
+  "status": "source-only milestone; signed beta deferred",
+  "last_signed_release": "0.1.6",
+  "base_instagram_version": "456.0.0.53.78",
+  "native_inspection_input_sha256": "8853331a7899bd84eb3ad28e3b89379ee283f6706d34aa269055b45c8ece7752",
+  "local_tests": {
+    "source_suite_passed": 64,
+    "release_gate_suite_passed": 13,
+    "total_distinct_tests_passed": 77,
+    "real_controller_groups_rechecked_after_final_visibility_fix": 8,
+    "android_runtime": false,
+    "live_account_requests": false
+  },
+  "local_build": {
+    "release_version": "0.1.8.2",
+    "build_route": "public-tools-manual-source-build",
+    "bundle_sha256": "b17fe457087c9067329e204544bad0d6de20e6077d54d533651637c87ba86fea",
+    "patcher_version": "2.5.0",
+    "morphe_cli_sha256": "e0e49525e1fbe1108d6cfd7398d39e0cd489c58a753e63653c1e8f11a0099757",
+    "patches_library_sha256": "12f7b00617aa5a50297b2cab98fef0b1cd2f327885efcad6ea3ad9b58b3902d0",
+    "android_api_jar_sha256": "4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b",
+    "d8_jar_sha256": "305622ad00535684534eb8f742cbf5e628a9abc09d8ea4d39d1babb95bf0cee5",
+    "compiler_jars_sha256": {
+      "annotations-24.0.1.jar": "61666dbce7e42e6c85b43c04fcfb8293a21dcb55b3c80e869270ce42c01a6b35",
+      "kotlin-compiler-embeddable-2.3.20.jar": "976f989d0b5f5d80e8e8a8ad4b73da0bfc27fdd965b9fa38362b2be79ecc1337",
+      "kotlin-daemon-embeddable-2.3.20.jar": "8870bab840b8087c96c4ddc06088b4aedf5131c408af3674306304f1f96af3f4",
+      "kotlin-reflect-2.3.20.jar": "e346fa3c3ff4451f5f707a312887fd4c8555da48cc15fa9db2ba93c33f89f813",
+      "kotlin-script-runtime-2.3.20.jar": "6fcdb7da6e65cf8cc43e5aabab94bdcc48825e7933686f8a1bf694eb88f8e00e",
+      "kotlin-stdlib-2.3.20.jar": "0ae12504a5040ebaf37703908483420d1a5624dd1d93f357665f8c77c848a01e",
+      "kotlinx-coroutines-core-jvm-1.10.2.jar": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd"
+    },
+    "java_sources": 63,
+    "kotlin_sources": 23,
+    "extension_dex_sha256": "934e2cf09f82611c06a26e158fb9fab7b3a9a08056229ab55ed6cc0fd0444e06",
+    "jvm_target": 17,
+    "extension_min_api": 28,
+    "local_logs": "build/manual/bundle-trwgkt13"
+  },
+  "source_snapshot": {
+    "method": "scripts/release_checks.py source_files(); JSON sort_keys=True, separators=(comma,colon), UTF-8",
+    "files": 100,
+    "sha256": "9fd91eda2bb4a75f7aa38dedda23f9118e6186ae2a79eb2b2bcd777fa7d3c6fc"
+  },
+  "native_diagnostics": {
+    "comment_patch": "native-comment-diagnostic-0.1.8.2.json",
+    "route_patch": "native-routes-dex-verification-0.1.8.2.json",
+    "scope": "Two separate new-patch applications to the known 0.1.6 clone, with scratch compatibility metadata; route diagnostic omits the already-applied player dependency. Emitted DEX checked. Not a full production patch application.",
+    "comment_bridges_verified": 18,
+    "reply_parser_presence_hooks_verified": 3,
+    "native_clips_entry_guards_verified": 4,
+    "full_original_base_integration": "pending",
+    "diagnostic_outputs_unsigned": true
+  },
+  "github_ci": {
+    "status": "pending",
+    "branch": "cabessa-social-v0.1.8.2"
+  },
+  "signed_apk_created": false,
+  "remaining_acceptance": [
+    "Full patch application on the original supported Instagram APK",
+    "Android keyboard, RTL, large font and accessibility",
+    "Live create/reply/like acknowledgements and failure cases",
+    "Native Direct recipient selection and send acknowledgement",
+    "Native report reasons, confirmation and cancellation",
+    "Source Story and isolated player audio on return, rotation and account changes"
+  ],
+  "unimplemented_social_scope": [
+    "Reply directly to an existing child reply / verified mention semantics",
+    "Comment attachments and GIFs",
+    "Comment editing/deletion",
+    "Full creator profile navigation from the player"
+  ]
+}

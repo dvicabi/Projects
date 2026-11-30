@@ -10,12 +10,18 @@ iterations before a new APK. No external updater or temporary unlock mode.
 | 0.1.8 | Individual feed actions, manual viewed marks, isolated player controls | Source tests passed; native acceptance open |
 | 0.1.8.1 | Reels-style overlay, native like/unlike, save/unsave and text comment reading | Source verification; native application and actual server acceptance open |
 | Before the next release | Manage my content: per-account Feed / Story / Both selections, account-safe network filtering and cached native Story guards | Source and isolated-patch verification; exact-base integration and device acceptance open |
-| 0.1.8.2 | Complete single-video social actions: comment creation and replies, comment interactions, native Direct share, reporting and safe creator/profile routes | Inspect native contracts; single-media scope, no duplicate mutations or recommendation surface |
+| 0.1.8.2 | Text comment creation, replies to root comments, comment likes, dual reply pagination, native Direct share/report sheets and a read-only creator card | Source implementation and separate native-patch diagnostics passed; full original-base integration, keyboard/UI and live-account acceptance open |
 | 0.1.8.3 | Feed reliability and navigation: all-following pagination/account switch, empty filtered pages, cached content, post/deep-link entry points | Explicit state, verified boundaries, no false completion |
 | 0.1.8.4 | Stability/security/privacy audit: login/2FA, notification paths, storage, lifecycle, resource limits, network and update identity | Audit and source gates; enumerate remaining device tests |
 | 0.1.9 | Onboarding, independent branding, voluntary redacted diagnostics, preference export/import | No credentials in export; source checks |
 | 0.2.0 | Owner-only signed beta, only after preceding source milestones and exact-base patch application pass | Full install, live-account/device acceptance by owner |
 | 1.0.0 | Stable release after owner/pilot defects and distribution review | Actual device evidence, safety/privacy and distribution rights |
+
+The 0.1.8.2 milestone does not mean every Instagram social feature is complete.
+Child-to-child reply/mention semantics, attachments, comment editing/deletion,
+and safe full-profile navigation remain unimplemented. They need explicit
+native-contract work and a scoped route before being offered in the player.
+See [the milestone audit](docs/REEL_SOCIAL_0182.md) for verified behavior and limits.
 
 The isolated viewer must only operate on the explicitly selected Reel.
 A feature is not complete if it opens the native pageable viewer, audio/

@@ -1,0 +1,72 @@
+{
+  "milestone": "0.1.8.2",
+  "scope": "Isolated new comment patch, before final milestone version bump; no full-release or device claim.",
+  "input_instagram_version": "456.0.0.53.78",
+  "input_last_signed_cabessa_version": "0.1.6",
+  "input_apk_sha256": "8853331a7899bd84eb3ad28e3b89379ee283f6706d34aa269055b45c8ece7752",
+  "compiled_snapshot_manifest_version": "0.1.8.1",
+  "compiled_snapshot_bundle_sha256": "406bd54ee8129bf967c5292c89136454cf89fff9cfdb35374e342ea64dad7a7d",
+  "diagnostic_bundle_sha256": "03c9640dbb19705d149d0ff4ae490e00c7d2834950a17aa006e1897973886a51",
+  "diagnostic_changed_bundle_entries": [
+    "com/feurstagram/patches/shared/Constants.class"
+  ],
+  "production_compatibility": "com.instagram.android/456.0.0.53.78",
+  "diagnostic_compatibility": "com.dvircab.social/456.0.0.53.78",
+  "comment_source_sha256": {
+    "patches/src/main/kotlin/com/feurstagram/patches/direct/ReelCommentActionsPatch.kt": "b2fce02c170c79a6743879516c3c6d5aeb53d8500216d75bf053fcace7a51f3b",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelCommentNative.java": "e3e618ca3f539f0dddf37378894ba0a8cd97d1325de640ebb0b4a90e0762472e"
+  },
+  "patch_success": true,
+  "applied_patches": [
+    "Isolated Reel comment actions"
+  ],
+  "failed_patches": [],
+  "rebuild_mode": "FULL",
+  "unsigned_diagnostic_output_sha256": "64b6cf14a7b90804ac781afec742d1a5c0268b83f883fc22e2b30f770a6bcb07",
+  "emitted_bridge_methods_verified": [
+    "createRequest",
+    "likeRequest",
+    "repliesRequest",
+    "repliesTailRequest",
+    "likeAcknowledged",
+    "createdComment",
+    "createdToken",
+    "repliesPageValid",
+    "replyItems",
+    "replyCursor",
+    "replyTailCursor",
+    "liked",
+    "likes",
+    "replyCount",
+    "parentId",
+    "authorId",
+    "mediaId",
+    "token"
+  ],
+  "native_reply_presence_fields_verified": [
+    "cabessaHeadFlagPresent",
+    "cabessaTailFlagPresent",
+    "cabessaReplyItemsPresent"
+  ],
+  "native_reply_presence_hook_count": 3,
+  "earlier_replies": "has_more_head_child_comments + next_max_child_cursor -> max_id",
+  "later_replies": "has_more_tail_child_comments + next_min_child_cursor -> min_id",
+  "still_unpatched_on_older_apk": {
+    "likeRequest": 2,
+    "saveRequest": 2,
+    "commentsRequest": 2,
+    "dispatch": 2
+  },
+  "stub_evidence": "Each listed older-APK social bridge contains only const/4 zero and return; no native request/dispatch implementation.",
+  "focused_jvm_boundary_test": "test_reel_comment_native.NativeCommentCursorTests: passed",
+  "limitations": [
+    "Only the new comment patch is applied to the older already-patched APK.",
+    "Later social bridges and UI integration are not validated by this diagnostic.",
+    "No signing, installing, live requests, or real-account actions.",
+    "The old APK does not contain the later patched ReelSocialNative request/dispatch bodies. The diagnostic is therefore not an installable 0.1.8.2 release.",
+    "A future full build from the exact stock base must apply the complete patch set, then undergo device/account acceptance testing.",
+    "Root-comment replies are supported; child-to-child targeting and mention behavior are not verified."
+  ],
+  "live_network_actions": 0,
+  "device_installations": 0
+}

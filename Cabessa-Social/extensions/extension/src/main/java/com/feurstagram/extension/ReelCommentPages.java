@@ -23,6 +23,12 @@ final class ReelCommentPages {
     boolean complete(){return complete;}
     boolean limited(){return limited;}
     List<Item> items(){return new ArrayList<>(items.values());}
+    void clear(){items.clear();cursors.clear();next=null;loaded=false;complete=false;limited=false;pages=0;}
+    boolean addConfirmed(Item item){
+        if(item==null||!item.valid()||(items.size()>=MAX_COMMENTS&&!items.containsKey(item.id)))return false;
+        LinkedHashMap<String,Item> nextItems=new LinkedHashMap<>();nextItems.put(item.id,item);nextItems.putAll(items);
+        items.clear();items.putAll(nextItems);return true;
+    }
     boolean append(String requested,List<Item> page,String cursor){
         if(complete||limited||!Objects.equals(requested,next)||page==null||page.size()>500)return false;
         if(cursor!=null&&cursor.isEmpty())cursor=null;

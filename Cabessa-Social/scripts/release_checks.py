@@ -26,6 +26,7 @@ REQUIRED_PATCHES = {
     "Limit feed to following profiles", "Quoicouview mode", "Restart relay",
     "Notes tray", "Settings entry point", "Grayscale", "Preserve post caption",
     "Single shared Reel player", "Account-scoped Story exclusions",
+    "Isolated Reel comment actions", "Isolated Reel native social sheets",
 }
 FORBIDDEN_PATCHES = {"Debug bridge", "Install-packages permission", "Ghost mode", "Signature check bypass"}
 FORBIDDEN_CLASSES = tuple(
@@ -33,8 +34,9 @@ FORBIDDEN_CLASSES = tuple(
     for name in ("DebugBridge", "UpdateChecker", "Ghost", "Timer", "TimerPill", "TimerSettings")
 )
 PLAYER_ACTIVITY = "com.feurstagram.extension.SingleReelActivity"
+NATIVE_SHEET_ACTIVITY = "com.instagram.urlhandlers.sharesheet.ShareSheetUrlHandlerActivity"
 FOLLOWING_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
-                     ("FollowingNative", "FollowingCallback", "FollowingAccountLoader", "FollowingDirectory", "ScopedFeedMutes", "ScopedContentMutes", "StoryMuteFilter", "StoryAccess", "FeedMuteSettings", "FeedPostActions", "FeedPostState", "FeedDeliveryLedger", "NativePostInfo", "ReelDetails", "ReelSocialNative", "ReelSocialState", "ReelSocialController", "ReelActionCallback", "ReelCommentPages")}
+                     ("FollowingNative", "FollowingCallback", "FollowingAccountLoader", "FollowingDirectory", "ScopedFeedMutes", "ScopedContentMutes", "StoryMuteFilter", "StoryAccess", "FeedMuteSettings", "FeedPostActions", "FeedPostState", "FeedDeliveryLedger", "NativePostInfo", "ReelDetails", "ReelSocialNative", "ReelSocialState", "ReelSocialController", "ReelActionCallback", "ReelCommentPages", "ReelCommentComposer", "ReelCommentIndex", "ReelCommentNative", "ReelNativeRoutes", "ReelRouteNative", "ReelRoutePermit")}
 PLAYER_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
                   ("SingleReelActivity", "SingleReelHandoff", "SingleReelPlaybackState", "CabessaUi")}
 
@@ -42,6 +44,7 @@ PLAYER_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
 def check_player_manifest(text: str) -> None:
     """Check the final compiled manifest, not only the resource-patch source."""
     activities = []
+    native_hosts = []
     lines = text.splitlines()
     for index, line in enumerate(lines):
         match = re.match(r"^(\s*)E: activity(?:\s|$)", line)
@@ -59,6 +62,8 @@ def check_player_manifest(text: str) -> None:
                 attrs[attr[1]] = attr[2]
         if attrs.get("name", "").startswith('"' + PLAYER_ACTIVITY + '"'):
             activities.append(attrs)
+        if attrs.get("name", "").startswith('"' + NATIVE_SHEET_ACTIVITY + '"'):
+            native_hosts.append(attrs)
     if len(activities) != 1:
         fail("Exactly one isolated player Activity must be present in the APK manifest.")
     attrs = activities[0]
@@ -74,6 +79,10 @@ def check_player_manifest(text: str) -> None:
     for name in ("noHistory", "launchMode", "documentLaunchMode"):
         if name in attrs and not re.match(r"(?:false|0|\(type 0x[0-9a-fA-F]+\)0x0)(?:\s|$)", attrs[name]):
             fail("Unexpected isolated player task or history configuration.")
+    if len(native_hosts) != 1 or not re.match(r"(?:false|\(type 0x12\)0x0)(?:\s|$)", native_hosts[0].get("exported", "")):
+        fail("The existing native social sheet host must be present once and explicitly non-exported.")
+    if "process" in native_hosts[0]:
+        fail("The native social sheet must share the player's in-memory authority.")
 
 
 def dex_class_descriptors(data: bytes) -> set[str]:
@@ -215,7 +224,7 @@ def check_badging(text: str) -> None:
     package = re.search(r"^package: name='([^']+)'", text, re.M)
     if not package or package[1] != PACKAGE:
         fail("Unexpected application package.")
-    if not re.search(r"^package: .*versionCode='386214577'(?: |$)", text, re.M):
+    if not re.search(r"^package: .*versionCode='386214578'(?: |$)", text, re.M):
         fail("Unexpected Cabessa Social versionCode.")
     label = re.search(r"^application-label:'([^']*)'", text, re.M)
     if not label or label[1] != LABEL:

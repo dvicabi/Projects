@@ -17,7 +17,7 @@ def good_report():
             "stepResults": [{"step": "APPLY_PATCHES", "success": True}]}
 
 
-GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214577'\napplication-label:'Cabessa Social'\n"
+GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214578'\napplication-label:'Cabessa Social'\n"
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -26,6 +26,16 @@ class ReleaseGateTests(unittest.TestCase):
                     '    A: android:name(0x01010003)="com.feurstagram.extension.SingleReelActivity"\n'
                     '    A: android:exported(0x01010010)=(type 0x12)0x0\n'
                     f'    A: android:theme(0x01010000)=@0x{16974382:08x}\n')
+        native_host = ('  E: activity (line=2)\n'
+                       '    A: android:name(0x01010003)="com.instagram.urlhandlers.sharesheet.ShareSheetUrlHandlerActivity"\n'
+                       '    A: android:exported(0x01010010)=(type 0x12)0x0\n')
+        for host in ('', native_host.replace('(type 0x12)0x0', '(type 0x12)0xffffffff'),
+                     native_host + native_host,
+                     native_host + '    A: android:process(0x01010011)=":social"\n'):
+            with self.subTest(host=host), self.assertRaises(ValueError):
+                check_player_manifest(activity + host)
+        # Put the player last so player-specific appended attributes stay on that Activity.
+        activity = native_host + activity
         check_player_manifest(activity)
         # SDK 35 aapt2 prints expanded namespaces and decoded booleans; older
         # aapt dumps use the namespace prefix and a typed hexadecimal value.
@@ -47,6 +57,13 @@ class ReleaseGateTests(unittest.TestCase):
         report["appliedPatches"].remove("Account-scoped Story exclusions")
         with self.assertRaisesRegex(ValueError, "Account-scoped Story exclusions"):
             check_report(report, False)
+
+    def test_social_routes_and_comment_bridges_cannot_be_omitted(self):
+        for patch in ("Isolated Reel comment actions", "Isolated Reel native social sheets"):
+            report = good_report()
+            report["appliedPatches"].remove(patch)
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, patch):
+                check_report(report, False)
 
     def test_incomplete_or_unknown_report_fails(self):
         for report in ({}, {"appliedPatches": []}, {"appliedPatches": [], "failedPatches": []}):
@@ -80,7 +97,7 @@ class ReleaseGateTests(unittest.TestCase):
         rejected = (
             GOOD_BADGING.replace("com.dvircab.social", "com.instagram.android"),
             GOOD_BADGING.replace("Cabessa Social", "Instagram"),
-            GOOD_BADGING.replace("386214577", "386214574"),
+            GOOD_BADGING.replace("386214578", "386214574"),
             GOOD_BADGING + "application-debuggable\n",
             GOOD_BADGING + "uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'\n",
         )
