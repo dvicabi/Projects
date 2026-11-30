@@ -326,6 +326,118 @@ val singleSharedReelPatch = bytecodePatch(
             """)
         }
 
+        // Native own-following directory: the exact request/parser path also used
+        // by SubscriptionManagementRepository in the supported stock build.
+        val followingBridge = "Lcom/feurstagram/extension/FollowingNative;"
+        val followingCallback = "Lcom/feurstagram/extension/FollowingCallback;"
+        val followingApi = "LX/0Xbk;"
+        val followingResponse = "LX/0HNp;"
+        val user = "Lcom/instagram/user/model/User;"
+        val activity = "Landroid/app/Activity;"
+        val nativeActivity = "Lcom/instagram/base/activity/IgFragmentActivity;"
+        val repository = classDefBy("Lcom/instagram/profile/notificationsettings/SubscriptionManagementRepository;")
+        val route = repository.methods.singleOrNull { it.name == "B6y" && it.parameterTypes.map { p -> p.toString() } == listOf(STRING, STRING) }
+            ?: throw PatchException("Native following request anchor missing")
+        val routeRefs = route.implementation?.instructions?.mapNotNull { (it as? ReferenceInstruction)?.reference } ?: emptyList()
+        if (routeRefs.none { (it as? com.android.tools.smali.dexlib2.iface.reference.StringReference)?.string == "friendships/%s/following/" } ||
+            routeRefs.none { (it as? MethodReference)?.let { m -> m.definingClass == followingApi && m.name == "A00" } == true })
+            throw PatchException("Native own-following route changed")
+        fun requireMethod(type: String, name: String, params: List<String>, result: String) {
+            if (classDefBy(type).methods.none { it.name == name && it.parameterTypes.map { p -> p.toString() } == params && it.returnType == result && AccessFlags.PUBLIC.isSet(it.accessFlags) })
+                throw PatchException("Following native contract changed: $type->$name")
+        }
+        requireMethod(followingApi, "A00", listOf(SESSION,STRING,STRING,STRING,STRING), "LX/02DN;")
+        requireMethod(followingResponse, "getItems", emptyList(), LIST)
+        requireMethod(followingResponse, "D1c", emptyList(), STRING)
+        requireMethod(user, "A7M", emptyList(), STRING)
+        requireMethod(user, "A8L", emptyList(), STRING)
+        requireMethod(nativeActivity, "A1v", emptyList(), "LX/01xj;")
+        requireMethod(SESSION, "getUserId", emptyList(), STRING)
+        requireMethod(SESSION, "hasEnded", emptyList(), "Z")
+        mutableClassDefBy(followingCallback).apply {
+            setSuperClass(nativeCallback)
+            addBridge(success.name, listOf(OBJECT), "V", 2, """
+                invoke-virtual { p0, p1 }, $followingCallback->success($OBJECT)V
+                return-void
+            """)
+            addBridge(failure.name, failure.params(), "V", 2, """
+                invoke-virtual { p0, p1 }, $followingCallback->failure($OBJECT)V
+                return-void
+            """)
+        }
+        mutableClassDefBy(followingBridge).apply {
+            fun bridge(name: String, parameters: List<String>, result: String, registers: Int, code: String) {
+                val stub = methods.single { it.name == name && it.parameterTypes.map { p -> p.toString() } == parameters }
+                methods.remove(stub)
+                addBridge(name, parameters, result, registers, code, PUBLIC_STATIC)
+            }
+            bridge("session", listOf(activity), OBJECT, 2, """
+                instance-of v0, p0, $nativeActivity
+                if-eqz v0, :missing
+                check-cast p0, $nativeActivity
+                invoke-virtual { p0 }, $nativeActivity->A1v()LX/01xj;
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("owner", listOf(OBJECT), STRING, 2, """
+                instance-of v0, p0, $SESSION
+                if-eqz v0, :missing
+                check-cast p0, $SESSION
+                invoke-virtual { p0 }, $SESSION->hasEnded()Z
+                move-result v0
+                if-nez v0, :missing
+                invoke-virtual { p0 }, $SESSION->getUserId()$STRING
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            bridge("fetch", listOf(OBJECT,STRING,STRING,followingCallback), OBJECT, 9, """
+                check-cast p0, $SESSION
+                move-object v0, p0
+                move-object v1, p1
+                const-string v2, "subscription_notification_management_page"
+                const/4 v3, 0x0
+                move-object v4, p2
+                invoke-static/range { v0 .. v4 }, $followingApi->A00($SESSION$STRING$STRING$STRING$STRING)LX/02DN;
+                move-result-object v0
+                check-cast v0, $requestType
+                invoke-virtual { v0, p3 }, $requestType->${attach.name}($nativeCallback)V
+                const v1, 0x518fd50f
+                invoke-static { v0, v1 }, ${scheduler.definingClass}->${scheduler.name}(${scheduler.params()[0]}I)V
+                return-object v0
+            """)
+            bridge("cancel", listOf(OBJECT), "V", 2, """
+                instance-of v0, p0, $requestType
+                if-eqz v0, :done
+                check-cast p0, $requestType
+                invoke-virtual { p0 }, $requestType->cancel()V
+                :done
+                return-void
+            """)
+            fun getter(name: String, type: String, nativeName: String, result: String) {
+                bridge(name, listOf(OBJECT), result, 2, """
+                    instance-of v0, p0, $type
+                    if-eqz v0, :missing
+                    check-cast p0, $type
+                    invoke-virtual { p0 }, $type->$nativeName()$result
+                    move-result-object v0
+                    return-object v0
+                    :missing
+                    const/4 v0, 0x0
+                    return-object v0
+                """)
+            }
+            getter("users", followingResponse, "getItems", LIST)
+            getter("cursor", followingResponse, "D1c", STRING)
+            getter("id", user, "A7M", STRING)
+            getter("username", user, "A8L", STRING)
+        }
+
         // Organic Reel reshare sticker in Stories. The pinned native route uses
         // ProductType.CLIPS (A07), then the sticker's A1k media identifier with
         // A1l as its null fallback, before invoking the native Clips launcher.

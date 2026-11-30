@@ -20,9 +20,22 @@ public final class ResponseFilter {
     // Replaced with direct, version-resolved field reads by the patch.
     static URI requestUri(Object request) { return null; }
     static int responseStatus(Object response) { return 0; }
+    static String requestOwner(Object request) { return null; }
+
+    // Snapshot the account attached to the native request, not the screen's later account.
+    private static final Map<Object,String> OWNERS = Collections.synchronizedMap(new WeakHashMap<>());
+    public static void captureOwner(Object request) {
+        if(request==null)return;
+        try {
+            if(!RequestPolicy.isTimeline(requestUri(request)))return;
+            String owner=FeedMuteRules.id(requestOwner(request));
+            if(owner!=null)OWNERS.put(request,owner); else OWNERS.remove(request);
+        } catch(RuntimeException|LinkageError ignored) { OWNERS.remove(request); }
+    }
 
     public static void onResponse(Object dispatcher, Object response, Object request) {
         FOLLOWING.remove(dispatcher);
+        String owner = OWNERS.remove(request);
         URI uri = requestUri(request);
         int status = responseStatus(response);
         if (status < 200 || status >= 300) {
@@ -36,7 +49,7 @@ public final class ResponseFilter {
             RESPONSES.remove(dispatcher);
             // Only the native timeline response; profiles, Stories, DMs, login
             // and all other surfaces keep their original bodies.
-            if (RequestPolicy.isTimeline(uri)) FOLLOWING.put(dispatcher, new FollowingMuteFilter());
+            if (RequestPolicy.isTimeline(uri) && owner != null) FOLLOWING.put(dispatcher, new FollowingMuteFilter(owner));
         }
     }
 

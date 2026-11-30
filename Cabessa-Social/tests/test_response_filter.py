@@ -129,6 +129,7 @@ public class Harness {
         String filteredInput = "{\"feed_items\":[{\"media_or_ad\":{\"user\":{\"pk\":123,\"username\":\"old\"}}}],\"next_max_id\":\"keep\"}";
         for (String url : new String[]{"https://i.instagram.com/api/v1/feed/timeline/", "https://i.instagram.com/api/v1/feed/timeline/?max_id=next", "https://i.instagram.com/api/v1/feed/user/123/", "https://i.instagram.com/api/v1/feed/reels_tray/", "https://i.instagram.com/api/v1/direct_v2/threads/1/", "https://i.instagram.com/api/v1/accounts/login/", "https://example.com/api/v1/feed/timeline/"}) {
             Object d = new Object(); Request r = new Request(url);
+            ResponseFilter.captureOwner(r);
             ResponseFilter.onResponse(d, new Response(200), r);
             ByteBuffer b = ByteBuffer.wrap(data(filteredInput)); ByteBuffer filtered = ResponseFilter.onBody(d,r,b);
             byte[] output = new byte[filtered.remaining()]; filtered.get(output);
@@ -196,12 +197,15 @@ class ResponseFilterTests(unittest.TestCase):
             # Stand in for the two direct field-read bridges resolved by Morphe.
             text = text.replace("static URI requestUri(Object request) { return null; }",
                                 "static URI requestUri(Object request) { return ((Harness.Request)request).uri; }")
+            text = text.replace("static String requestOwner(Object request) { return null; }",
+                                'static String requestOwner(Object request) { return "100"; }')
             text = text.replace("static int responseStatus(Object response) { return 0; }",
                                 "static int responseStatus(Object response) { return ((Harness.Response)response).status; }")
             text = text.replace("static String mediaProductType(Object media) { return null; }",
                                 "static String mediaProductType(Object media) { return media instanceof Harness.Media ? ((Harness.Media)media).product : null; }")
             (cls.build / name).write_text(text)
         (cls.build / "Harness.java").write_text(HARNESS)
+        (cls.build / "ScopedFeedMutes.java").write_text('package com.feurstagram.extension; class ScopedFeedMutes {static java.util.Set<String> hiddenIds(String owner){return FeedMutes.enabled && "100".equals(owner)?java.util.Collections.singleton("123"):java.util.Collections.emptySet();}}')
         (cls.build / "FeedMutes.java").write_text("package com.feurstagram.extension; class FeedMutes {static boolean enabled;static boolean observeAndHide(String id,String name){return enabled && \"123\".equals(id);}}")
         (cls.build / "Config.java").write_text("package com.feurstagram.extension; class Config {"
             + "".join(f"static boolean is{x}Blocked() {{ return false; }}" for x in ("Feed", "Stories", "Comments"))

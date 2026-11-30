@@ -53,6 +53,8 @@ val clonePatch = resourcePatch(
                 .getAttribute("android:label")
 
             manifest.setAttribute("package", newPackageName)
+            // Cabessa release sequence, separate from the stock base's wire version.
+            manifest.setAttribute("android:versionCode", "386214575")
 
             // Relative component names still refer to classes in the original
             // APK; changing the package must not redirect them into our namespace.

@@ -1,10 +1,19 @@
-# Roadmap
+# Cabessa Social development roadmap
 
-## v0.1.0-beta.1 — signed APK, device verification pending
+The last signed installation remains 0.1.6. Intermediate versions are source
+milestones, not installable APK releases. Preserve the signing identity; create
+the next signed APK at the 0.2.0 closed-beta gate for the owner's own acceptance
+testing, before 1.0.0. No automatic updater.
 
-- [x] Fixed policy and merged stories/messages UI.
-- [x] Signed personal test APK and documented verification.
-- [ ] Install, login and validate 2FA on real Android hardware.
-- [ ] Test messages, uploads, push notifications, Following pagination and blocked Reel entry points.
-- [ ] Observe runtime network traffic and review any unexpected endpoints.
-- [ ] Fix device-specific issues and only then promote the release.
+| Version | Scope | Gate |
+| --- | --- | --- |
+| 0.1.7 | Stability and complete Following directory; isolated account preferences; monotonic versionCode | Source checks; authenticated acceptance deferred |
+| 0.1.8 | Individual hide action in feed, viewed-post markers, isolated player improvements | Source tests; no release APK |
+| 0.1.9 | Onboarding, independent branding, voluntary diagnostics, preference export/import | Source tests; no release APK |
+| 0.2.0 | Owner-only signed beta, then limited pilot subject to distribution review | Actual device acceptance |
+| 1.0.0 | Stable release | Fix pilot findings, security/privacy and distribution review |
+
+Real login/2FA, push, deep links, upload and media routes, account switching,
+actual Following enumeration and chronological pagination, traffic, and
+coexistence with the official app remain mandatory acceptance cases. No source
+test or signed file alone establishes these behaviors.

@@ -35,9 +35,17 @@ public class MuteHarness {
   check(FeedMutes.observeAndHide("88","future_new"),"upgrade persisted");
   check(!FeedMutes.observeAndHide("89","future"),"known ID authoritative");
   check(FeedMutes.hide(c,"12","renamed"),"fixture stable id");
+  check(ScopedFeedMutes.set(c,"100","12","renamed",true),"scoped hide");
+  check(ScopedFeedMutes.set(c,"100","88","future_new",true),"scoped hide2");
+  check(!ScopedFeedMutes.hidden(c,"200").containsKey("12"),"cross-account scope");
+  check(ScopedFeedMutes.set(c,"200","99","old.friend",true),"second account");
+  check(!ScopedFeedMutes.hiddenIds("200").contains("12"),"cross-account filter");
+  check(!ScopedFeedMutes.set(c,null,"12","renamed",true),"missing owner");
+  c.fail=true;check(!ScopedFeedMutes.set(c,"100","50","keep",true),"scoped write failure");c.fail=false;
+  check(!ScopedFeedMutes.hiddenIds("100").contains("50"),"failed write not applied");
   BufferedReader reader=new BufferedReader(new InputStreamReader(System.in));String line;
   while((line=reader.readLine())!=null){String[] parts=line.split(" ",2);int size=Integer.parseInt(parts[0]);byte[] bytes=Base64.getDecoder().decode(parts[1]);
-   FollowingMuteFilter filter=new FollowingMuteFilter();ByteArrayOutputStream out=new ByteArrayOutputStream();
+   FollowingMuteFilter filter=new FollowingMuteFilter("100");ByteArrayOutputStream out=new ByteArrayOutputStream();
    for(int off=0;off<bytes.length;off+=size){int n=Math.min(size,bytes.length-off);ByteBuffer b=ByteBuffer.allocateDirect(n+2);b.position(2);b.put(bytes,off,n);b.flip();b.position(2);ByteBuffer ro=b.asReadOnlyBuffer();int pos=ro.position();ByteBuffer result=filter.filter(ro);check(ro.position()==pos,"source consumed");while(result.hasRemaining())out.write(result.get());}
    System.out.println(Base64.getEncoder().encodeToString(out.toByteArray()));}
  }
@@ -63,7 +71,7 @@ class FeedMuteTests(unittest.TestCase):
    paths=[]
    for name,content in STUBS.items():
     p=Path(tmp)/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content);paths.append(str(p))
-   paths += [str(SRC/n) for n in ['FeedMuteRules.java','FeedMutes.java','FeedAuthor.java','FollowingMuteFilter.java']]
+   paths += [str(SRC/n) for n in ['FeedMuteRules.java','FeedMutes.java','ScopedFeedMutes.java','FeedAuthor.java','FollowingMuteFilter.java']]
    subprocess.run(['javac','-encoding','UTF-8','-d',tmp,*paths],check=True)
    data=''.join(f'{n} {base64.b64encode(raw).decode()}\n' for n,raw,_ in cases)
    result=subprocess.run(['java','-cp',tmp,'com.feurstagram.extension.MuteHarness'],input=data,text=True,capture_output=True)

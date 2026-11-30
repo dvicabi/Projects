@@ -68,9 +68,11 @@ val networkBlockPatch = bytecodePatch(
             // IOException; Instagram's existing request-sending error path handles it.
             val uriLoad = instructions.first { it.isUriLoad() }
             val uriRegister = (uriLoad as OneRegisterInstruction).registerA
+            if (params.firstOrNull() != "LX/03qk;") throw PatchException("Timeline request owner argument changed")
 
             addInstructions(
                 uriLoad.location.index + 1,
+                "invoke-static/range { p1 .. p1 }, $RESPONSE_CLASS->captureOwner(Ljava/lang/Object;)V\n" +
                 "invoke-static/range { v$uriRegister .. v$uriRegister }, " +
                     "$BLOCK_CLASS->onRequest(Ljava/net/URI;)V",
             )
@@ -114,6 +116,30 @@ val networkBlockPatch = bytecodePatch(
             replace("requestUri", "Ljava/net/URI;", """
                 check-cast p0, $requestType
                 iget-object v0, p0, $requestUri
+                return-object v0
+            """)
+            // Exact native request authentication object used by IGTigonAuthHandler.
+            val auth = classDefBy("LX/03nv;")
+            val ownerState = classDefBy("LX/03fe;")
+            if (requestType != "LX/03qk;" ||
+                classDefBy(requestType).fields.none { it.name == "A04" && it.type == "LX/0wbO;" } ||
+                auth.fields.none { it.name == "A01" && it.type == "LX/03fe;" } ||
+                ownerState.methods.none { it.name == "A02" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;" }) {
+                throw PatchException("Native account ownership contract changed")
+            }
+            replace("requestOwner", "Ljava/lang/String;", """
+                check-cast p0, $requestType
+                iget-object v0, p0, $requestType->A04:LX/0wbO;
+                instance-of p0, v0, LX/03nv;
+                if-eqz p0, :unknown
+                check-cast v0, LX/03nv;
+                iget-object v0, v0, LX/03nv;->A01:LX/03fe;
+                if-eqz v0, :unknown
+                invoke-virtual { v0 }, LX/03fe;->A02()Ljava/lang/String;
+                move-result-object v0
+                return-object v0
+                :unknown
+                const/4 v0, 0x0
                 return-object v0
             """)
             replace("responseStatus", "I", """

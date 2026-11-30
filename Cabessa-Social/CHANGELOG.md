@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.7 — source development, no APK
+
+- Native paginated own-following directory, local search and individual hide/restore.
+- Account-scoped selections and request-owner snapshot, no automatic legacy import.
+- Increment Android versionCode to 386214575; stock base unchanged.
+- Source verification only. Full patch application, signed APK and authenticated acceptance pending.
+
 ## 0.1.6 — consistent controls and isolated Story playback
 
 - Use one restrained light/dark control system for Home, settings, hidden accounts and the shared-video player. Preserve Hebrew RTL, 48dp targets and large-text layouts.

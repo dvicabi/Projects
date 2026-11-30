@@ -3,116 +3,119 @@ package com.feurstagram.extension;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
-import android.text.InputType;
-import android.text.TextUtils;
-import android.util.TypedValue;
+import android.text.*;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
-import android.widget.Toast;
-import java.util.List;
+import android.widget.*;
+import java.util.*;
 
-/** A local allow/restore list for feed authors. Does not expose other block settings. */
+/** Search the native following directory. Only individual local selections are supported. */
 final class FeedMuteSettings {
-    private FeedMuteSettings() {}
-    static void show(Context context) {
-        Activity activity = Activities.forContext(context);
-        if (activity == null || !Activities.hasWindow(activity)) return;
-        try { showPage(activity); }
-        catch (RuntimeException error) { Toast.makeText(activity,tr(activity,"Could not open feed settings.","לא ניתן לפתוח את ניהול הפיד."),Toast.LENGTH_SHORT).show(); }
+    private FeedMuteSettings(){}
+    static void show(Context context){
+        Activity a=Activities.forContext(context);
+        if(a==null||!Activities.hasWindow(a))return;
+        try{new Screen(a).show();}
+        catch(RuntimeException error){Toast.makeText(a,tr(a,"Could not open feed settings.","לא ניתן לפתוח את ניהול הפיד."),Toast.LENGTH_SHORT).show();}
     }
-    private static void showPage(Activity activity) {
-        Settings.Page page = Settings.newPage(activity);
-        Settings.addPageTitle(page, tr(activity,"Manage your feed","ניהול הפיד שלך"),
-                tr(activity,"Hide posts locally without unfollowing. Stories, profiles and messages are unchanged. Refresh the feed after changes.",
-                        "הסתר פרסומים בלי לבטל מעקב. סטורי, פרופילים והודעות נשארים. לאחר שינוי יש לרענן את הפיד."));
-        Dialog dialog = Settings.newPageDialog(activity,page.root);
-        LinearLayout add = Settings.addSection(activity,page.content,tr(activity,"Hide a username","הסתרת שם משתמש"));
-        CabessaUi.Palette palette = CabessaUi.colors(activity);
-        EditText input = new EditText(activity);
-        input.setSingleLine(true); input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        input.setHint("@username"); input.setTextDirection(View.TEXT_DIRECTION_LTR);
-        input.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        input.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        input.setTextColor(palette.text); input.setHintTextColor(palette.secondary);
-        input.setBackground(CabessaUi.rounded(activity,palette.raised,8));
-        input.setBackgroundTintList(null);
-        input.setMinimumHeight(Settings.dp(activity,48));
-        input.setPadding(Settings.dp(activity,14),Settings.dp(activity,12),Settings.dp(activity,14),Settings.dp(activity,12));
-        input.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        input.setContentDescription(tr(activity,"Instagram username to hide","שם משתמש באינסטגרם להסתרה"));
-        LinearLayout.LayoutParams inputParams = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-        inputParams.bottomMargin = Settings.dp(activity,12);
-        add.addView(input,inputParams);
-        Button addButton = CabessaUi.primaryButton(activity,tr(activity,"Hide from feed","הסתר מהפיד"));
-        add.addView(addButton,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        LinearLayout hidden=Settings.addSection(activity,page.content,tr(activity,"Hidden accounts","חשבונות מוסתרים"));
-        LinearLayout recent=Settings.addSection(activity,page.content,tr(activity,"Recently loaded authors","חשבונות שהופיעו בפיד לאחרונה"));
-        Runnable refresh=()->render(activity,hidden,recent);
-        View.OnClickListener submit = v->{
-            String name=FeedMuteRules.name(input.getText().toString());
-            if(name==null) { input.setError(tr(activity,"Enter a valid Instagram username","יש להזין שם משתמש תקין")); return; }
-            if(FeedMutes.hide(activity,null,name)) {
-                input.setText(""); input.clearFocus();
-                InputMethodManager keyboard = activity.getSystemService(InputMethodManager.class);
-                if(keyboard != null) keyboard.hideSoftInputFromWindow(input.getWindowToken(),0);
-                saved(activity); refresh.run();
+    private static final class Screen {
+        final Activity a;
+        final Settings.Page page;
+        final Dialog dialog;
+        final LinearLayout rows;
+        final TextView status,count;
+        final EditText search;
+        final Button load,mode,prev,next;
+        final FollowingAccountLoader loader;
+        boolean hiddenOnly;
+        int offset;
+        Screen(Activity activity){
+            a=activity;page=Settings.newPage(a);
+            Settings.addPageTitle(page,tr(a,"Manage following feed","ניהול פיד הנעקבים"),
+                tr(a,"Choose specific accounts to hide locally. You still follow them, and their Stories and messages remain available.",
+                "בחר חשבונות ספציפיים להסתרה מהפיד בלבד. המעקב אחריהם, הסטורי וההודעות נשארים ללא שינוי."));
+            dialog=Settings.newPageDialog(a,page.root);
+            loader=new FollowingAccountLoader(a,this::render);
+            CabessaUi.Palette palette=CabessaUi.colors(a);
+            status=new TextView(a);Settings.body(status);
+            status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            page.content.addView(status);
+            load=CabessaUi.primaryButton(a,tr(a,"Load all following","טען את כל הנעקבים"));
+            page.content.addView(load);
+            load.setOnClickListener(v->{if(loader.running())loader.stop();else loader.start();});
+            search=new EditText(a);search.setSingleLine(true);search.setHint(tr(a,"Search username","חיפוש שם משתמש"));
+            search.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            search.setTextDirection(View.TEXT_DIRECTION_LTR);search.setTextColor(palette.text);search.setHintTextColor(palette.secondary);
+            search.setBackground(CabessaUi.rounded(a,palette.raised,8));search.setBackgroundTintList(null);
+            search.setMinimumHeight(Settings.dp(a,48));search.setPadding(Settings.dp(a,12),Settings.dp(a,8),Settings.dp(a,12),Settings.dp(a,8));
+            page.content.addView(search);
+            search.addTextChangedListener(new TextWatcher(){
+                public void beforeTextChanged(CharSequence s,int st,int c,int after){}
+                public void onTextChanged(CharSequence s,int st,int before,int c){offset=0;render();}
+                public void afterTextChanged(Editable e){}
+            });
+            mode=CabessaUi.secondaryButton(a,tr(a,"Show hidden accounts","הצג חשבונות מוסתרים"));
+            page.content.addView(mode);mode.setOnClickListener(v->{hiddenOnly=!hiddenOnly;offset=0;render();});
+            count=new TextView(a);Settings.body(count);page.content.addView(count);
+            rows=new LinearLayout(a);rows.setOrientation(LinearLayout.VERTICAL);page.content.addView(rows);
+            LinearLayout nav=new LinearLayout(a);nav.setOrientation(LinearLayout.HORIZONTAL);
+            prev=CabessaUi.secondaryButton(a,tr(a,"Previous","הקודם"));next=CabessaUi.secondaryButton(a,tr(a,"Next","הבא"));
+            nav.addView(prev,new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
+            nav.addView(next,new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1));
+            page.content.addView(nav);prev.setOnClickListener(v->{offset=Math.max(0,offset-50);render();});next.setOnClickListener(v->{offset+=50;render();});
+            Button close=page.addAction(CabessaUi.secondaryButton(a,tr(a,"Done","סיום")));
+            close.setOnClickListener(v->dialog.dismiss());dialog.setOnDismissListener(d->loader.close());
+        }
+        void show(){render();dialog.show();}
+        void render(){
+            boolean current=loader.current();
+            FollowingDirectory d=loader.directory;
+            Map<String,String> hidden=current?ScopedFeedMutes.hidden(a,loader.owner):Collections.emptyMap();
+            Set<String> legacy=current?new HashSet<>(FeedMutes.hidden(a)):Collections.emptySet();
+            Set<String> oldIds=new HashSet<>();
+            for(String rule:legacy){String id=FeedMuteRules.ruleId(rule);if(id!=null)oldIds.add(id);}
+            String state=!current?tr(a,"Account unavailable. Reopen from the signed-in account.","החשבון אינו זמין. פתח מחדש מתוך החשבון המחובר."):
+                d.complete()?tr(a,"All pages received: ","כל העמודים שהשרת החזיר נטענו: ")+d.size():
+                loader.running()?tr(a,"Loading, not complete: ","טוען, הרשימה עדיין חלקית: ")+d.size():
+                d.failed()?tr(a,"Loading stopped. The list is partial: ","הטעינה נעצרה. הרשימה חלקית: ")+d.size():
+                tr(a,"Not complete. Load the following directory: ","הרשימה עדיין לא מלאה. טען את רשימת הנעקבים: ")+d.size();
+            if(!legacy.isEmpty())state+="\n"+tr(a,"Old selections are preserved but must be selected again for this account.","בחירות קודמות נשמרו אך יש לבחור אותן מחדש עבור החשבון הזה.");
+            status.setText(state);
+            load.setEnabled(current&&!d.complete());load.setText(loader.running()?tr(a,"Stop loading","עצור טעינה"):d.size()>0?tr(a,"Continue loading","המשך טעינה"):tr(a,"Load all following","טען את כל הנעקבים"));
+            mode.setText(hiddenOnly?tr(a,"Show following","הצג נעקבים"):tr(a,"Show hidden accounts","הצג חשבונות מוסתרים"));
+            List<FollowingDirectory.Account> result=new ArrayList<>();
+            if(current&&hiddenOnly){
+                String q=search.getText().toString().trim().toLowerCase(Locale.ROOT);if(q.startsWith("@"))q=q.substring(1);
+                for(Map.Entry<String,String> entry:hidden.entrySet()){
+                    FollowingDirectory.Account account=d.find(entry.getKey());
+                    if(account==null)account=new FollowingDirectory.Account(entry.getKey(),entry.getValue());
+                    if(account.name.contains(q))result.add(account);
+                }
+                result.sort(Comparator.comparing(x->x.name));
+            } else if(current)result=d.search(search.getText().toString());
+            if(offset>=result.size())offset=result.isEmpty()?0:((result.size()-1)/50)*50;
+            int end=Math.min(result.size(),offset+50);
+            count.setText(tr(a,"Hidden: ","מוסתרים: ")+hidden.size()+"  ·  "+(result.isEmpty()?"0":(offset+1)+"–"+end)+" / "+result.size());
+            rows.removeAllViews();
+            if(result.isEmpty())Settings.makeRow(a,rows,tr(a,hiddenOnly?"No matching hidden accounts":"No matching loaded accounts",hiddenOnly?"אין חשבונות מוסתרים מתאימים":"אין חשבונות מתאימים ברשימה שנטענה"),null);
+            for(int i=offset;i<end;i++){
+                FollowingDirectory.Account account=result.get(i);boolean isHidden=hidden.containsKey(account.id);
+                String note=isHidden?tr(a,"Hidden from feed","מוסתר מהפיד"):oldIds.contains(account.id)?tr(a,"Previously selected","הוסתר בעבר"):null;
+                LinearLayout row=Settings.makeRow(a,rows,"@"+account.name,note);
+                TextView name=(TextView)((LinearLayout)row.getChildAt(0)).getChildAt(0);
+                name.setTextDirection(View.TEXT_DIRECTION_LTR);name.setSingleLine(true);name.setEllipsize(TextUtils.TruncateAt.END);
+                Button action=CabessaUi.secondaryButton(a,isHidden?tr(a,"Show","הצג"):tr(a,"Hide","הסתר"));
+                action.setContentDescription((isHidden?tr(a,"Show @","הצג את @"):tr(a,"Hide @","הסתר את @"))+account.name);
+                LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT);params.setMarginStart(Settings.dp(a,12));row.addView(action,params);
+                action.setOnClickListener(v->{
+                    if(!loader.current()||(!isHidden&&!d.contains(account.id))) {render();return;}
+                    if(ScopedFeedMutes.set(a,loader.owner,account.id,account.name,!isHidden)){
+                        Toast.makeText(a,tr(a,"Saved. Refresh the feed to apply.","נשמר. רענן את הפיד כדי להחיל."),Toast.LENGTH_SHORT).show();render();
+                    }else Toast.makeText(a,tr(a,"Could not save the selection.","לא ניתן לשמור את הבחירה."),Toast.LENGTH_LONG).show();
+                });
             }
-            else failed(activity);
-        };
-        addButton.setOnClickListener(submit);
-        input.setOnEditorActionListener((view,action,event)->{
-            if(action != EditorInfo.IME_ACTION_DONE) return false;
-            submit.onClick(addButton);
-            return true;
-        });
-        Button close=page.addAction(CabessaUi.secondaryButton(activity,tr(activity,"Done","סיום")));
-        close.setOnClickListener(v->dialog.dismiss());
-        refresh.run(); dialog.show();
-    }
-    private static void render(Context c,LinearLayout hidden,LinearLayout recent) {
-        hidden.removeAllViews(); recent.removeAllViews();
-        List<String> hiddenRules=FeedMutes.hidden(c);
-        if(hiddenRules.isEmpty()) Settings.makeRow(c,hidden,tr(c,"No hidden accounts","אין חשבונות מוסתרים"),null);
-        for(String r:hiddenRules) {
-            LinearLayout row=accountRow(c,hidden,r,tr(c,"Hidden from feed","מוסתר מהפיד"));
-            Button restore=accountAction(c,row,tr(c,"Show","הצג"),
-                    tr(c,"Show @","הצג את @")+FeedMuteRules.ruleName(r)+tr(c," in feed"," בפיד"));
-            restore.setOnClickListener(v->{if(FeedMutes.restore(c,r)) {saved(c);render(c,hidden,recent);} else failed(c);});
+            Settings.sealGroup(a,rows);prev.setEnabled(offset>0);next.setEnabled(end<result.size());
         }
-        List<String> recentRules=FeedMutes.recent(c);
-        if(recentRules.isEmpty()) Settings.makeRow(c,recent,tr(c,"Open and refresh the following feed first","פתח ורענן את פיד הנעקבים תחילה"),null);
-        for(String r:recentRules) {
-            LinearLayout row=accountRow(c,recent,r,null);
-            Button hide=accountAction(c,row,tr(c,"Hide","הסתר"),
-                    tr(c,"Hide @","הסתר את @")+FeedMuteRules.ruleName(r)+tr(c," from feed"," מהפיד"));
-            hide.setOnClickListener(v->{if(FeedMutes.hide(c,FeedMuteRules.ruleId(r),FeedMuteRules.ruleName(r))) {saved(c);render(c,hidden,recent);} else failed(c);});
-        }
-        Settings.sealGroup(c,hidden); Settings.sealGroup(c,recent);
     }
-    private static LinearLayout accountRow(Context c,LinearLayout group,String rule,String support) {
-        LinearLayout row=Settings.makeRow(c,group,"@"+FeedMuteRules.ruleName(rule),support);
-        LinearLayout texts=(LinearLayout)row.getChildAt(0);
-        TextView username=(TextView)texts.getChildAt(0);
-        username.setTextDirection(View.TEXT_DIRECTION_LTR);
-        username.setSingleLine(true);
-        username.setEllipsize(TextUtils.TruncateAt.END);
-        return row;
-    }
-    private static Button accountAction(Context c,LinearLayout row,String title,String description) {
-        Button button=CabessaUi.secondaryButton(c,title);
-        button.setContentDescription(description);
-        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMarginStart(Settings.dp(c,12));
-        row.addView(button,params);
-        return button;
-    }
-    private static String tr(Context c,String en,String he) { return Settings.label(c,en,he); }
-    private static void saved(Context c) { Toast.makeText(c,tr(c,"Saved. Refresh the feed to apply.","נשמר. רענן את הפיד כדי להחיל."),Toast.LENGTH_SHORT).show(); }
-    private static void failed(Context c) { Toast.makeText(c,tr(c,"Could not save the selection.","לא ניתן לשמור את הבחירה."),Toast.LENGTH_LONG).show(); }
+    private static String tr(Context c,String en,String he){return Settings.label(c,en,he);}
 }

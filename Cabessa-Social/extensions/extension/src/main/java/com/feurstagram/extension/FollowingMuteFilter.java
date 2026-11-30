@@ -9,6 +9,8 @@ import java.nio.ByteBuffer;
  * Buffers at most one item (1 MiB); oversized/unrecognized items pass through.
  */
 final class FollowingMuteFilter {
+    private final java.util.Set<String> hiddenIds;
+    FollowingMuteFilter(String owner) { hiddenIds = ScopedFeedMutes.hiddenIds(owner); }
     private static final int MAX_ITEM = 1024 * 1024;
     private int depth;
     private boolean started, passthrough, quoted, escaped, keyString, wantKey, wantValue;
@@ -77,7 +79,7 @@ final class FollowingMuteFilter {
         if (!streaming) {
             byte[] bytes=item.toByteArray();
             FeedAuthor author=FeedAuthor.fromItem(bytes);
-            if(author==null || !FeedMutes.observeAndHide(author.id,author.username)) {
+            if(author==null || !hiddenIds.contains(author.id)) {
                 prefix(out); out.write(bytes,0,bytes.length);
             }
         }
