@@ -34,7 +34,7 @@ final class ReelSocialState {
             case LIKE: case UNLIKE:
                 if(!confirmed){liked=null;likes=null;break;}
                 liked=ticket.action==Action.LIKE;
-                if(likes!=null)likes=liked?Math.min(Integer.MAX_VALUE,(int)Math.min((long)likes+1,Integer.MAX_VALUE)):Math.max(0,likes-1);
+                if(likes!=null)likes=liked?(int)Math.min((long)likes+1,Integer.MAX_VALUE):Math.max(0,likes-1);
                 break;
             case SAVE: case UNSAVE:
                 saved=confirmed?ticket.action==Action.SAVE:null;break;

@@ -5,6 +5,8 @@ import android.app.Dialog;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.widget.ScrollView;
+import android.widget.ListView;
+import android.widget.BaseAdapter;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -54,7 +56,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     private TextView captionLabel,likeCountLabel,commentCountLabel,socialStatus;
     private ImageButton likeButton,commentButton,saveButton,moreButton;
     private Dialog commentsDialog;
-    private LinearLayout commentRows;
+    private ListView commentList;
+    private CommentAdapter commentAdapter;
     private Button moreComments;
     private TextView commentsStatus;
     private boolean muted;
@@ -263,6 +266,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     private ImageButton railButton(LinearLayout rail,CabessaUi.Icon icon,String description,View.OnClickListener click){
         ImageButton button=CabessaUi.iconButton(this,icon,description,true);
         button.setPadding(dp(9),dp(9),dp(9),dp(9));button.setOnClickListener(click);
+        button.setBackground(new android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(0x33ffffff),
+                CabessaUi.rounded(this,0x22000000,24),CabessaUi.rounded(this,Color.WHITE,24)));
         rail.addView(button,new LinearLayout.LayoutParams(dp(54),dp(48)));return button;
     }
     private TextView railLabel(LinearLayout rail){
@@ -275,6 +280,12 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     }
     boolean socialForeground(){return socialResumed&&!failed&&!isFinishing()&&!isDestroyed()&&state!=null&&state.hasStoppedSource();}
     Activity socialOrigin(){return handoff==null?null:handoff.originActivity();}
+    boolean socialActionFocus(boolean inComments){
+        if(!socialForeground())return false;
+        if(!inComments)return hasWindowFocus()&&(commentsDialog==null||!commentsDialog.isShowing());
+        return commentsDialog!=null&&commentsDialog.isShowing()&&commentsDialog.getWindow()!=null
+                &&commentsDialog.getWindow().getDecorView().hasWindowFocus();
+    }
     void socialChanged(){
         if(likeButton==null)return;
         boolean available=social!=null&&social.current();
@@ -294,7 +305,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         commentCountLabel.setText(comments==null?"":Integer.toString(comments));commentCountLabel.setVisibility(comments==null?View.GONE:View.VISIBLE);
         String caption=social==null?"":social.caption;captionLabel.setText(caption);captionLabel.setVisibility(caption.isEmpty()?View.GONE:View.VISIBLE);
         String error=social==null?null:social.error();
-        socialStatus.setText("mutation_uncertain".equals(error)?text("לא התקבל אישור לפעולה. פתח את הסרטון מחדש.","Action not confirmed. Reopen the video."):
+        socialStatus.setText(social!=null&&social.mutationUncertain()?text("לא התקבל אישור לפעולה. פתח את הסרטון מחדש.","Action not confirmed. Reopen the video."):
             busy?text("מעדכן…","Updating…"):"");
         socialStatus.setVisibility(socialStatus.length()==0?View.GONE:View.VISIBLE);
         updateCommentSheet();
@@ -329,33 +340,66 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         sheet.setBackground(CabessaUi.rounded(this,CabessaUi.DARK.surface,16));
         TextView title=label(text("תגובות","Comments"),18);title.setTypeface(Typeface.DEFAULT_BOLD);sheet.addView(title);
         commentsStatus=label("",13);commentsStatus.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);sheet.addView(commentsStatus);
-        ScrollView scroller=new ScrollView(this);commentRows=new LinearLayout(this);commentRows.setOrientation(LinearLayout.VERTICAL);
-        scroller.addView(commentRows);sheet.addView(scroller,new LinearLayout.LayoutParams(-1,0,1));
+        commentList=new ListView(this);commentList.setDivider(null);commentList.setCacheColorHint(Color.TRANSPARENT);
+        commentAdapter=new CommentAdapter();commentList.setAdapter(commentAdapter);
+        sheet.addView(commentList,new LinearLayout.LayoutParams(-1,0,1));
         moreComments=CabessaUi.secondaryButton(this,text("טען תגובות","Load comments"),true);
         moreComments.setOnClickListener(v->{if(social!=null)social.comments();});sheet.addView(moreComments);
         Button done=CabessaUi.secondaryButton(this,text("סיום","Done"),true);done.setOnClickListener(v->dialog.dismiss());sheet.addView(done);
         dialog.setContentView(sheet);commentsDialog=dialog;
-        dialog.setOnDismissListener(d->{commentsDialog=null;commentRows=null;commentsStatus=null;moreComments=null;if(social!=null)social.pause();});
+        dialog.setOnDismissListener(d->{commentsDialog=null;commentList=null;commentAdapter=null;commentsStatus=null;moreComments=null;if(social!=null)social.pause();});
         dialog.show();
         Window win=dialog.getWindow();if(win!=null){win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));win.setGravity(Gravity.BOTTOM);
             win.setLayout(-1,Math.max(dp(180),(int)(getResources().getDisplayMetrics().heightPixels*.66f)));}
-        updateCommentSheet();if(!social.commentPages.loaded())social.comments();
+        updateCommentSheet();
+        // Wait until the sheet actually has window focus, not a timing guess.
+        // A manual Load action remains available if focus is not granted.
+        android.view.ViewTreeObserver observer=sheet.getViewTreeObserver();
+        android.view.ViewTreeObserver.OnWindowFocusChangeListener onFocus=new android.view.ViewTreeObserver.OnWindowFocusChangeListener(){
+            @Override public void onWindowFocusChanged(boolean focused){
+                if(!focused)return;
+                if(sheet.getViewTreeObserver().isAlive())sheet.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
+                if(commentsDialog==dialog&&social!=null&&!social.commentPages.loaded()&&!social.state.busy())social.comments();
+            }
+        };
+        if(observer.isAlive())observer.addOnWindowFocusChangeListener(onFocus);
+        if(socialActionFocus(true)&&!social.commentPages.loaded())social.comments();
     }
     private void updateCommentSheet(){
-        if(commentsDialog==null||commentRows==null||social==null)return;
-        commentRows.removeAllViews();
-        for(ReelCommentPages.Item item:social.commentPages.items()){
-            TextView user=label("@"+item.author,14);user.setTextDirection(View.TEXT_DIRECTION_LTR);user.setTypeface(Typeface.DEFAULT_BOLD);
-            user.setPadding(0,dp(10),0,dp(3));commentRows.addView(user);
-            TextView content=label(item.text,14);content.setTextIsSelectable(true);commentRows.addView(content);
-        }
+        if(commentsDialog==null||commentAdapter==null||social==null)return;
+        commentAdapter.replace(social.commentPages.items());
         boolean busy=social.state.busy();boolean complete=social.commentPages.complete(),limited=social.commentPages.limited();
         commentsStatus.setText(busy?text("טוען תגובות…","Loading comments…"):
             "comments_failed".equals(social.error())?text("לא ניתן לטעון תגובות. אפשר לנסות שוב.","Unable to load comments. You can retry."):
             limited?text("הגענו למגבלת התצוגה המקומית","Local display limit reached"):
-            complete?text("כל התגובות הטקסטואליות שהשרת החזיר נטענו","Returned text comments loaded"):text("תגובות טקסט לסרטון זה בלבד","Text comments for this video only"));
+            complete?text("הסתיימה טעינת עמודי תגובות הטקסט","Returned text comment pages loaded"):text("תגובות טקסט לסרטון זה בלבד","Text comments for this video only"));
         moreComments.setText(text(social.commentPages.loaded()?"טען עוד":"טען תגובות",social.commentPages.loaded()?"Load more":"Load comments"));
         moreComments.setVisibility(complete||limited?View.GONE:View.VISIBLE);moreComments.setEnabled(!busy&&social.current());
+    }
+    private final class CommentAdapter extends BaseAdapter{
+        private java.util.List<ReelCommentPages.Item> items=java.util.Collections.emptyList();
+        void replace(java.util.List<ReelCommentPages.Item> replacement){
+            if(items.size()==replacement.size()&&items.equals(replacement))return;
+            items=replacement;notifyDataSetChanged();
+        }
+        @Override public int getCount(){return items.size();}
+        @Override public Object getItem(int position){return items.get(position);}
+        @Override public long getItemId(int position){return position;}
+        @Override public boolean isEnabled(int position){return false;}
+        @Override public View getView(int position,View recycled,ViewGroup parent){
+            LinearLayout row;
+            if(recycled instanceof LinearLayout){row=(LinearLayout)recycled;}
+            else{
+                row=new LinearLayout(SingleReelActivity.this);row.setOrientation(LinearLayout.VERTICAL);
+                row.setPadding(0,dp(10),0,dp(8));
+                TextView user=label("",14);user.setTextDirection(View.TEXT_DIRECTION_LTR);user.setTypeface(Typeface.DEFAULT_BOLD);row.addView(user);
+                TextView body=label("",14);body.setTextIsSelectable(true);body.setPadding(0,dp(4),0,0);row.addView(body);
+            }
+            ReelCommentPages.Item item=items.get(position);
+            ((TextView)row.getChildAt(0)).setText("@"+item.author);
+            ((TextView)row.getChildAt(1)).setText(item.text);
+            return row;
+        }
     }
     @Override public Object onRetainNonConfigurationInstance(){return social;}
 
@@ -640,7 +684,10 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         if (texture == null || videoWidth <= 0 || videoHeight <= 0 || texture.getWidth() <= 0 || texture.getHeight() <= 0) return;
         float width = texture.getWidth();
         float height = texture.getHeight();
-        float scale = Math.min(width / videoWidth, height / videoHeight);
+        float screenAspect=width/height,videoAspect=(float)videoWidth/videoHeight;
+        // Fill near-matching portrait footage; preserve wider or unusually tall content.
+        boolean closePortrait=videoAspect<1f&&screenAspect<1f&&Math.abs(videoAspect/screenAspect-1f)<.16f;
+        float scale=closePortrait?Math.max(width/videoWidth,height/videoHeight):Math.min(width/videoWidth,height/videoHeight);
         Matrix matrix = new Matrix();
         matrix.setScale(videoWidth * scale / width, videoHeight * scale / height, width / 2f, height / 2f);
         texture.setTransform(matrix);

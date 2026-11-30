@@ -9,7 +9,6 @@ public final class ReelSocialNative {
     public static Integer likes(Object media){return null;}
     public static Integer comments(Object media){return null;}
     public static String caption(Object media){return null;}
-    public static String avatar(Object media){return null;}
     public static Object likeRequest(Object session,Object media,boolean like){return null;}
     public static Object saveRequest(Object session,Object media,boolean save){return null;}
     public static Object commentsRequest(Object session,Object media,String cursor){return null;}

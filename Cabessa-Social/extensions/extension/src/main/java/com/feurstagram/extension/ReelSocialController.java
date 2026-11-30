@@ -22,6 +22,7 @@ final class ReelSocialController {
     private String requestedCursor;
     private boolean closed;
     private String error;
+    private boolean mutationUncertain;
     private ReelSocialController(Object session,Object media,String owner,String selected){
         this.session=session;this.media=media;this.owner=owner;this.selected=selected;
         state=new ReelSocialState(ReelSocialNative.liked(media),ReelSocialNative.saved(media),ReelSocialNative.likes(media));
@@ -47,10 +48,12 @@ final class ReelSocialController {
         }catch(RuntimeException|LinkageError error){return false;}
     }
     String error(){return error;}
-    void like(){if(current())launch(state.beginLike());}
-    void save(){if(current())launch(state.beginSave());}
+    boolean mutationUncertain(){return mutationUncertain;}
+    private boolean canAct(boolean inComments){SingleReelActivity a=host.get();return a!=null&&current()&&a.socialActionFocus(inComments);}
+    void like(){if(canAct(false))launch(state.beginLike());}
+    void save(){if(canAct(false))launch(state.beginSave());}
     void comments(){
-        if(!current()||commentPages.complete()||commentPages.limited())return;
+        if(!canAct(true)||commentPages.complete()||commentPages.limited())return;
         launch(state.beginComments());
     }
     private void launch(ReelSocialState.Ticket ticket){
@@ -87,7 +90,10 @@ final class ReelSocialController {
             }
         }catch(RuntimeException|LinkageError failure){ok=false;}
         state.finish(ticket,ok);clearRequest();
-        if(!ok)error=ticket.action==ReelSocialState.Action.COMMENTS?"comments_failed":"mutation_uncertain";
+        if(!ok){
+            if(ticket.action==ReelSocialState.Action.COMMENTS)error="comments_failed";
+            else{error="mutation_uncertain";mutationUncertain=true;}
+        }
         changed();
     }
     private void clearRequest(){
@@ -96,7 +102,12 @@ final class ReelSocialController {
         if(old!=null)try{ReelSocialNative.cancel(old);}catch(RuntimeException|LinkageError ignored){}
     }
     void pause(){
-        if(pending!=null){state.interrupt();error=pending.action==ReelSocialState.Action.COMMENTS?"comments_failed":"mutation_uncertain";clearRequest();changed();}
+        if(pending!=null){
+            state.interrupt();
+            if(pending.action==ReelSocialState.Action.COMMENTS)error="comments_failed";
+            else{error="mutation_uncertain";mutationUncertain=true;}
+            clearRequest();changed();
+        }
     }
     void detach(boolean retain){pause();host.clear();if(!retain){closed=true;state.close();main.removeCallbacksAndMessages(null);}}
     private void changed(){SingleReelActivity a=host.get();if(a!=null)a.socialChanged();}

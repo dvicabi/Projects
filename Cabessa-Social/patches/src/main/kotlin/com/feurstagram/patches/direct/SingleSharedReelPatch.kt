@@ -477,6 +477,8 @@ val singleSharedReelPatch = bytecodePatch(
         socialMethod("LX/09xu;","<init>",emptyList(),"V")
         for(field in listOf("A01","A04","A05","A09"))socialField("LX/09xu;",field,STRING)
         socialField("LX/09xu;","A0E",LIST)
+        socialField("LX/03cs;","A00","LX/03ct;")
+        socialMethod("LX/03ct;","A05",emptyList(),STRING)
         socialField("LX/00l6;","A04","LX/00l6;")
         socialField("LX/00l6;","A03","LX/00l6;")
         val saveEnumInit=classDefBy("LX/00l6;").methods.single { it.name=="<clinit>" }
@@ -595,6 +597,10 @@ val singleSharedReelPatch = bytecodePatch(
                 invoke-static {}, Ljava/util/Collections;->emptyList()Ljava/util/List;
                 move-result-object v2
                 iput-object v2, v1, LX/09xu;->A0E:$LIST
+                sget-object v2, LX/03cs;->A00:LX/03ct;
+                invoke-virtual { v2 }, LX/03ct;->A05()$STRING
+                move-result-object v2
+                iput-object v2, v1, LX/09xu;->A09:$STRING
                 invoke-virtual { v0, v1 }, LX/02pi;->A0L($OBJECT)LX/02DN;
                 move-result-object v0
                 return-object v0
