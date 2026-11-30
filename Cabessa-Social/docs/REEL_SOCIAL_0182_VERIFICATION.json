@@ -54,8 +54,26 @@
     "diagnostic_outputs_unsigned": true
   },
   "github_ci": {
-    "status": "pending",
-    "branch": "cabessa-social-v0.1.8.2"
+    "status": "completed",
+    "conclusion": "success",
+    "branch": "cabessa-social-v0.1.8.2",
+    "source_commit": "10c7408067cd698a6120483dba73ff1ee806ad58",
+    "run_id": 46523175722,
+    "job_id": 142217127463,
+    "url": "https://github.com/dvicabi/Projects/actions/runs/46523175722",
+    "source_tests_passed": 64,
+    "release_gate_tests_passed": 13,
+    "total_distinct_tests_passed": 77,
+    "java_sources_compiled": 63,
+    "kotlin_sources_compiled": 23,
+    "artifact": {
+      "id": 15429070905,
+      "name": "cabessa-social-0.1.8.2-compiled-patches",
+      "size_in_bytes": 491703,
+      "archive_sha256": "a4447765b5c8a5de9680c430f2eca4da417d48f17488262c7a9cc63a5e882e81",
+      "contains": "Compiled patch bundle and build receipt, not an APK",
+      "retention_days": 7
+    }
   },
   "signed_apk_created": false,
   "remaining_acceptance": [
@@ -71,5 +89,6 @@
     "Comment attachments and GIFs",
     "Comment editing/deletion",
     "Full creator profile navigation from the player"
-  ]
+  ],
+  "published_source_files_verified_against_local_sha256_manifest": 35
 }
