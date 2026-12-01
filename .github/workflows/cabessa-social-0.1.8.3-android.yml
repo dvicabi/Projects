@@ -27,7 +27,24 @@ jobs:
           test -n "${JAVA_HOME_21_X64:-}"
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
-          sdkmanager="$(command -v sdkmanager)"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export ANDROID_HOME="${ANDROID_HOME:-$RUNNER_TEMP/cabessa-compiler-sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          mkdir -p "$ANDROID_HOME"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if test -z "$sdkmanager"; then
+            sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if ! test -x "$sdkmanager"; then
+              mkdir -p "$ANDROID_HOME/cmdline-tools" "$RUNNER_TEMP/cabessa-android-sdk-unpack"
+              curl --fail --location --retry 2 --connect-timeout 20 --max-time 480 --output "$RUNNER_TEMP/cabessa-android-cmdtools.zip" 'https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip'
+              unzip -q "$RUNNER_TEMP/cabessa-android-cmdtools.zip" -d "$RUNNER_TEMP/cabessa-android-sdk-unpack"
+              mv "$RUNNER_TEMP/cabessa-android-sdk-unpack/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            fi
+          fi
+          set +o pipefail
+          yes | "$sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          set -o pipefail
           "$sdkmanager" --sdk_root="$ANDROID_HOME" --install 'platforms;android-35' 'build-tools;35.0.0'
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq
