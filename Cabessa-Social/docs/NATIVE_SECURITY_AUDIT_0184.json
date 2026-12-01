@@ -1,0 +1,1167 @@
+{
+  "scope": "Read-only final integrated APK comparison with frozen original; static preservation evidence only.",
+  "original": {
+    "apk_sha256": "8c87eec48024d301baa3e8d7a4a7dbef123a5c81f9107bdb18d71b38fe8766a3",
+    "application": {
+      "allowBackup": "true",
+      "debuggable": "false",
+      "testOnly": null
+    },
+    "policies": {
+      "fullBackupContent": [
+        {
+          "resource_id": "0x7f170002",
+          "resource_name": "xml/backup_rules",
+          "configuration": "",
+          "archive_path": "res/7tm.xml",
+          "binary_sha256": "1fbb84ddd0cace5f2f27c1633a4a03bc835067d0bcf2fcb745282256143fd27f",
+          "decoded_sha256": "efbf4fd6d44d4da8e9fc54d1832ea6859cabd80d60e115168d13bde4e1275d1a",
+          "canonical_xml": {
+            "name": "document",
+            "attributes": {},
+            "children": [
+              {
+                "name": "full-backup-content",
+                "attributes": {},
+                "children": [
+                  {
+                    "name": "include",
+                    "attributes": {
+                      "domain": "\"sharedpref\" (Raw: \"sharedpref\")",
+                      "path": "\"autobackupprefs\" (Raw: \"autobackupprefs\")",
+                      "requireFlags": "\"clientSideEncryption\" (Raw: \"clientSideEncryption\")"
+                    },
+                    "children": []
+                  },
+                  {
+                    "name": "exclude",
+                    "attributes": {
+                      "domain": "\"file\" (Raw: \"file\")",
+                      "path": "\".\" (Raw: \".\")"
+                    },
+                    "children": []
+                  },
+                  {
+                    "name": "exclude",
+                    "attributes": {
+                      "domain": "\"database\" (Raw: \"database\")",
+                      "path": "\".\" (Raw: \".\")"
+                    },
+                    "children": []
+                  },
+                  {
+                    "name": "exclude",
+                    "attributes": {
+                      "domain": "\"external\" (Raw: \"external\")",
+                      "path": "\".\" (Raw: \".\")"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "canonical_sha256": "c430ca8e02070e7d5090c37ff0d9b6775c58944d0607ece3bbdcadcc93860abb"
+        }
+      ],
+      "dataExtractionRules": [
+        {
+          "resource_id": "0x7f170003",
+          "resource_name": "xml/data_extraction_rules",
+          "configuration": "v31",
+          "archive_path": "res/7tn.xml",
+          "binary_sha256": "3a33ea737516dbe276ed89e8dbd863cedb957c3edc2042f4e74b7a67493b1262",
+          "decoded_sha256": "a4a0a8e512401f765980e15a4356246e0cb9f787ce62c5786660dbf26242cb7b",
+          "canonical_xml": {
+            "name": "document",
+            "attributes": {},
+            "children": [
+              {
+                "name": "data-extraction-rules",
+                "attributes": {},
+                "children": [
+                  {
+                    "name": "cloud-backup",
+                    "attributes": {
+                      "disableIfNoEncryptionCapabilities": "true"
+                    },
+                    "children": [
+                      {
+                        "name": "include",
+                        "attributes": {
+                          "domain": "\"sharedpref\" (Raw: \"sharedpref\")",
+                          "path": "\"autobackupprefs\" (Raw: \"autobackupprefs\")",
+                          "requireFlags": "\"clientSideEncryption\" (Raw: \"clientSideEncryption\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"file\" (Raw: \"file\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"database\" (Raw: \"database\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"external\" (Raw: \"external\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "name": "device-transfer",
+                    "attributes": {},
+                    "children": [
+                      {
+                        "name": "include",
+                        "attributes": {
+                          "domain": "\"sharedpref\" (Raw: \"sharedpref\")",
+                          "path": "\"autobackupprefs\" (Raw: \"autobackupprefs\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"file\" (Raw: \"file\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"database\" (Raw: \"database\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"external\" (Raw: \"external\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "canonical_sha256": "f557516cd3db0e0f9a871f2a3a1034419d52e82d02910f11b05e0889e5df4b5e"
+        }
+      ],
+      "networkSecurityConfig": [
+        {
+          "resource_id": "0x7f170004",
+          "resource_name": "xml/fb_network_security_config",
+          "configuration": "",
+          "archive_path": "res/7tq.xml",
+          "binary_sha256": "4da0618e9cafbf2363ca12bf5ba4d1ecbc5455db4a38f7d7e44abce2d1394181",
+          "decoded_sha256": "5f793e665b8fe8a83e53c40895eb1044595cd2a02b10cfc167abb02858e10216",
+          "canonical_xml": {
+            "name": "document",
+            "attributes": {},
+            "children": [
+              {
+                "name": "network-security-config",
+                "attributes": {},
+                "children": [
+                  {
+                    "name": "base-config",
+                    "attributes": {
+                      "cleartextTrafficPermitted": "true"
+                    },
+                    "children": [
+                      {
+                        "name": "trust-anchors",
+                        "attributes": {},
+                        "children": [
+                          {
+                            "name": "certificates",
+                            "attributes": {
+                              "src": "\"system\" (Raw: \"system\")"
+                            },
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "domain-config",
+                    "attributes": {
+                      "cleartextTrafficPermitted": "false"
+                    },
+                    "children": [
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "pin-set",
+                        "attributes": {
+                          "expiration": "\"2027-11-11\" (Raw: \"2027-11-11\")"
+                        },
+                        "children": [
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "name": "domain-config",
+                        "attributes": {
+                          "cleartextTrafficPermitted": "true"
+                        },
+                        "children": [
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "pin-set",
+                            "attributes": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "debug-overrides",
+                    "attributes": {},
+                    "children": [
+                      {
+                        "name": "trust-anchors",
+                        "attributes": {},
+                        "children": [
+                          {
+                            "name": "certificates",
+                            "attributes": {
+                              "overridePins": "true",
+                              "src": "\"user\" (Raw: \"user\")"
+                            },
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "canonical_sha256": "daaf201bba8c8e58ac085877d474beee82573fb306be8a0653a128e8f5d00e61"
+        }
+      ]
+    }
+  },
+  "integrated": {
+    "apk_sha256": "b117f2fb224e1ee135733fe7d3719524c273d5c5504055f1759001a66b9a486d",
+    "application": {
+      "allowBackup": "true",
+      "debuggable": "false",
+      "testOnly": "false"
+    },
+    "policies": {
+      "fullBackupContent": [
+        {
+          "resource_id": "0x7f170002",
+          "resource_name": "xml/backup_rules",
+          "configuration": "",
+          "archive_path": "res/7tm.xml",
+          "binary_sha256": "1fbb84ddd0cace5f2f27c1633a4a03bc835067d0bcf2fcb745282256143fd27f",
+          "decoded_sha256": "efbf4fd6d44d4da8e9fc54d1832ea6859cabd80d60e115168d13bde4e1275d1a",
+          "canonical_xml": {
+            "name": "document",
+            "attributes": {},
+            "children": [
+              {
+                "name": "full-backup-content",
+                "attributes": {},
+                "children": [
+                  {
+                    "name": "include",
+                    "attributes": {
+                      "domain": "\"sharedpref\" (Raw: \"sharedpref\")",
+                      "path": "\"autobackupprefs\" (Raw: \"autobackupprefs\")",
+                      "requireFlags": "\"clientSideEncryption\" (Raw: \"clientSideEncryption\")"
+                    },
+                    "children": []
+                  },
+                  {
+                    "name": "exclude",
+                    "attributes": {
+                      "domain": "\"file\" (Raw: \"file\")",
+                      "path": "\".\" (Raw: \".\")"
+                    },
+                    "children": []
+                  },
+                  {
+                    "name": "exclude",
+                    "attributes": {
+                      "domain": "\"database\" (Raw: \"database\")",
+                      "path": "\".\" (Raw: \".\")"
+                    },
+                    "children": []
+                  },
+                  {
+                    "name": "exclude",
+                    "attributes": {
+                      "domain": "\"external\" (Raw: \"external\")",
+                      "path": "\".\" (Raw: \".\")"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          "canonical_sha256": "c430ca8e02070e7d5090c37ff0d9b6775c58944d0607ece3bbdcadcc93860abb"
+        }
+      ],
+      "dataExtractionRules": [
+        {
+          "resource_id": "0x7f170003",
+          "resource_name": "xml/data_extraction_rules",
+          "configuration": "v31",
+          "archive_path": "res/7tn.xml",
+          "binary_sha256": "3a33ea737516dbe276ed89e8dbd863cedb957c3edc2042f4e74b7a67493b1262",
+          "decoded_sha256": "a4a0a8e512401f765980e15a4356246e0cb9f787ce62c5786660dbf26242cb7b",
+          "canonical_xml": {
+            "name": "document",
+            "attributes": {},
+            "children": [
+              {
+                "name": "data-extraction-rules",
+                "attributes": {},
+                "children": [
+                  {
+                    "name": "cloud-backup",
+                    "attributes": {
+                      "disableIfNoEncryptionCapabilities": "true"
+                    },
+                    "children": [
+                      {
+                        "name": "include",
+                        "attributes": {
+                          "domain": "\"sharedpref\" (Raw: \"sharedpref\")",
+                          "path": "\"autobackupprefs\" (Raw: \"autobackupprefs\")",
+                          "requireFlags": "\"clientSideEncryption\" (Raw: \"clientSideEncryption\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"file\" (Raw: \"file\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"database\" (Raw: \"database\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"external\" (Raw: \"external\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "name": "device-transfer",
+                    "attributes": {},
+                    "children": [
+                      {
+                        "name": "include",
+                        "attributes": {
+                          "domain": "\"sharedpref\" (Raw: \"sharedpref\")",
+                          "path": "\"autobackupprefs\" (Raw: \"autobackupprefs\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"file\" (Raw: \"file\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"database\" (Raw: \"database\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "exclude",
+                        "attributes": {
+                          "domain": "\"external\" (Raw: \"external\")",
+                          "path": "\".\" (Raw: \".\")"
+                        },
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "canonical_sha256": "f557516cd3db0e0f9a871f2a3a1034419d52e82d02910f11b05e0889e5df4b5e"
+        }
+      ],
+      "networkSecurityConfig": [
+        {
+          "resource_id": "0x7f170004",
+          "resource_name": "xml/fb_network_security_config",
+          "configuration": "",
+          "archive_path": "res/7tq.xml",
+          "binary_sha256": "4da0618e9cafbf2363ca12bf5ba4d1ecbc5455db4a38f7d7e44abce2d1394181",
+          "decoded_sha256": "5f793e665b8fe8a83e53c40895eb1044595cd2a02b10cfc167abb02858e10216",
+          "canonical_xml": {
+            "name": "document",
+            "attributes": {},
+            "children": [
+              {
+                "name": "network-security-config",
+                "attributes": {},
+                "children": [
+                  {
+                    "name": "base-config",
+                    "attributes": {
+                      "cleartextTrafficPermitted": "true"
+                    },
+                    "children": [
+                      {
+                        "name": "trust-anchors",
+                        "attributes": {},
+                        "children": [
+                          {
+                            "name": "certificates",
+                            "attributes": {
+                              "src": "\"system\" (Raw: \"system\")"
+                            },
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "domain-config",
+                    "attributes": {
+                      "cleartextTrafficPermitted": "false"
+                    },
+                    "children": [
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "domain",
+                        "attributes": {
+                          "includeSubdomains": "true"
+                        },
+                        "children": []
+                      },
+                      {
+                        "name": "pin-set",
+                        "attributes": {
+                          "expiration": "\"2027-11-11\" (Raw: \"2027-11-11\")"
+                        },
+                        "children": [
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          },
+                          {
+                            "name": "pin",
+                            "attributes": {
+                              "digest": "\"SHA-256\" (Raw: \"SHA-256\")"
+                            },
+                            "children": []
+                          }
+                        ]
+                      },
+                      {
+                        "name": "domain-config",
+                        "attributes": {
+                          "cleartextTrafficPermitted": "true"
+                        },
+                        "children": [
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "domain",
+                            "attributes": {},
+                            "children": []
+                          },
+                          {
+                            "name": "pin-set",
+                            "attributes": {},
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "name": "debug-overrides",
+                    "attributes": {},
+                    "children": [
+                      {
+                        "name": "trust-anchors",
+                        "attributes": {},
+                        "children": [
+                          {
+                            "name": "certificates",
+                            "attributes": {
+                              "overridePins": "true",
+                              "src": "\"user\" (Raw: \"user\")"
+                            },
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "canonical_sha256": "daaf201bba8c8e58ac085877d474beee82573fb306be8a0653a128e8f5d00e61"
+        }
+      ]
+    }
+  },
+  "policy_semantics_unchanged": {
+    "fullBackupContent": true,
+    "dataExtractionRules": true,
+    "networkSecurityConfig": true
+  },
+  "allow_backup_unchanged": true,
+  "native_handlers": [
+    {
+      "class": "LX/06ZS;",
+      "original_method_count": 11,
+      "integrated_method_count": 11,
+      "signature_set_unchanged": true,
+      "changed_methods": [],
+      "all_normalized_bodies_and_access_unchanged": true
+    },
+    {
+      "class": "Lcom/instagram/challenge/activity/ChallengeActivity;",
+      "original_method_count": 18,
+      "integrated_method_count": 18,
+      "signature_set_unchanged": true,
+      "changed_methods": [],
+      "all_normalized_bodies_and_access_unchanged": true
+    },
+    {
+      "class": "Lcom/instagram/login/loggedoutapp/activity/LoggedOutAppActivity;",
+      "original_method_count": 24,
+      "integrated_method_count": 24,
+      "signature_set_unchanged": true,
+      "changed_methods": [],
+      "all_normalized_bodies_and_access_unchanged": true
+    },
+    {
+      "class": "Lcom/instagram/urlhandler/MainSessionUrlHandlerActivity;",
+      "original_method_count": 6,
+      "integrated_method_count": 6,
+      "signature_set_unchanged": true,
+      "changed_methods": [
+        {
+          "method": [
+            "A2j",
+            "(Landroid/os/Bundle; Landroid/os/Bundle; LX/01xj;)V"
+          ],
+          "original_access": 1,
+          "integrated_access": 1,
+          "original_normalized_sha256": "da28addf3feb61b823c0a4fe70963d2a7df918a25a0f4d520c80c6dcf96e1626",
+          "integrated_normalized_sha256": "ff20137685c40ac05b0ffefaaa9bc33818bd449caca93be5b7ccde3ae3d5ee25",
+          "difference": [
+            "--- original\n",
+            "+++ integrated\n",
+            "@@ -438,3 +438,3 @@\n",
+            " \"sparse-switch\",[[0,0",
+            "-\"target\",1051]]",
+            "+\"target\",1050]]",
+            " \"sget-object\",[[0,10",
+            "@@ -2174,3 +2174,2 @@\n",
+            " \"return-void\",[]",
+            "-\"nop\",[]",
+            " \"sparse-switch-payload\",[[-1935369580,-602415628,3322092,109770997,1020716021,1738465133"
+          ]
+        }
+      ],
+      "all_normalized_bodies_and_access_unchanged": false
+    },
+    {
+      "class": "Lcom/instagram/urlhandlers/media/MediaExternalUrlHandlerActivity;",
+      "original_method_count": 8,
+      "integrated_method_count": 8,
+      "signature_set_unchanged": true,
+      "changed_methods": [],
+      "all_normalized_bodies_and_access_unchanged": true
+    }
+  ],
+  "authentication_runtime_validated": false,
+  "backup_restore_runtime_validated": false,
+  "traffic_capture_performed": false,
+  "release_key_used": false,
+  "artifact_signed": false,
+  "audit_script_sha256": "b8b3144d8dd7e2255dbf8a0eac04e472b2ee9fba93f784c3a86daeb0ccee914e",
+  "alignment_only_handler_difference_review": {
+    "class": "Lcom/instagram/urlhandler/MainSessionUrlHandlerActivity;",
+    "method": "A2j(Landroid/os/Bundle;Landroid/os/Bundle;LX/01xj;)V",
+    "original_instruction_count": 1052,
+    "integrated_instruction_count": 1051,
+    "original_padding_instruction_index": 1050,
+    "original_padding_code_unit_offset": 2119,
+    "original_payload_code_unit_offset": 2120,
+    "integrated_payload_code_unit_offset": 2126,
+    "padding_follows_return": true,
+    "padding_was_not_a_branch_destination": true,
+    "all_normalized_instruction_and_branch_targets_equal_after_padding_remap": true,
+    "scope": "One unreachable alignment nop before sparse-switch data removed by FULL rebuilding; no remaining instruction-stream difference. Not ART or login acceptance."
+  },
+  "handler_comparison_summary": {
+    "classes_compared": 5,
+    "methods_compared": 67,
+    "methods_strictly_unchanged_after_reference_and_opcode_width_normalization": 66,
+    "methods_with_only_reviewed_unreachable_switch_alignment_padding_difference": 1,
+    "inspected_login_and_challenge_methods_strictly_unchanged": 42,
+    "all_inspected_method_signatures_and_access_flags_unchanged": true,
+    "authentication_runtime_validated": false
+  },
+  "final_integration_receipt": "release/0.1.8.4/unsigned-integration.json"
+}

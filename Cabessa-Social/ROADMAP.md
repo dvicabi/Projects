@@ -12,7 +12,7 @@ iterations before a new APK. No external updater or temporary unlock mode.
 | Before the next release | Manage my content: per-account Feed / Story / Both selections, account-safe network filtering and cached native Story guards | Source and isolated-patch verification; exact-base integration and device acceptance open |
 | 0.1.8.2 | Text comment creation, replies to root comments, comment likes, dual reply pagination, native Direct share/report sheets and a read-only creator card | Source implementation and separate native-patch diagnostics passed; full original-base integration, keyboard/UI and live-account acceptance open |
 | 0.1.8.3 | Feed reliability and navigation: all-following pagination/account switch, empty filtered pages, cached content, post/deep-link entry points | Source/JVM gates, ten synthetic Android cases, 60 UI renders and separate native diagnostics passed; exact-base/device acceptance remains open |
-| 0.1.8.4 | Stability/security/privacy audit: login/2FA, notification paths, storage, lifecycle, resource limits, network and update identity | Compact content UI, owned player dialogs and late-route cancellation implemented; strict original-base integration and expanded Android verification in progress; live-device cases remain |
+| 0.1.8.4 | Stability/security/privacy audit: login/2FA, notification paths, storage, lifecycle, resource limits, network and update identity | 165 source/gate tests, all 22-patch original integration and five DEX verifiers, 14 synthetic Android cases and 72 UI renders passed; native account/device acceptance remains |
 | 0.1.9 | Onboarding, independent branding, voluntary redacted diagnostics, preference export/import | No credentials in export; source checks |
 | 0.2.0 | Owner-only signed beta, only after preceding source milestones and exact-base patch application pass | Full install, live-account/device acceptance by owner |
 | 1.0.0 | Stable release after owner/pilot defects and distribution review | Actual device evidence, safety/privacy and distribution rights |
@@ -43,13 +43,15 @@ reject partial success reports and require all 22 default patches. See
 [the current audit](docs/STABILITY_0184.md) and
 [the original integration route](docs/ORIGINAL_BASE_INTEGRATION_0184.md).
 
-The exact original input has been recovered and its preflight verified. Full
-FULL/validate application and the expanded synthetic Android pass are being
-completed; receipts and concrete failures are retained separately. Live login,
+The exact original input was recovered and fully verified. All 22 default
+patches passed FULL/validate application locally and in CI, with five same-output
+DEX gates; the source snapshots and output hashes match. Fourteen synthetic
+Android scenarios and 72 UI renders passed, including complete exports and
+visual review. Receipts and actual negative controls are retained. Live login,
 2FA, real Story/native-sheet Back paths, traffic and update compatibility remain
 owner-device acceptance gates even after static integration succeeds.
 
-Next: close concrete integration defects and review the actual narrow Hebrew UI,
-then implement 0.1.9 onboarding and bounded preference portability/diagnostics.
+Next: implement 0.1.9 onboarding and bounded preference portability/diagnostics.
+Keep native device/account acceptance separate from those source milestones.
 The signed 0.2.0 owner beta remains deferred. The remaining social-feature gaps
 from 0.1.8.2 are still explicit; no unimplemented control is presented as working.

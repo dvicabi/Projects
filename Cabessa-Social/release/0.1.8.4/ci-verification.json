@@ -1,0 +1,22 @@
+{
+  "source_commit": "3b98fb626f4bc9ba15533bd6e1d4fa90538d5f0c",
+  "source_tree": "c189bba62938c584970506a5153315c378ac2eac",
+  "workflow_run_id": 46610695232,
+  "job_id": 142514864027,
+  "conclusion": "success",
+  "source_tests": 120,
+  "release_integration_tests": 45,
+  "total_tests": 165,
+  "all_default_production_patches": 22,
+  "same_output_dex_verifiers": 5,
+  "bundle_sha256": "134b34b54f98243102e3aec32cca6807ec76b1d25ee68ff5fb1c3c59ce42e13a",
+  "downloaded_ci_bundle_byte_identical_to_local": true,
+  "unsigned_apk_sha256": "b117f2fb224e1ee135733fe7d3719524c273d5c5504055f1759001a66b9a486d",
+  "ci_unsigned_apk_hash_matches_local": true,
+  "all117_source_snapshot_hashes_match_local_and_published_commit": true,
+  "integration_receipt_file": "ci-integration-receipt.json",
+  "signed_release": false,
+  "art_execution_of_instagram": false,
+  "device_installation_of_instagram": false,
+  "live_instagram_actions": false
+}

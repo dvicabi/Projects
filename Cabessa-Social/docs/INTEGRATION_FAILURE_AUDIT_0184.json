@@ -1,0 +1,94 @@
+{
+  "scope": "Complete production patch-set failures on the exact original base and bounded corrections; no release signing or installation.",
+  "input_sha256": "9258c4300623d8be1abf55e4f58061e9c622733ced66e162bd036a3a0302ee5c",
+  "original_merged_sha256": "8c87eec48024d301baa3e8d7a4a7dbef123a5c81f9107bdb18d71b38fe8766a3",
+  "initial_patch_failures": [
+    {
+      "report_sha256": "30d84f6867ed61269323e8a9766df95f64f5e6e7d0f75891267d1afe3220aefb",
+      "success": false,
+      "original_package": "com.instagram.android",
+      "original_version": "456.0.0.53.78",
+      "applied_patch_count": 16,
+      "failed_patch": "Quoicouview mode",
+      "failure": "Patching failed: Patch \"Quoicouview mode\" failed: Fingerprint validation failed. Expected a single match but found 3 matches: com.feurstagram.patches.quoicouview.StoryViewerPushFingerprint@414271dc Matched methods: LX/0C3l;->A06(LX/07vG;LX/0Nky;LX/0C3l;LX/07xG;Ljava/lang/Integer;Ljava/lang/String;JZ)V, Linstagram/features/stories/dashboard/fragment/ReelDashboardFragment;->A0a(Z)V, Linstagram/features/stories/dashboard/fragment/ReelDashboardFragment;->Fyf(Ljava/lang/String;Z)V"
+    },
+    {
+      "report_sha256": "30e72ebccc83dab8f3ab3fcccd869295dfb253b8a656325b78fea1fdef138d18",
+      "success": false,
+      "original_package": "com.instagram.android",
+      "original_version": "456.0.0.53.78",
+      "applied_patch_count": 18,
+      "failed_patch": "Settings entry point",
+      "failure": "Patching failed: Patch \"Settings entry point\" failed: Fingerprint validation failed. Expected a single match but found 5 matches: com.feurstagram.patches.settings.TabBarBinderFingerprint@7b5c2e3c Matched methods: LX/01yZ;-><init>(Landroid/view/View;)V, LX/02f9;-><init>(Landroid/view/View;)V, LX/04j2;-><init>(Landroid/view/View;)V, LX/0Jr2;-><init>(Landroid/view/View;)V, LX/0PNJ;-><init>(Landroid/view/View;)V"
+    }
+  ],
+  "fingerprint_corrections": {
+    "StoryViewerPushFingerprint": "Exact LX/0C3l.A06 descriptor, public/static/final access,17 registers and three native anchors; dashboard matches rejected.",
+    "TabBarBinderFingerprint": "Exact LX/01yZ View constructor, 4 registers, native tab_bar/tab_bar_shadow resource lookups and unique A09 ViewGroup store."
+  },
+  "pre_fix_full_debug_apk_sha256": "8c6ed04d692a1dd431fbef56f8ab689372bbd973ec06f9ac87a4d6b6816b3ee4",
+  "pre_fix_full_debug_patch_report_sha256": "f2254d2ef45c9576399bcd39e1690734b71f6f6fc113c7e413c36f0602536629",
+  "pre_fix_full_rebuild_and_cli_validate_passed": true,
+  "incorrect_guard_continuations_code_units": {
+    "LX/00qY.A08,A0D,A0E": {
+      "branch": 14,
+      "actual_target": 7,
+      "expected_own_nop": 17,
+      "actual_target_is_instruction_boundary": false
+    },
+    "LX/00qY.A0G": {
+      "branch": 16,
+      "actual_target": 7,
+      "expected_own_nop": 19,
+      "actual_target_is_instruction_boundary": true
+    },
+    "ShareSheetUrlHandlerActivity.onCreate": {
+      "branch": 18,
+      "actual_target": 7,
+      "expected_own_nop": 21,
+      "actual_target_is_instruction_boundary": true
+    },
+    "LX/0Fvp.A01": {
+      "branch": 3380,
+      "actual_target": 16,
+      "expected_own_nop": 3396,
+      "actual_target_is_instruction_boundary": true
+    }
+  },
+  "label_correction": {
+    "cause": "Plain string instruction insertion retained temporary-method label locations; later prepends and nonzero insertion sites produced stale branch targets.",
+    "fix": "Use addInstructionsWithLabels to bind internal labels in the destination method at four insertion sites; predicates, registers, opcodes and default policies unchanged.",
+    "files": [
+      "patches/src/main/kotlin/com/feurstagram/patches/direct/ReelNavigationGuardPatch.kt",
+      "patches/src/main/kotlin/com/feurstagram/patches/direct/ReelNativeRoutesPatch.kt",
+      "patches/src/main/kotlin/com/feurstagram/patches/direct/SingleSharedReelPatch.kt"
+    ]
+  },
+  "actual_negative_control": {
+    "checker": "verify_required_bridges_dex.py",
+    "rejection": "Wrong reviewed continuation in native sheet host after-super guard: 18 -> 7, expected 21 code units",
+    "log_sha256": "d7f2e3a86f61c83a9efd43554c59d94550b15cb8c5cb8515553f23e8c8e3e2e6"
+  },
+  "final_verification": {
+    "receipt": "release/0.1.8.4/unsigned-integration.json",
+    "receipt_sha256": "01cc06865081a396dd2cab7518b92a156fcece5de48a1666082713052665bab9",
+    "apk_sha256": "b117f2fb224e1ee135733fe7d3719524c273d5c5504055f1759001a66b9a486d",
+    "patch_bundle_sha256": "134b34b54f98243102e3aec32cca6807ec76b1d25ee68ff5fb1c3c59ce42e13a",
+    "all_22_default_patches": true,
+    "full_rebuild": true,
+    "same_output_dex_verifiers": 5,
+    "required_bridge_methods": 39,
+    "native_member_definitions": 86,
+    "inspected_control_flow_methods": 52,
+    "exact_host_story_auxiliary_and_composed_guard_continuations": true,
+    "script_gate_regressions_passed": 45
+  },
+  "boundaries": {
+    "release_key_used": false,
+    "signed_release_apk": false,
+    "art_runtime_test": false,
+    "live_account_actions": false,
+    "login_2fa_acceptance": false,
+    "backup_restore_or_traffic_validation": false
+  }
+}

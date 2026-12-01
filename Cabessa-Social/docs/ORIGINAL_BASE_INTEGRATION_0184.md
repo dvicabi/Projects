@@ -108,6 +108,12 @@ branch targets into their own continuation. It rejects a branch that skips the
 other guard. The isolated verifier's original single-guard contract remains
 available without `--integrated`.
 
+The inspected methods additionally check branch and switch/payload instruction
+boundaries. The native sheet host, selected Story handler and Direct auxiliary
+action guard must branch to their own reviewed continuation. A target can land
+on a legal instruction and still resume the wrong part of the native method.
+These checks remain narrower than ART register/type/exception verification.
+
 All DEX receipts must name the same output SHA-256. Source files, original input,
 merged base, public tools and the production bundle must remain unchanged during
 the run. A successful run writes `integration-receipt.json`; a failure writes
@@ -121,7 +127,68 @@ Regression checks:
 python3 -m unittest discover -s scripts -p 'test_*checks.py' -v
 ```
 
-## Remaining acceptance gates
+## Defects exposed by the complete original-base run
+
+The first full passes failed rather than skipping a patch or reusing the old
+clone. Their reports are retained as failure evidence.
+
+| Observed failure | Bounded correction |
+| --- | --- |
+| Story-viewer fingerprint matched the intended launcher plus two dashboard methods under FULL rebuilding | Pin the inspected `LX/0C3l.A06` class, signature, access flags and register layout, plus its three existing native string anchors; retain downstream navigator/commit checks |
+| Tab-bar binder fingerprint matched five `View` constructors | Pin the inspected `LX/01yZ` constructor, native `tab_bar`/`tab_bar_shadow` resource lookups and unique `A09` `ViewGroup` store; keep the watcher after that store |
+| After both entry guards were prepended, the global A08/A0D/A0E conditional at code unit 14 jumped by -7 into the middle of an earlier instruction; A0G also had a stale backward target | Rebind internal labels into the destination method for both common-guard insertions, preserving every opcode, predicate and register |
+| Native sheet host conditional jumped 18→7 rather than 18→21; Story conditional jumped 3380→16 rather than 3380→3396 | Use the same label-rebinding API for the two nonzero insertion sites, and require the exact own-continuation destination in final emitted DEX |
+
+The pinned patcher's plain string insertion API retained temporary-method label
+locations. `addInstructionsWithLabels` explicitly binds the compiled labels into
+the destination method, including when there are no external labels. The fix
+changes four insertion sites across three production patch files. It does not
+change compatibility, defaults, dependencies, native authentication or trust.
+
+The bad composed output had passed the CLI's `--validate` and full DEX rebuilding.
+Consequently those tool outcomes alone are insufficient acceptance evidence. The
+new strict checker rejects the actual pre-fix APK's aligned-but-wrong host branch
+as well as the composed common-entry error. Regression cases also reject missing
+or constant-result native bridges, undefined native members, invalid payload
+targets and wrong-but-aligned guard continuations.
+
+## Local results and remaining acceptance gates
+
+### Completed local evidence
+
+The corrected 0.1.8.4 production bundle passed the complete unsigned route on the
+frozen original input. All 22 default patches applied and all five same-output
+DEX verifiers passed; 117 source-file hashes remained unchanged during the run.
+The final [integration receipt](../release/0.1.8.4/unsigned-integration.json)
+records the original signatures, exact inputs, tool/build hashes and every check.
+The [failure audit](INTEGRATION_FAILURE_AUDIT_0184.json) preserves the failed
+fingerprints, actual bad branch destinations and negative control.
+
+| Local artifact | SHA-256 |
+| --- | --- |
+| Production patch bundle | `134b34b54f98243102e3aec32cca6807ec76b1d25ee68ff5fb1c3c59ce42e13a` |
+| Verified unsigned integration APK | `b117f2fb224e1ee135733fe7d3719524c273d5c5504055f1759001a66b9a486d` |
+
+The 39 selected-player/social/comment bridge bodies resolve 86 native members.
+Both callback adapters and all three reply-parser presence hooks are present.
+Branch/payload alignment covers 52 inspected methods, with exact continuation
+checks for the composed guards, native host, Story and Direct auxiliary action
+boundary. The script regression suite passed 45 cases. This is static evidence;
+the unsigned output is not offered as an installation or an update.
+
+The [final native security comparison](NATIVE_SECURITY_AUDIT_0184.json) resolves
+backup, data-extraction and network-security XML through both APK resource tables.
+Their configurations and canonical policy trees match the original. `allowBackup`
+remains true; debug mode remains false; the clone explicitly sets `testOnly=false`.
+Across five inspected native classes, all 67 method signatures and access flags
+match. Sixty-six instruction streams match after reference/opcode-width
+normalization, including all 42 login/challenge methods. The one remaining
+MainSession URL-handler difference is an unreachable alignment `nop` before
+sparse-switch data; removing that padding and remapping instruction targets makes
+the streams identical. The raw difference and bounded equivalence check are
+retained in the receipt. This does not establish successful authentication.
+
+### Still required
 
 Full static integration must be followed by actual ART loading/execution with
 all native bridges present. Real login and 2FA, logout/login to the same numeric
@@ -136,11 +203,10 @@ Native Direct/report launch is not a server receipt. No live message, like,
 comment or report is submitted by this runner.
 
 The earlier native security audit observed `allowBackup=true`, native rules that
-include only `autobackupprefs`, and mixed native cleartext policy. It did not test
-vendor backup/restore or capture traffic. Resolve and inspect the final integrated
-backup/extraction/network resource references again; actual backup/restore and
-traffic checks remain separate. Do not describe backup as globally disabled or
-all native traffic as covered by extension rules.
+include only `autobackupprefs`, and mixed native cleartext policy. The final static
+comparison above confirms those policies remain in the integrated 0.1.8.4 APK.
+Actual vendor backup/restore and traffic checks remain separate. Do not describe
+backup as globally disabled or all native traffic as covered by extension rules.
 
 The release-key and signing-identity check belongs to the deferred signed beta
 pipeline after these gates. No successful unsigned receipt authorizes an APK to
