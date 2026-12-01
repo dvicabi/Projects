@@ -107,9 +107,24 @@ Android API references: [document access](https://developer.android.com/training
 ## Verification and critical review
 
 The [local-data review](LOCAL_DATA_REVIEW_019.md) distinguishes helper authorship
-from independent review of Activity/session integration. Actual test counts,
-source hashes, CI links, final resource checks and UI captures belong to the
-0.1.9 publication record once all integration gates finish.
+from independent review of Activity/session integration. The
+[publication record](../release/0.1.9-PUBLICATION.md) records final source
+[`7c74d38`](https://github.com/dvicabi/Projects/commit/7c74d38a6e1c6690900a67986353e3595ca41163), hashes, CI links, failures and captures.
+
+All 159 source tests and 55 release/integration tests passed locally and in CI.
+All 22 patches passed FULL/validate integration on the verified original input,
+with five same-output DEX checks and compiled application/16-alias branding.
+Production compilation covered 74 Java and 27 Kotlin files.
+
+Android CI passed 23 framework cases and 146 UI renders across normal and
+320dp/130% text modes. Its 149 named captures include three player images.
+All 74 new captures and selected existing Hebrew screens were visually reviewed.
+Real resource-encoding and Activity startup failures were corrected, followed
+by a visually discovered Hebrew handle-direction defect. Display-only LTR
+isolates keep `@old → @new` together without changing backup data. An Android
+negative control reproduces the defect and checks its correction. A separate
+layout assertion confirms the final guide note is fully reachable by scrolling
+while both footer actions remain visible.
 
 The Android harness exercises production Activities, document descriptors and
 the result/lifecycle path with a private synthetic picker/provider and account

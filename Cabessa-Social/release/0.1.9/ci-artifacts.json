@@ -1,0 +1,79 @@
+{
+  "source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+  "source_ci": {
+    "run_id": 46623739879,
+    "job_id": 142559915788,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/dvicabi/Projects/actions/runs/46623739879",
+    "source_tests_passed": 159,
+    "release_gate_tests_passed": 55
+  },
+  "android_ci": {
+    "run_id": 46623740241,
+    "job_id": 142559918056,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/dvicabi/Projects/actions/runs/46623740241"
+  },
+  "artifacts": [
+    {
+      "id": 15473773033,
+      "name": "cabessa-social-0.1.9-original-integration-evidence",
+      "size_in_bytes": 106605,
+      "url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15473773033",
+      "archive_download_url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15473773033/zip",
+      "expired": false,
+      "created_at": "2026-12-01T10:14:36Z",
+      "expires_at": "2026-12-08T10:14:36Z",
+      "updated_at": "2026-12-01T10:14:36Z",
+      "digest": "sha256:035311dc30bc91eaeb6434167145a7901c10dd8f2f115bdb443b2cd91651b633",
+      "workflow_run": {
+        "id": 46623739879,
+        "repository_id": 352418930,
+        "head_repository_id": 352418930,
+        "head_branch": "cabessa-social-v0.1.9",
+        "head_sha": "7c74d38a6e1c6690900a67986353e3595ca41163"
+      }
+    },
+    {
+      "id": 15473413424,
+      "name": "cabessa-social-0.1.9-compiled-patches",
+      "size_in_bytes": 570479,
+      "url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15473413424",
+      "archive_download_url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15473413424/zip",
+      "expired": false,
+      "created_at": "2026-12-01T10:14:35Z",
+      "expires_at": "2026-12-08T10:14:34Z",
+      "updated_at": "2026-12-01T10:14:35Z",
+      "digest": "sha256:68bb3cffef97d0e45c7a84e624b207407e191bd4c9dc90852edff011d3ecfdeb",
+      "workflow_run": {
+        "id": 46623739879,
+        "repository_id": 352418930,
+        "head_repository_id": 352418930,
+        "head_branch": "cabessa-social-v0.1.9",
+        "head_sha": "7c74d38a6e1c6690900a67986353e3595ca41163"
+      }
+    },
+    {
+      "id": 15475100998,
+      "name": "cabessa-social-0.1.9-android-evidence",
+      "size_in_bytes": 14914725,
+      "url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15475100998",
+      "archive_download_url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15475100998/zip",
+      "expired": false,
+      "created_at": "2026-12-01T10:14:31Z",
+      "expires_at": "2026-12-08T10:14:29Z",
+      "updated_at": "2026-12-01T10:14:31Z",
+      "digest": "sha256:8ed61e8adf8ca4fec0cd52a4165c9d1f9b7e5bef9623cacbe42d45ed83bc6379",
+      "workflow_run": {
+        "id": 46623740241,
+        "repository_id": 352418930,
+        "head_repository_id": 352418930,
+        "head_branch": "cabessa-social-v0.1.9",
+        "head_sha": "7c74d38a6e1c6690900a67986353e3595ca41163"
+      }
+    }
+  ],
+  "all_downloaded_archive_digests_and_sizes_verified": true
+}

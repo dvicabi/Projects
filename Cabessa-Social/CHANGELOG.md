@@ -8,7 +8,9 @@
 - Review the union of previous and incoming account IDs, including restored visibility, renames and differing channel labels. Replace both maps only after explicit confirmation and exact account/session/baseline checks; preserve rollback and quarantine.
 - Add voluntary local diagnostic previews and saves with an allowlist of version, storage states and counts. Exclude personal identifiers, credentials, content, URLs and raw logs; no automatic upload.
 - Handle file picking/results in one non-exported Activity with an in-memory one-use handoff. Bind clicks to their current page, revoke stale sessions/results, keep provider I/O bounded and off-main, and disclose partial saves after interruption.
-- Add source regressions, strict manifest/branding gates and synthetic Android guide/document/UI scenarios. Runtime and exact-base outcomes are recorded separately after verification.
+- Add source regressions, manifest/branding gates and synthetic Android guide/document/UI scenarios. All 159 source + 55 gate tests passed locally and in CI; 74 Java + 27 Kotlin files compiled. All 22 default patches, five same-output DEX checks and compiled application/16-alias branding passed on the exact original base.
+- Android CI passed 23 framework cases and 146 UI renders (149 named captures including three player images). Review corrected Hebrew/Latin handle direction and guide paragraph alignment; actual-layout checks cover the bidi correction and large-text note reachability.
+- Preserve resource-encoder and Activity startup failures, their fixes and successful checkpoints in the [publication evidence](release/0.1.9-PUBLICATION.md). No new signed APK.
 - Android versionCode 386214581. Signed beta and live owner-device acceptance remain separate; latest signed APK is 0.1.6.
 
 ## 0.1.8.4: compact content controls and owned secondary dialogs (source only)

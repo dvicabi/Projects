@@ -1,0 +1,586 @@
+{
+  "schema_version": 1,
+  "milestone": "0.1.9",
+  "recorded_date": "2026-12-01",
+  "scope": "Historical development failures, separately verified corrective checkpoints and scoped source-publication readiness; no signed-release or live-account acceptance",
+  "initial_source_commit": "11d1b64c8de249244bfedf0669f0feaba1e1e973",
+  "corrected_source_commit": "c30928a27d03bd8b1af9575e992560d78c4128d6",
+  "failures": [
+    {
+      "id": "original_resource_rebuild_undefined_brand_color",
+      "status": "failed",
+      "ci_run_id": 46619119186,
+      "ci_job_id": 142543882479,
+      "ci_job_url": "https://github.com/dvicabi/Projects/actions/runs/46619119186/job/142543882479",
+      "preceding_test_results": {
+        "source_tests": {
+          "passed": 159,
+          "status": "passed"
+        },
+        "script_gate_tests": {
+          "passed": 55,
+          "status": "passed"
+        },
+        "scope": "These test successes did not make the later integration successful"
+      },
+      "local_reproduction": "Cabessa-Social/build/integration-019-local",
+      "preserved_failure_evidence": "inspection/branding-registration-failure-019",
+      "patch_report": {
+        "success": false,
+        "package_name": "com.instagram.android",
+        "package_version": "456.0.0.53.78",
+        "is_mount": false,
+        "applied_patch_count": 22,
+        "failed_patch_count": 0,
+        "steps": [
+          {
+            "step": "PATCHING",
+            "success": true
+          },
+          {
+            "step": "REBUILDING",
+            "success": false
+          }
+        ],
+        "error_excerpt": "Undefined entry name: <color name=\"cabessa_social_background\">#FF4A5DF9</color>",
+        "resource_file": "res/values/cabessa_social_brand.xml"
+      },
+      "raw_file_sha256": {
+        "failure.json": "563edc6b406fe502db3eebcf12e98d6b777aace7c632be5f789bb627068af370",
+        "patch-report.json": "218a72be6892b3b539ccd51be1466f71c7527948e7f737f3dba76a23dc2dd10e",
+        "patch.log": "d87a59ea6eaa489b28a8eb3693c7b69065ae3a35a8934981e931e45040c4aa62"
+      },
+      "correction": {
+        "source": "patches/src/main/kotlin/com/feurstagram/patches/clone/CabessaBranding.kt",
+        "changes": [
+          "Allocate the three Cabessa resource IDs through the public-ID manager and reject collisions or changes to existing IDs",
+          "Merge the reviewed color declaration into canonical res/values/colors.xml instead of a custom values filename the REAndroid encoder cannot classify"
+        ],
+        "isolated_positive_control": {
+          "status": "passed",
+          "scope": "Real Morphe ResourcePatchContext/REAndroid resource encoding of a synthetic APK without DEX; not full original integration or launcher/device acceptance",
+          "evidence_directory": "inspection/branding-registration-fixture-019",
+          "encoding_modes": [
+            "full_resource_decode",
+            "on_request_resource_decode"
+          ],
+          "original_ids_preserved": {
+            "color/original_blue": "0x7f010000",
+            "drawable/original_foreground": "0x7f020000",
+            "mipmap/original_launcher": "0x7f030000"
+          },
+          "new_fixture_ids": {
+            "color/cabessa_social_background": "0x7f010001",
+            "drawable/cabessa_social_foreground": "0x7f020001",
+            "mipmap/cabessa_social_launcher": "0x7f030001"
+          },
+          "evidence_sha256": {
+            "registration-check.json": "4bdda6dc644b7aca21581827f9539776acc8e7c626c6c982629a1f06ee640aa1",
+            "branding-verification.json": "607e9e0381aa85626a0d1a9fa6536034e9b9904507891087b9e794e48dbdd3fa",
+            "resource-coder.log": "49aa1097c5520850024aad140305aca65e6867200b08db81e994039575543133",
+            "on-request/branding-verification.json": "607e9e0381aa85626a0d1a9fa6536034e9b9904507891087b9e794e48dbdd3fa",
+            "on-request/resource-coder.log": "93aae5b45ea11f7c66eda6aa3a24403cff32c576020c582b534c21837bcd8cdf"
+          }
+        },
+        "verified_by_source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+        "verification_reference": "latest_validation"
+      }
+    },
+    {
+      "id": "local_data_activity_late_configuration_override",
+      "status": "failed",
+      "ci_run_id": 46619119121,
+      "ci_job_id": 142543882230,
+      "ci_job_url": "https://github.com/dvicabi/Projects/actions/runs/46619119121/job/142543882230",
+      "artifact": {
+        "id": 15471913430,
+        "zip_sha256": "3da184b2a3ab978c737e09fe185b87966765602c81845604de882e9b7309be0f"
+      },
+      "phases": [
+        {
+          "name": "main",
+          "instrumentation_file": "instrumentation.txt",
+          "result": "process_crashed",
+          "smoke_result_present": false
+        },
+        {
+          "name": "recovery",
+          "instrumentation_file": "ui-recovery.txt",
+          "result": "process_crashed",
+          "smoke_result_present": false
+        },
+        {
+          "name": "narrow",
+          "instrumentation_file": "narrow-render.txt",
+          "result": "process_crashed",
+          "smoke_result_present": false
+        }
+      ],
+      "instrumentation_excerpt": "INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nINSTRUMENTATION_CODE: 0",
+      "crash_excerpt": "java.lang.IllegalStateException: getResources() or getAssets() has already been called",
+      "crash_frames": [
+        "android.view.ContextThemeWrapper.applyOverrideConfiguration",
+        "com.feurstagram.extension.LocalDataActivity.onCreate"
+      ],
+      "raw_file_sha256": {
+        "instrumentation.txt": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d",
+        "ui-recovery.txt": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d",
+        "narrow-render.txt": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d",
+        "android-crashes.txt": "179eeb388eb02a9c5498347255dbc76d6f741e690e3683bb527a2e39392b80dc"
+      },
+      "evidence_transport": [
+        {
+          "phase": "main",
+          "status": "verified",
+          "attempts": 1,
+          "report_sha256": "ffe91a758359aa7a896cbd36fa8d861aeef4c23f75f9a9215b76d95cd5a804a5",
+          "archive_sha256": "1a6564659a226f7508b244448eb881c76c2324df93cdc0648056addb45517301"
+        },
+        {
+          "phase": "recovery",
+          "status": "verified",
+          "attempts": 1,
+          "report_sha256": "da3face454d9fab1a57af8c927c412d2bb8b2b23eb4f97f9a8f1045dd99866df",
+          "archive_sha256": "b72a5c011c08eece03a17cb313c5254d679553d0db57d33d76d8f61cd5278e67"
+        },
+        {
+          "phase": "narrow",
+          "status": "verified",
+          "attempts": 1,
+          "report_sha256": "eb6f41cfea237e413cd71e10dc746a4586008984c592f69eb13618e2c858525c",
+          "archive_sha256": "6cd7320f374e6bc0a19cd1cae36ba5ba750c7443b811df4426f525ec6f2ddf14"
+        }
+      ],
+      "verified_framework_check_count": null,
+      "interpretation": "All three instrumentation phases crashed and produced no smoke-result JSON. Partial screenshots and successful evidence transport do not establish a baseline or milestone pass.",
+      "correction": {
+        "sources": [
+          "extensions/extension/src/main/java/com/feurstagram/extension/LocalDataActivity.java",
+          "extensions/extension/src/main/java/com/feurstagram/extension/LocalDataSession.java"
+        ],
+        "changes": [
+          "Apply the copied appearance by creating the configured base context in attachBaseContext before Android resolves Activity resources",
+          "Limit the early lookup to appearance; independently claim and validate the one-use launch ticket in onCreate"
+        ],
+        "verified_by_source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+        "verification_reference": "latest_validation"
+      }
+    },
+    {
+      "id": "local_data_activity_insets_before_decor",
+      "source_commit": "c30928a27d03bd8b1af9575e992560d78c4128d6",
+      "status": "failed",
+      "ci_run_id": 46620364957,
+      "ci_job_id": 142548200279,
+      "ci_job_url": "https://github.com/dvicabi/Projects/actions/runs/46620364957/job/142548200279",
+      "artifact": {
+        "id": 15471903943,
+        "zip_sha256": "45781dd8ca796ac2a0c19ea4b704e4a77c166bcd9a5586aed7c019670f1c3259"
+      },
+      "phases": [
+        {
+          "name": "main",
+          "instrumentation_file": "instrumentation.txt",
+          "result": "process_crashed",
+          "smoke_result_present": false
+        },
+        {
+          "name": "recovery",
+          "instrumentation_file": "ui-recovery.txt",
+          "result": "process_crashed",
+          "smoke_result_present": false
+        },
+        {
+          "name": "narrow",
+          "instrumentation_file": "narrow-render.txt",
+          "result": "process_crashed",
+          "smoke_result_present": false
+        }
+      ],
+      "instrumentation_excerpt": "INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nINSTRUMENTATION_CODE: 0",
+      "crash_excerpt": "java.lang.NullPointerException: Attempt to invoke virtual method 'android.view.WindowInsetsController com.android.internal.policy.DecorView.getWindowInsetsController()' on a null object reference",
+      "crash_frames": [
+        "com.android.internal.policy.PhoneWindow.getInsetsController",
+        "com.feurstagram.extension.LocalDataActivity.styleWindow",
+        "com.feurstagram.extension.LocalDataActivity.onCreate"
+      ],
+      "raw_file_sha256": {
+        "instrumentation.txt": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d",
+        "ui-recovery.txt": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d",
+        "narrow-render.txt": "cc376fcd260b55a01f82c04af5e0a9ead88516f600131a38bdea1a3e05b10a8d",
+        "android-crashes.txt": "9e2075a9bda98ddfbcabe6b1e75dcd61ea8634b42a8f56fb57b2c1d355443310"
+      },
+      "evidence_transport": [
+        {
+          "phase": "main",
+          "status": "verified",
+          "attempts": 1,
+          "report_sha256": "b0e66df8e0b91751f650faf20a58ce0cb729b4f5845823b3d2eed98bf4d510c9",
+          "archive_sha256": "055b332a992c0734045adab6c959caf98b707f285cdc497ba3f636d3df4e036d"
+        },
+        {
+          "phase": "recovery",
+          "status": "verified",
+          "attempts": 1,
+          "report_sha256": "963a2acf51d6de21d50613243d3894e5e2450d9710365e68b6fc45590f9f5218",
+          "archive_sha256": "8c556a4086314435af163fb07ddc467ea9d7351bdf624be0233b47347aa1a3be"
+        },
+        {
+          "phase": "narrow",
+          "status": "verified",
+          "attempts": 1,
+          "report_sha256": "3b800ceb2a389e884958ebb73c10618b907e8bdc893dee07ecdb41b1f7018f7e",
+          "archive_sha256": "b1ba7275bbe7016b114c586954bab5e98b51dbdea4bb9eb1ef5d0093d37dbe61"
+        }
+      ],
+      "verified_framework_check_count": null,
+      "interpretation": "The first startup correction allowed resource configuration to proceed, but API35 then crashed while requesting an insets controller before a DecorView existed. All three phases lack smoke-result JSON; source/integration success does not make Android acceptance pass.",
+      "correction": {
+        "source": "extensions/extension/src/main/java/com/feurstagram/extension/LocalDataActivity.java",
+        "changes": [
+          "Invoke styleWindow only after showHome or showDiagnostics has installed its content",
+          "Explicitly obtain Window.getDecorView before requesting the WindowInsetsController"
+        ],
+        "status_at_recording": "implemented_source_change_next_publication_and_runtime_outcome_pending",
+        "launch_authority_or_runtime_checks_bypassed": false,
+        "verified_by_source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+        "verification_reference": "latest_validation"
+      }
+    }
+  ],
+  "corrected_validation_at_recording": {
+    "source_commit": "c30928a27d03bd8b1af9575e992560d78c4128d6",
+    "source_ci_run_id": 46620364944,
+    "android_ci_run_id": 46620364957,
+    "status": "running_outcome_not_recorded",
+    "local_full_integration_status": "running_outcome_not_recorded",
+    "success_claimed": false,
+    "note": "Historical checkpoint before these runs completed; see followup_validation for their subsequently observed outcomes. Later successful checks never reclassify the initial failed jobs as passed."
+  },
+  "contains_apk_or_signing_material": false,
+  "followup_validation": [
+    {
+      "source_commit": "c30928a27d03bd8b1af9575e992560d78c4128d6",
+      "source_ci": {
+        "run_id": 46620364944,
+        "job_id": 142548200818,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/dvicabi/Projects/actions/runs/46620364944/job/142548200818"
+      },
+      "local_full_original_integration": {
+        "status": "passed",
+        "receipt": "Cabessa-Social/build/integration-019-corrected/integration-receipt.json",
+        "receipt_sha256": "cf0dd1de868c93bc61f2752983c1564dcea2ab3ad6653cce79770742be06b79f",
+        "applied_patch_count": 22,
+        "emitted_dex_check_count": 5,
+        "emitted_dex_checks": [
+          "verify_following_dex.py",
+          "verify_feed_cache_dex.py",
+          "verify_native_route_dex.py",
+          "verify_reel_navigation_dex.py",
+          "verify_required_bridges_dex.py"
+        ],
+        "launcher_branding_passed": true,
+        "source_hash_count": 132,
+        "source_hashes_compared_to_commit": true,
+        "source_hash_mismatches": 0,
+        "unsigned_apk_sha256": "d435756390729ebb59cb445a86f0519f605eee935ae0ff3cffe98f0dc8cf325a",
+        "signed_release": false,
+        "art_execution": false
+      },
+      "android_ci": {
+        "run_id": 46620364957,
+        "job_id": 142548200279,
+        "status": "completed",
+        "conclusion": "failure",
+        "failure_id": "local_data_activity_insets_before_decor"
+      },
+      "overall_android_acceptance_passed": false,
+      "next_source_and_runtime_outcome": "recorded_in_latest_validation"
+    }
+  ],
+  "latest_validation": {
+    "source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+    "source_ci": {
+      "run_id": 46623739879,
+      "job_id": 142559915788,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dvicabi/Projects/actions/runs/46623739879/job/142559915788",
+      "source_tests_passed": 159,
+      "script_gate_tests_passed": 55
+    },
+    "original_integration": {
+      "status": "passed",
+      "receipt_sha256": "592211805e4125a6d6ddd6e590b8b081a36fa879824e4b23569d893f84f4e4f1",
+      "applied_patch_count": 22,
+      "emitted_dex_check_count": 5,
+      "launcher_branding_passed": true,
+      "launcher_component_count": 16,
+      "source_hash_count": 132,
+      "source_hashes_compared_to_commit": true,
+      "source_hash_mismatches": 0,
+      "source_snapshot_sha256": "2fc8e1b46af1373d019a3aa1beb5c09aa5018754b819a85ea510c12fa0632446",
+      "java_source_count": 74,
+      "kotlin_source_count": 27,
+      "unsigned_apk_sha256": "6f80f624fb75434f1d67c7061f195fb3274d93b895157442989bef05023a5558",
+      "patch_bundle_sha256": "6db668c5502738636c42869eeae7e2e371c8c6f80cc4fd2c57f0694d9e5b5daa",
+      "signed_release": false,
+      "original_apk_art_execution": false
+    },
+    "android_ci": {
+      "run_id": 46623740241,
+      "job_id": 142559918056,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dvicabi/Projects/actions/runs/46623740241/job/142559918056",
+      "main": {
+        "result": "passed",
+        "framework_checks_passed": 23,
+        "ui_captures": 73,
+        "player_captures": 3,
+        "named_captures": 76,
+        "result_sha256": "670f397b588f659911ea07f6b2cda6df83d48e1814b98e6b03a3157214d15394"
+      },
+      "narrow": {
+        "result": "passed",
+        "framework_checks_run": 0,
+        "ui_captures": 73,
+        "named_captures": 73,
+        "result_sha256": "484b1d57ffddd9d306c1a78103eb3ef38c02bc00f0e3849767c79996d14b1910"
+      },
+      "total_ui_captures": 146,
+      "total_named_captures": 149,
+      "all_named_captures_present": true,
+      "captures_are_not_claimed_to_be_unique_pixel_images": true,
+      "evidence_transport": [
+        {
+          "phase": "main",
+          "status": "verified",
+          "attempts": 1,
+          "report_sha256": "99e5631514cae726a140f7ffa0eae3f6ade81406334ce654c18e71319830e4b0",
+          "archive_sha256": "6fedb0063a84c7e0635ddd3fcdf753b426dac34a9be5b9f6cefb39fd0f905e68"
+        },
+        {
+          "phase": "narrow",
+          "status": "verified",
+          "attempts": 1,
+          "report_sha256": "e3b3ec08246757cb810cfa6c53f5a4eaa40a6006dde07aa2d3da6d7398370e64",
+          "archive_sha256": "a57cbf4c3bfc034c13f9011995f4ab0b6cb6824a3adc44566faa34f8026351fb"
+        }
+      ],
+      "visual_review_status": "passed_for_new_ui_and_regression_spot_checks",
+      "visual_review_complete_claimed": true,
+      "scope": "Actual Android Activity/MediaPlayer, local preference tools, document Activity results and ContentResolver IO with synthetic fixtures; not real Instagram account integration",
+      "test_doubles": "Local video resolver, empty nativeFetch/nativeCancel bridges, synthetic FollowingNative session/owner bridges, and an instrumented private two-file picker/provider; actual handoff, playback, onboarding, local ownership, codec and IO are production code. Same-UID URI grants do not prove cross-app or vendor-picker compatibility",
+      "production_source_receipt_sha256": "c4029223046974a07d8d10c826eb5d8c75e2409fe7bcd99190219353a242430c",
+      "production_source_hash_count": 73,
+      "production_source_hashes_compared_to_commit": true,
+      "production_source_hash_mismatches": 0,
+      "named_pngs_decode_verified": 149,
+      "distinct_capture_sha256_count": 131,
+      "visual_review": {
+        "source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+        "status": "passed",
+        "normal_new_ui": {
+          "reviewed": 37,
+          "expected": 37,
+          "scope": "All new normal-width onboarding/local-data/branding captures; full Hebrew import light/dark, guide first screen and exact diagnostic JSON also inspected"
+        },
+        "narrow_new_ui": {
+          "reviewed": 37,
+          "expected": 37,
+          "scope": "All new narrow large-font onboarding/local-data/branding captures, including full Hebrew correction originals and actual application icon"
+        },
+        "additional_regression_spot_checks": [
+          "device-results/settings-he-light.png",
+          "narrow-results/settings-he-dark-narrow.png",
+          "narrow-results/feed-he-light-narrow.png",
+          "device-results/backup-import-accounts-he-light.png"
+        ],
+        "observed_result": "Reviewed controls and text are clear, previous-scene Toast does not obscure these captures, and old/new handle @ markers remain with their Latin handle runs",
+        "guide_capture_context": {
+          "onboarding-3-he-light-narrow.png": "Lower scrolled view with the complete final storage note",
+          "onboarding-3-he-dark-narrow.png": "Upper view; not a claim that all guide captures show the same initial scroll position"
+        },
+        "guide_note_reachability": "Actual Android assertion passed for scrolling the complete final note above the fixed footer with both actions fully visible",
+        "warning_state_scope": "Interruption/error ownership behavior is tested; not every warning or failure state has a dedicated screenshot",
+        "all_146_ui_captures_claimed_individually_visually_reviewed": false,
+        "all_149_named_pngs_decode_verified": true
+      }
+    },
+    "artifact_zip_sha256": {
+      "integration-019-final.zip": "035311dc30bc91eaeb6434167145a7901c10dd8f2f115bdb443b2cd91651b633",
+      "bundle-019-final.zip": "68bb3cffef97d0e45c7a84e624b207407e191bd4c9dc90852edff011d3ecfdeb",
+      "android-019-final.zip": "8ed61e8adf8ca4fec0cd52a4165c9d1f9b7e5bef9623cacbe42d45ed83bc6379"
+    },
+    "owner_device_acceptance": "not_performed_by_these_checks",
+    "live_instagram_acceptance": "not_performed_by_these_checks",
+    "signed_apk_release": false,
+    "historical_failures_reclassified": false,
+    "classification": "source_milestone_automation_and_scoped_visual_review_passed",
+    "publication_ready": true,
+    "artifact_ids": {
+      "integration-019-final.zip": 15473773033,
+      "bundle-019-final.zip": 15473413424,
+      "android-019-final.zip": 15475100998
+    },
+    "publication_scope": "reviewed_source_milestone_evidence_only_not_signed_apk_or_live_account_acceptance",
+    "source_evidence_publication_ready": true
+  },
+  "visual_findings": [
+    {
+      "id": "hebrew_import_rename_handle_bidi",
+      "source_commit": "24663676f1ddcde711378ec98785b48109f75120",
+      "status": "closed_for_corrected_revision",
+      "severity": "material_usability",
+      "affected_source": "extensions/extension/src/main/java/com/feurstagram/extension/LocalDataActivity.java",
+      "affected_method": "handleDetail",
+      "observation": "In Hebrew import-rename details, the leading @ of the old handle is reordered away from that handle. On a narrow large-font layout the old and new labels wrap with the stray @ in the Hebrew run, making the reviewed rename ambiguous.",
+      "confirmed_in": [
+        "normal_actual_android_capture",
+        "narrow_large_font_actual_android_capture"
+      ],
+      "capture_sha256": {
+        "device-results/backup-import-accounts-he-light.png": "13cf9b8999a1f9b3a6f1db5418bac8523bc8a76094dbb7fda0f71862d128d71b",
+        "narrow-results/backup-import-accounts-he-light-narrow.png": "273a0c6af4e1735013a9ff185ff886748e6c129e9ad1925abfe72309175733fa"
+      },
+      "automated_ci_checkpoint_remains_passed": true,
+      "meaning": "Passing CI, text-presence assertions and completed captures did not establish correct mixed-direction handle rendering.",
+      "corrective_work_status": "ci_and_fresh_scoped_visual_review_passed",
+      "planned_runtime_gate": "Assert the actual rendered Layout.isRtlCharAt direction for handle characters and visually inspect both widths after the production correction",
+      "next_source_and_ci_results": "both_ci_and_scoped_visual_confirmation_passed_for7c74d38",
+      "publication_hold": false,
+      "correction_source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+      "correction_tree": "00d92be1eba1a5359c9d5a18de17dd409a4ca90e",
+      "implemented_runtime_gate": "Actual Android Layout.isRtlCharAt checks leading @ for old/new and differing Story handles, removes only display isolates as a Hebrew negative control, then restores them and checks again",
+      "runtime_gate_passed": true,
+      "runtime_gate_scope": "Actual TextView direction checks and unisolated negative controls completed inside the normal/narrow UI render matrices, not additional separately counted framework cases",
+      "corrected_capture_sha256": {
+        "device-results/backup-import-accounts-he-light.png": "b14aa8b3cbe7bad9aa3c20f558edd440269c9ad4dff440c5d16141c9856785c9",
+        "narrow-results/backup-import-accounts-he-light-narrow.png": "f6db7133a641297609977a4a97a68b8a356a21f8c6bde02ec2d0f92b6fbd4894"
+      },
+      "resolved_source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+      "affected_checkpoint_remains_defective": true,
+      "resolution_reference": "latest_validation.android_ci.visual_review"
+    }
+  ],
+  "passed_automated_checkpoints": [
+    {
+      "source_commit": "24663676f1ddcde711378ec98785b48109f75120",
+      "source_ci": {
+        "run_id": 46621575498,
+        "job_id": 142552384954,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/dvicabi/Projects/actions/runs/46621575498/job/142552384954",
+        "source_tests_passed": 159,
+        "script_gate_tests_passed": 55
+      },
+      "original_integration": {
+        "status": "passed",
+        "receipt_sha256": "818318624dc788c6cfff31ccc3506750c9e864ed234b3fa337710571e1d891b1",
+        "applied_patch_count": 22,
+        "emitted_dex_check_count": 5,
+        "launcher_branding_passed": true,
+        "launcher_component_count": 16,
+        "source_hash_count": 132,
+        "source_hashes_compared_to_commit": true,
+        "source_hash_mismatches": 0,
+        "source_snapshot_sha256": "a7db97984cc4befd9f76eabed7dd29ff40e3924484c6600038b2687d66a99986",
+        "java_source_count": 74,
+        "kotlin_source_count": 27,
+        "unsigned_apk_sha256": "ee6864255a1ba111959af75805861e16d71376fe091cd670de4d94ae5fefb2c5",
+        "patch_bundle_sha256": "5e3182f94d71100358516a1d6e9df4ab691babaf482b229c3eb6160c46ebaa3a",
+        "signed_release": false,
+        "original_apk_art_execution": false
+      },
+      "android_ci": {
+        "run_id": 46621575761,
+        "job_id": 142552386616,
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/dvicabi/Projects/actions/runs/46621575761/job/142552386616",
+        "main": {
+          "result": "passed",
+          "framework_checks_passed": 23,
+          "ui_captures": 73,
+          "player_captures": 3,
+          "named_captures": 76,
+          "result_sha256": "670f397b588f659911ea07f6b2cda6df83d48e1814b98e6b03a3157214d15394"
+        },
+        "narrow": {
+          "result": "passed",
+          "framework_checks_run": 0,
+          "ui_captures": 73,
+          "named_captures": 73,
+          "result_sha256": "484b1d57ffddd9d306c1a78103eb3ef38c02bc00f0e3849767c79996d14b1910"
+        },
+        "total_ui_captures": 146,
+        "total_named_captures": 149,
+        "all_named_captures_present": true,
+        "captures_are_not_claimed_to_be_unique_pixel_images": true,
+        "evidence_transport": [
+          {
+            "phase": "main",
+            "status": "verified",
+            "attempts": 1,
+            "report_sha256": "5a90a3a8463fdaab95c2149244eeaee15721ff53c9f363b63af40e415cbeb2ae",
+            "archive_sha256": "67a33540ce6ac3330f6a3a5d6a542e9a4c07e7d7ad4e91269c39ced049e45f9f"
+          },
+          {
+            "phase": "narrow",
+            "status": "verified",
+            "attempts": 1,
+            "report_sha256": "5b92747396ce34a972f09110384a19a73dcda219bcae1c14e0f6b732fd078709",
+            "archive_sha256": "ac2896feeaec26c5feef21f7c2b966080984e5e7ee1165a2971571b38a0fb04a"
+          }
+        ],
+        "visual_review_status": "material_hebrew_bidi_finding_open",
+        "visual_review_complete_claimed": false,
+        "scope": "Actual Android Activity/MediaPlayer, local preference tools, document Activity results and ContentResolver IO with synthetic fixtures; not real Instagram account integration",
+        "test_doubles": "Local video resolver, empty nativeFetch/nativeCancel bridges, synthetic FollowingNative session/owner bridges, and an instrumented private two-file picker/provider; actual handoff, playback, onboarding, local ownership, codec and IO are production code. Same-UID URI grants do not prove cross-app or vendor-picker compatibility"
+      },
+      "artifact_zip_sha256": {
+        "integration-019-ci.zip": "a13b070879147a5f93ace1ec12f1dc361d471bc6bf0a7b2b1e6490c660506ffe",
+        "bundle-019-ci.zip": "4375e6005260deaa729c65c5af4ba92f18ae09424593d288aea7ad643c1ed366",
+        "android-019-verified.zip": "f33e5bfec23af9a3d75e8e1d0ccce5813aef7d60e0cd3e093270cd5b9adbb780"
+      },
+      "owner_device_acceptance": "not_performed_by_these_checks",
+      "live_instagram_acceptance": "not_performed_by_these_checks",
+      "signed_apk_release": false,
+      "historical_failures_reclassified": false,
+      "classification": "passed_automated_checkpoint_with_open_visual_finding",
+      "publication_ready": false
+    }
+  ],
+  "correction_validation": {
+    "source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+    "tree": "00d92be1eba1a5359c9d5a18de17dd409a4ca90e",
+    "changes": [
+      "LocalDataActivity isolates Latin handle/rename display runs; stored and exported handle strings are unchanged",
+      "Onboarding explicitly aligns its mixed Hebrew/Latin independent-project note to the locale start edge",
+      "LocalDataSmoke checks actual rendered bidi direction with an unisolated negative control and verifies the final guide note is reachable above its fixed actions on narrow large-font screens",
+      "SmokeInstrumentation waits for the real production Toast to expire before switching locale/theme for the next capture"
+    ],
+    "source_ci": {
+      "run_id": 46623739879,
+      "job_id": 142559915788,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dvicabi/Projects/actions/runs/46623739879/job/142559915788"
+    },
+    "android_ci": {
+      "run_id": 46623740241,
+      "job_id": 142559918056,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dvicabi/Projects/actions/runs/46623740241/job/142559918056"
+    },
+    "successful_runtime_outcome_claimed": true,
+    "visual_finding_closed": true,
+    "note": "Both corrective CI jobs and fresh scoped visual review passed for7c74d38. The246636checkpoint retains its recorded defect and all three historical failed jobs remain failed. No signed APK or owner live-account acceptance is implied.",
+    "status": "automation_and_scoped_visual_review_passed"
+  }
+}

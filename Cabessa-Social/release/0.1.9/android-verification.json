@@ -1,0 +1,1824 @@
+{
+  "source_commit": "7c74d38a6e1c6690900a67986353e3595ca41163",
+  "android_ci": {
+    "run_id": 46623740241,
+    "job_id": 142559918056,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/dvicabi/Projects/actions/runs/46623740241"
+  },
+  "status": "passed",
+  "framework_case_count": 23,
+  "ui_render_count": 146,
+  "named_png_capture_count": 149,
+  "distinct_png_sha256_count": 131,
+  "image_decode_verified": true,
+  "source_hashes_match_published_commit_and_working_source": true,
+  "source_receipt_sha256": "c4029223046974a07d8d10c826eb5d8c75e2409fe7bcd99190219353a242430c",
+  "source_receipt": {
+    "production_sources": {
+      "extensions/extension/src/main/java/com/feurstagram/extension/Activities.java": "356394b7030536a54afe20cc6972ced21d6a3bfb1ca5807c3a38f2fba2095cb5",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Block.java": "691aadf70ecaeb477df5dd68093b15bff744b3df9cb6158b4c3352a0196a91fe",
+      "extensions/extension/src/main/java/com/feurstagram/extension/CabessaUi.java": "002e6868a0dcabdc69541ded5188a187336782b32270d9e9a1438c5b72c7c0f9",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Comments.java": "08b29cd2a39870e898c75f29ecbd9a591b1677d7ed8f2ad1651d0d99be3fe930",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Config.java": "ea8addd1e4b6cd24b30be0edb2ffebd1443afcc9d1ab5c781613f094b240e813",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ContentPreferencesBackup.java": "7e1b0eff1b25e5fea4f242a0ef28f9d071d787d471f5237195894f1c30567eeb",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Display.java": "6f8d99726216cc62afa1fafe57428c2b6b592923898a3f3ebdcf2e7656ab14e9",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ExpressiveSwitch.java": "302fe267ae1728951eb3ec988fd2656d4b610c4e658b93accd1ea3a31af2b25b",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedAuthor.java": "618d763df41e9d4a5d892b63bde5e3803b67c5119a40f3fc2c178c3c93fd5d6b",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheAccess.java": "56455953f87193c9d091873f061ced7c63a4133c549d259b3dd00f9a36f5ea7c",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheNative.java": "8a6ea7977ea4715e505fd8f0dd02291629445d32d1fd4ed2e3a993f4fa136ec9",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedDeliveryLedger.java": "1f1448d7f9bafab16bff28657f093b72f27d8211a3f53b294c3569f813c3587c",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedMuteRules.java": "0d695dce1c35d9697769f72b9d623e21f1e533d021dbaf76b04740e97576a4ca",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedMuteSettings.java": "ddd77531303b54b9d1f83e6488ebb156600cb6ff27c8389eed9657a01070ba9b",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedMutes.java": "4c1ff0a8739b7b814434317385921f5d6a3a8905ca912f5091875b19d1c58d34",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedPostActions.java": "2a8ded4c6537ea79de2678495459e59bd324e5d45b7a980b4351d8bf6ccc7442",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedPostKey.java": "891f772e28e1034e4964ebdabf5d6a56472a3754273ccef69a015b72d3adbe25",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FeedPostState.java": "18b2356b24551755f008045beddc352e936567c18bfcc0b358ac169d28b20731",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingAccountLoader.java": "86d07a663567e6b9877bb38a9f8b467ddc427bad2cc1f4c1fe1cbfdcdffeb8bd",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingCallback.java": "72d2bfd359cf4caaf55f3601cd8344f231c46a9d793fbde558895326a0bbbe33",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingDirectory.java": "2bf93bf26c689175b79aaf04533f4aeaf998dac99725679907f3106852b3efbd",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingMuteFilter.java": "914482e23287476db5ee911cb38bf142f277a1f73f267ea83500a2bb5d3ce77e",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingNative.java": "3a2f42abaae124bcf71721a9431ce8a8fae05353e6d31991bc1c7435c59b2b49",
+      "extensions/extension/src/main/java/com/feurstagram/extension/FollowingPageNative.java": "44811e52f82741723f18285be5ee21766e3c44cdfdd9281f15be7eda12d47acc",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Grayscale.java": "89b5eba6367d442df965450de99e1e4d78e9ee180b9e7c01f4f2cee367692699",
+      "extensions/extension/src/main/java/com/feurstagram/extension/HiddenTabSwipeSkipper.java": "e6d325d7b6e1a85e0af84bb0a45ecbd5508882e489a65a0cccca4aeb42731eca",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Hiders.java": "0fb54385da1c373fe3355e0e187a76d07f0dc834753342ebbe0476b2128551d6",
+      "extensions/extension/src/main/java/com/feurstagram/extension/HomeTabWatcher.java": "7d93a1f0b7710b4cdc8f54f110e2a784523eb88b135823385c88d6e6af8891cb",
+      "extensions/extension/src/main/java/com/feurstagram/extension/JsonContentFilter.java": "f81becfb37cff5475426b2c41082028d3ab71ef108011ae5d0bdce1093444fb6",
+      "extensions/extension/src/main/java/com/feurstagram/extension/LicenseText.java": "f080ee66ec6ec82a9b9fb2a1018666648f0ba6f41d9fb84bbbee84cda1f2c1a6",
+      "extensions/extension/src/main/java/com/feurstagram/extension/LimitFeed.java": "0ff095ff8f7ef7d9e6dabefea33b7bf1f62e6e123852bbdcfc20689c43dc9605",
+      "extensions/extension/src/main/java/com/feurstagram/extension/LocalDataActivity.java": "330a7a08bebaca39036683e7b12f59ef12140e476eb671583dad9fbae6e02432",
+      "extensions/extension/src/main/java/com/feurstagram/extension/LocalDataSession.java": "59c9b9b5ce93ed74336b1938c748e8c6338481130a3cfddf2609cc9dd617f667",
+      "extensions/extension/src/main/java/com/feurstagram/extension/LocalDiagnostics.java": "32aaed2945db70cd246d330da59659402a1bee772469daf36daa217c800e3e6b",
+      "extensions/extension/src/main/java/com/feurstagram/extension/LocalDocumentIO.java": "c76d775093a7f1d2858563ecfda5855bda9b41dd65d4e964d397abb814d3d4ed",
+      "extensions/extension/src/main/java/com/feurstagram/extension/NativePostInfo.java": "3e9e465c5b1b87e06e741b9f7e67ec6daacf768ba0549a2d9dfd06cd76264627",
+      "extensions/extension/src/main/java/com/feurstagram/extension/NativeReelCallback.java": "cfeeabc790d3f371b88b138d727774a96e21c39e8dd8f4e695092157460f5194",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Onboarding.java": "aa114098a72b0b5fc2177d89740b27b71eebcb927e76871fa2cf39967d7ed804",
+      "extensions/extension/src/main/java/com/feurstagram/extension/OnboardingProgress.java": "3e7e6d6e521fd7b16571330cfe44d53f0b5332b49937ca85c054fa68fbb90df8",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ProfileSettingsButton.java": "910d5ae65b9ec7ea504bfbabf505e85df84fbb2288a1411990287650c170829f",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Quoicouview.java": "a272a78ff4c9f6977a2e0085c6eace42372d9de3c4a91c65aa145c98e407f9ed",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelActionCallback.java": "6edc58078cee1e273b56986ea12ea2fb7ca15448c9732bc0c01001af0d8728d9",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelCommentComposer.java": "5f86fc05dd649b65ed174c214387a7302e973b2751b6412cda82626cba797f8f",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelCommentIndex.java": "9105061f6f6f0f96e99a66fbd3afa462313d94b120bd0de9ac8578343df17412",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelCommentNative.java": "e3e618ca3f539f0dddf37378894ba0a8cd97d1325de640ebb0b4a90e0762472e",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelCommentPages.java": "df4998e1831eded95a312eba26f976b273c5cdfbe364b96b923e6a9659bd07f2",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelDetails.java": "31a98e23eafe581a2634e64c636b92ba6edcad44e13ada801aaa94c1adc054a6",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelNativeRoutes.java": "831731cf153e2021dfda2580574ea6848fa19ba5cfc15977a018ed50713ce200",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelNavigationGate.java": "81b79446ede1ff1f25f4c7394d346914e19c8804a8a1f4c25bc6869d441f601b",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelRouteNative.java": "9287e3d11bca468be3bea09632a125244984ba67a3cbeedc662b8f4e0a5413cb",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelRoutePermit.java": "7a44895ae8c72da95edb389bd06f6c9c79f87d171bf6a4c49d8f1942985ac145",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelSocialController.java": "c9070275112d2a298a77d6789365c4a3d50d310611aa51d9c51f6d22481937d7",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelSocialNative.java": "a0d3be0a15ded95623362015993bb48a28a868099d0c4b47b89d42293032027e",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReelSocialState.java": "66ced879c573d8103f9b8d4a4c40eabf2317dce4974bad57454f9f9ba73a0d6e",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ReleaseVersion.java": "40b70ad2c7018468024dc75d5fde69668563ed1a3af6c7c3bebef9eb42f6003d",
+      "extensions/extension/src/main/java/com/feurstagram/extension/RequestPolicy.java": "252ec5c0cd9e4e98726de200666eb211fba0225f72c70c32f61bce85847d60a3",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ResponseFilter.java": "c3cf9c6e1b8057567d75a84724f913268998cb90d38979be4ed5b12c5c54d48d",
+      "extensions/extension/src/main/java/com/feurstagram/extension/RestartActivity.java": "5ef8456791e2f0df443ac17992c1756c1aeaf09e24d1d05fc505cad9faa1b497",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ScopedContentMutes.java": "4b9513abc0b3bf1030fd522a8c4aeea055d2cb84bb7fb91b337f9d3666d37f32",
+      "extensions/extension/src/main/java/com/feurstagram/extension/ScopedFeedMutes.java": "81259cbc7b984133f340a360c107106abb6c11fd40ad6fcc4242e25a74c2a92e",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Settings.java": "fb957b839826fa037b4a97eaa55ec7e220f2435e95d3964f2e06eaf61e759dfc",
+      "extensions/extension/src/main/java/com/feurstagram/extension/SharedReelLoader.java": "8d1fb68c633207b47ed6fe1dfb0fa047973ee00e94384ad2460c86ee74e1dd7d",
+      "extensions/extension/src/main/java/com/feurstagram/extension/SharedReelRequestGate.java": "53f6b20dbcd715d29f1d13882c68a9b8ed53a4775af30e57d015130aee001755",
+      "extensions/extension/src/main/java/com/feurstagram/extension/SignatureTrust.java": "295d18de4f95439e7ca20a1dfecb05a6ef2614a19981729c29521fa70b8f50ba",
+      "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelActivity.java": "aa39e21827a3feda825d2f67c87934425171bc0d63c4b3fe74284d2065985ccb",
+      "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelHandoff.java": "356951205466b1eef05bd31fa13a9aa00e51c3fb0f0c20b3246074ded1086bce",
+      "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelPlaybackState.java": "b452082ed6e1a283397df9f85c18bbc461884aee5c31d76b2d1ffdb2e09e327e",
+      "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelPlayer.java": "b455c87c0838846a603718ebd94fb38a087b678b01f1c789cc14be7ef2355b18",
+      "extensions/extension/src/main/java/com/feurstagram/extension/StoriesTrayRow.java": "565381e5e6cd00ce5f57c62f74aed0c65fea98630032754826cc972f8550346a",
+      "extensions/extension/src/main/java/com/feurstagram/extension/StoryAccess.java": "dc947392f6d60462efe497791486c39af3dc1fc4d58be3f3193d8dea2123e8b3",
+      "extensions/extension/src/main/java/com/feurstagram/extension/StoryMuteFilter.java": "eb9c5f0bcf0f5b7ff16dbd16a7b3a0a8481c04c9ad2fc6d879bb332f657e36f1",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Toasts.java": "643c027aef7cd6b993fb8706ca08e1d766003be935f5973d5a5bc9aa0919d854",
+      "extensions/extension/src/main/java/com/feurstagram/extension/Windows.java": "5f825e8caa0b82c7c2d8d794c9aa95a9e6d26954b0dc3784d364f04d5fde20f5"
+    },
+    "production_branding_resources": {
+      "patches/src/main/resources/cabessa-branding/drawable/cabessa_social_foreground.xml": "5609e5acb52bd0ffbd59ed7fb01ed7ebe13556d934730b7620ab8871bb952e5a",
+      "patches/src/main/resources/cabessa-branding/mipmap-anydpi/cabessa_social_launcher.xml": "42c08584ab592f84081f2772e149a190c99335496615236802cff8055b9025ee",
+      "patches/src/main/resources/cabessa-branding/mipmap-anydpi-v26/cabessa_social_launcher.xml": "3de2c96a88b5dda5e9091edc530b0de71f15c430cbf8e871766399797d2cd1c5",
+      "patches/src/main/resources/cabessa-branding/mipmap-anydpi-v33/cabessa_social_launcher.xml": "27a4d0e0e096b2d8d4a86e6c7466310ec5bd29d6efc62355a548eabdda29469c",
+      "patches/src/main/resources/cabessa-branding/values/cabessa_social_brand.xml": "5716864887aa52f17a37ee8050d0b3b8028f67baab33285697813f783806828e"
+    },
+    "test_doubles": [
+      "SingleReelSource allows only local file/loopback fixtures; production CDN gate excluded from this APK",
+      "Only nativeFetch/nativeCancel placeholder bridge bodies in SharedReelLoader are replaced; its lifecycle and request gate remain production code",
+      "FollowingNative session/owner placeholder bridges resolve only synthetic SmokeHostActivity/SmokeUiActivity sessions; actual identity, handoff, invalidation and Activity playback logic remain production code",
+      "Local file intents are redirected to a private synthetic picker/provider; real Activity results, content descriptors and production IO run under one UID, not a vendor picker or cross-UID grant test"
+    ],
+    "scope": "Android framework and synthetic caller; no Instagram account or real Story integration"
+  },
+  "passes": [
+    {
+      "directory": "device-results",
+      "result": {
+        "screenshots_first": false,
+        "status": "passed",
+        "framework_checks": [
+          "opaque_handoff_waits_for_caller_stop_before_media_start",
+          "actual_pause_and_play_controls",
+          "covered_player_releases_and_return_requires_explicit_play",
+          "secondary_menu_is_dismissed_when_player_is_covered",
+          "stale_secondary_menu_callbacks_cannot_copy_close_or_replace_current_menu",
+          "current_menu_copy_works_for_selected_reel_after_player_regains_focus",
+          "activity_recreation_preserves_position_without_autoplay",
+          "back_releases_shared_decoder_and_returns_to_source",
+          "stale_handoff_cannot_reopen_saved_media_url",
+          "unavailable_media_fails_closed_and_back_returns",
+          "late_preparation_cannot_restart_background_playback",
+          "source_stops_before_pending_metadata_lookup_and_back_revokes_request",
+          "same_owner_replacement_session_revokes_playback_on_return",
+          "replacement_session_dismisses_focused_secondary_dialog_on_source_completion",
+          "local_export_writes_exact_reviewed_bytes_after_real_activity_result",
+          "local_import_reads_then_previews_without_writing_until_explicit_apply",
+          "local_import_rejects_a_different_owner_after_real_provider_read",
+          "local_pending_picker_rejects_same_owner_replacement_session_before_io",
+          "local_import_refuses_stale_preview_without_losing_new_local_choice",
+          "local_picker_cancellation_performs_no_io_or_preference_change",
+          "local_background_recreation_stale_buttons_and_interrupted_save_are_fail_closed",
+          "local_diagnostics_saved_bytes_equal_full_preview_and_exclude_seeded_identifiers",
+          "guide_progress_requires_final_decision_and_covered_stale_controls_are_revoked"
+        ],
+        "timeout_scale": 1,
+        "result_storage": "test-app-private-files/smoke-results",
+        "fixture_duration_seconds": 60,
+        "screenshots": [
+          "shared-player.png",
+          "unavailable-player.png",
+          "shared-lookup.png",
+          "inbox-en-light.png",
+          "profile-en-light.png",
+          "settings-en-light.png",
+          "feed-en-light.png",
+          "feed-choices-en-light.png",
+          "feed-options-en-light.png",
+          "inbox-en-dark.png",
+          "profile-en-dark.png",
+          "settings-en-dark.png",
+          "feed-en-dark.png",
+          "feed-choices-en-dark.png",
+          "feed-options-en-dark.png",
+          "inbox-he-light.png",
+          "profile-he-light.png",
+          "settings-he-light.png",
+          "feed-he-light.png",
+          "feed-choices-he-light.png",
+          "feed-options-he-light.png",
+          "inbox-he-dark.png",
+          "profile-he-dark.png",
+          "settings-he-dark.png",
+          "feed-he-dark.png",
+          "feed-choices-he-dark.png",
+          "feed-options-he-dark.png",
+          "inbox-he-system-light.png",
+          "profile-he-system-light.png",
+          "settings-he-system-light.png",
+          "feed-he-system-light.png",
+          "feed-choices-he-system-light.png",
+          "feed-options-he-system-light.png",
+          "inbox-he-system-dark.png",
+          "profile-he-system-dark.png",
+          "settings-he-system-dark.png",
+          "feed-he-system-dark.png",
+          "feed-choices-he-system-dark.png",
+          "feed-options-he-system-dark.png",
+          "onboarding-1-en-light.png",
+          "onboarding-2-en-light.png",
+          "onboarding-3-en-light.png",
+          "backup-home-en-light.png",
+          "backup-export-en-light.png",
+          "backup-import-en-light.png",
+          "backup-import-accounts-en-light.png",
+          "diagnostics-en-light.png",
+          "diagnostics-data-en-light.png",
+          "onboarding-1-en-dark.png",
+          "onboarding-2-en-dark.png",
+          "onboarding-3-en-dark.png",
+          "backup-home-en-dark.png",
+          "backup-export-en-dark.png",
+          "backup-import-en-dark.png",
+          "backup-import-accounts-en-dark.png",
+          "diagnostics-en-dark.png",
+          "diagnostics-data-en-dark.png",
+          "onboarding-1-he-light.png",
+          "onboarding-2-he-light.png",
+          "onboarding-3-he-light.png",
+          "backup-home-he-light.png",
+          "backup-export-he-light.png",
+          "backup-import-he-light.png",
+          "backup-import-accounts-he-light.png",
+          "diagnostics-he-light.png",
+          "diagnostics-data-he-light.png",
+          "onboarding-1-he-dark.png",
+          "onboarding-2-he-dark.png",
+          "onboarding-3-he-dark.png",
+          "backup-home-he-dark.png",
+          "backup-export-he-dark.png",
+          "backup-import-he-dark.png",
+          "backup-import-accounts-he-dark.png",
+          "diagnostics-he-dark.png",
+          "diagnostics-data-he-dark.png",
+          "application-icon-en-light.png"
+        ],
+        "scope": "Actual Android Activity/MediaPlayer, local preference tools, document Activity results and ContentResolver IO with synthetic fixtures; not real Instagram account integration",
+        "test_doubles": "Local video resolver, empty nativeFetch/nativeCancel bridges, synthetic FollowingNative session/owner bridges, and an instrumented private two-file picker/provider; actual handoff, playback, onboarding, local ownership, codec and IO are production code. Same-UID URI grants do not prove cross-app or vendor-picker compatibility"
+      },
+      "result_sha256": "670f397b588f659911ea07f6b2cda6df83d48e1814b98e6b03a3157214d15394",
+      "transport": {
+        "schema_version": 1,
+        "package": "com.dvircab.social.smoke",
+        "transport_status": "verified",
+        "phase": "complete",
+        "attempts": [
+          {
+            "number": 1,
+            "returncode": 0,
+            "bytes": 4533248,
+            "sha256": "6fedb0063a84c7e0635ddd3fcdf753b426dac34a9be5b9f6cefb39fd0f905e68",
+            "matches_snapshot": true
+          }
+        ],
+        "instrumentation_retried": false,
+        "instrumentation_result_modified": false,
+        "remote_snapshot": "/data/user/0/com.dvircab.social.smoke/files/smoke-evidence-9751c30736844163a6f9acfa32fbc04f.tar",
+        "snapshot_sha256": "6fedb0063a84c7e0635ddd3fcdf753b426dac34a9be5b9f6cefb39fd0f905e68",
+        "archive_file": "device-results.tar",
+        "extracted_files": 77,
+        "private_snapshot_removed": true
+      },
+      "transport_sha256": "99e5631514cae726a140f7ffa0eae3f6ade81406334ce654c18e71319830e4b0"
+    },
+    {
+      "directory": "narrow-results",
+      "result": {
+        "screenshots_first": false,
+        "status": "passed",
+        "framework_checks": [],
+        "timeout_scale": 1,
+        "result_storage": "test-app-private-files/smoke-results",
+        "fixture_duration_seconds": 60,
+        "screenshots": [
+          "inbox-en-light-narrow.png",
+          "profile-en-light-narrow.png",
+          "settings-en-light-narrow.png",
+          "feed-en-light-narrow.png",
+          "feed-choices-en-light-narrow.png",
+          "feed-options-en-light-narrow.png",
+          "inbox-en-dark-narrow.png",
+          "profile-en-dark-narrow.png",
+          "settings-en-dark-narrow.png",
+          "feed-en-dark-narrow.png",
+          "feed-choices-en-dark-narrow.png",
+          "feed-options-en-dark-narrow.png",
+          "inbox-he-light-narrow.png",
+          "profile-he-light-narrow.png",
+          "settings-he-light-narrow.png",
+          "feed-he-light-narrow.png",
+          "feed-choices-he-light-narrow.png",
+          "feed-options-he-light-narrow.png",
+          "inbox-he-dark-narrow.png",
+          "profile-he-dark-narrow.png",
+          "settings-he-dark-narrow.png",
+          "feed-he-dark-narrow.png",
+          "feed-choices-he-dark-narrow.png",
+          "feed-options-he-dark-narrow.png",
+          "inbox-he-system-light-narrow.png",
+          "profile-he-system-light-narrow.png",
+          "settings-he-system-light-narrow.png",
+          "feed-he-system-light-narrow.png",
+          "feed-choices-he-system-light-narrow.png",
+          "feed-options-he-system-light-narrow.png",
+          "inbox-he-system-dark-narrow.png",
+          "profile-he-system-dark-narrow.png",
+          "settings-he-system-dark-narrow.png",
+          "feed-he-system-dark-narrow.png",
+          "feed-choices-he-system-dark-narrow.png",
+          "feed-options-he-system-dark-narrow.png",
+          "onboarding-1-en-light-narrow.png",
+          "onboarding-2-en-light-narrow.png",
+          "onboarding-3-en-light-narrow.png",
+          "backup-home-en-light-narrow.png",
+          "backup-export-en-light-narrow.png",
+          "backup-import-en-light-narrow.png",
+          "backup-import-accounts-en-light-narrow.png",
+          "diagnostics-en-light-narrow.png",
+          "diagnostics-data-en-light-narrow.png",
+          "onboarding-1-en-dark-narrow.png",
+          "onboarding-2-en-dark-narrow.png",
+          "onboarding-3-en-dark-narrow.png",
+          "backup-home-en-dark-narrow.png",
+          "backup-export-en-dark-narrow.png",
+          "backup-import-en-dark-narrow.png",
+          "backup-import-accounts-en-dark-narrow.png",
+          "diagnostics-en-dark-narrow.png",
+          "diagnostics-data-en-dark-narrow.png",
+          "onboarding-1-he-light-narrow.png",
+          "onboarding-2-he-light-narrow.png",
+          "onboarding-3-he-light-narrow.png",
+          "backup-home-he-light-narrow.png",
+          "backup-export-he-light-narrow.png",
+          "backup-import-he-light-narrow.png",
+          "backup-import-accounts-he-light-narrow.png",
+          "diagnostics-he-light-narrow.png",
+          "diagnostics-data-he-light-narrow.png",
+          "onboarding-1-he-dark-narrow.png",
+          "onboarding-2-he-dark-narrow.png",
+          "onboarding-3-he-dark-narrow.png",
+          "backup-home-he-dark-narrow.png",
+          "backup-export-he-dark-narrow.png",
+          "backup-import-he-dark-narrow.png",
+          "backup-import-accounts-he-dark-narrow.png",
+          "diagnostics-he-dark-narrow.png",
+          "diagnostics-data-he-dark-narrow.png",
+          "application-icon-en-light-narrow.png"
+        ],
+        "scope": "Actual Android Activity/MediaPlayer, local preference tools, document Activity results and ContentResolver IO with synthetic fixtures; not real Instagram account integration",
+        "test_doubles": "Local video resolver, empty nativeFetch/nativeCancel bridges, synthetic FollowingNative session/owner bridges, and an instrumented private two-file picker/provider; actual handoff, playback, onboarding, local ownership, codec and IO are production code. Same-UID URI grants do not prove cross-app or vendor-picker compatibility"
+      },
+      "result_sha256": "484b1d57ffddd9d306c1a78103eb3ef38c02bc00f0e3849767c79996d14b1910",
+      "transport": {
+        "schema_version": 1,
+        "package": "com.dvircab.social.smoke",
+        "transport_status": "verified",
+        "phase": "complete",
+        "attempts": [
+          {
+            "number": 1,
+            "returncode": 0,
+            "bytes": 12044288,
+            "sha256": "a57cbf4c3bfc034c13f9011995f4ab0b6cb6824a3adc44566faa34f8026351fb",
+            "matches_snapshot": true
+          }
+        ],
+        "instrumentation_retried": false,
+        "instrumentation_result_modified": false,
+        "remote_snapshot": "/data/user/0/com.dvircab.social.smoke/files/smoke-evidence-ad56d86fac4649f382aba0896720d2ae.tar",
+        "snapshot_sha256": "a57cbf4c3bfc034c13f9011995f4ab0b6cb6824a3adc44566faa34f8026351fb",
+        "archive_file": "narrow-results.tar",
+        "extracted_files": 151,
+        "private_snapshot_removed": true
+      },
+      "transport_sha256": "e3b3ec08246757cb810cfa6c53f5a4eaa40a6006dde07aa2d3da6d7398370e64"
+    }
+  ],
+  "images": [
+    {
+      "path": "device-results/shared-player.png",
+      "bytes": 25085,
+      "sha256": "2f60ef15e04321e112abab6564891df433ce1d7b49505776b3426d5308f6e664",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/unavailable-player.png",
+      "bytes": 36795,
+      "sha256": "31571171285f7723dbcb51a4b78465f5654fee1aa927c226d88b417c035e335c",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/shared-lookup.png",
+      "bytes": 17465,
+      "sha256": "2f579ad434c0a5368c9091433dd99d2983330ceb0da24d3a2fe2de796ab801c1",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/inbox-en-light.png",
+      "bytes": 22834,
+      "sha256": "3cbb7790d8c8ab8e0176db5f3e2b41dc0f878f1f2ddd9d0c48dd0bc99bc8f19b",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/profile-en-light.png",
+      "bytes": 13342,
+      "sha256": "17b41d2c705cba2274c76782524be537ffe5cb036ebfc8402fccb193fcd51727",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/settings-en-light.png",
+      "bytes": 74968,
+      "sha256": "ca7c3dafc8a244925ddc98fab554ec7300c33b9966a4a14fdbe413a1aa30c830",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-en-light.png",
+      "bytes": 65263,
+      "sha256": "0b277adeb265f0a1745e9c0379437f7346d06d3501feed5c3f4783dcd67aa166",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-choices-en-light.png",
+      "bytes": 65263,
+      "sha256": "0b277adeb265f0a1745e9c0379437f7346d06d3501feed5c3f4783dcd67aa166",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-options-en-light.png",
+      "bytes": 83043,
+      "sha256": "207e1dcacd110e1a2dd7d62ff3cb0dfdba82a286b5442940ce064925e725f89c",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/inbox-en-dark.png",
+      "bytes": 22041,
+      "sha256": "d5618b948dad9a943df35e48b971a4b6947943f08cbd06040d1ea2bfe1006d26",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/profile-en-dark.png",
+      "bytes": 12265,
+      "sha256": "c59f25fa9a96c09a5a09c6c6b0b2a1cb4ac245f8ed55ea871e2f28c64a68db31",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/settings-en-dark.png",
+      "bytes": 72225,
+      "sha256": "6dc7e902524fe00736d68ebed7b623e7f946540ab2948dddcdf69ed25bc28714",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-en-dark.png",
+      "bytes": 62119,
+      "sha256": "191d6ea9c93d627e688bb28a999361a8c1ce98db041eaf03ef45af79ecaf26ba",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-choices-en-dark.png",
+      "bytes": 62119,
+      "sha256": "191d6ea9c93d627e688bb28a999361a8c1ce98db041eaf03ef45af79ecaf26ba",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-options-en-dark.png",
+      "bytes": 77584,
+      "sha256": "00b3e32a4de521f227cacd44e9927e7f4de82f49dbd8512139a376d46bdc5ab7",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/inbox-he-light.png",
+      "bytes": 20033,
+      "sha256": "dc7f07e8daf549e75f81c30894eff4bf5a4492d8151b95013616df96674d1878",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/profile-he-light.png",
+      "bytes": 13379,
+      "sha256": "49567b0145864da3c52f3e0185fb0d744b7e1590df6d0b79937b03599da2251c",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/settings-he-light.png",
+      "bytes": 51232,
+      "sha256": "63878c6b4aabb2c0b4c3ab4e7c33b246aa206b126eae14cfe661d87b9e871c2d",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-he-light.png",
+      "bytes": 52988,
+      "sha256": "b615c7d67c33c758eeb2e9bb45c127552b6514d32abfd73b1e6bf4b3e5f3d985",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-choices-he-light.png",
+      "bytes": 52988,
+      "sha256": "b615c7d67c33c758eeb2e9bb45c127552b6514d32abfd73b1e6bf4b3e5f3d985",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-options-he-light.png",
+      "bytes": 61045,
+      "sha256": "18f59e0d0806d934d37e78ec86156f6b52694230dea0df25a3ee2df563a32a8e",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/inbox-he-dark.png",
+      "bytes": 19518,
+      "sha256": "10ce0e669a613607a77118891261378a785c1d3123d9b3ea4710bef392a93111",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/profile-he-dark.png",
+      "bytes": 12268,
+      "sha256": "99c474325ea92c4033d272c2dfd2692d8d4660e9cfef1a4b9c524b5e61693ba0",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/settings-he-dark.png",
+      "bytes": 48870,
+      "sha256": "989744cadced600745b6daad3f8d1f2afbab14c0e4fd39ef8fc98e4d37f5ce62",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-he-dark.png",
+      "bytes": 50723,
+      "sha256": "5c700229a43eaf870a1a13e85b5b5a356059ce26b96b6df58cbe08b9af8cccf0",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-choices-he-dark.png",
+      "bytes": 50723,
+      "sha256": "5c700229a43eaf870a1a13e85b5b5a356059ce26b96b6df58cbe08b9af8cccf0",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-options-he-dark.png",
+      "bytes": 62732,
+      "sha256": "e786211bc814a3de3808c98937bd47ff24d21b857d01667b308b00d3ced68d3a",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/inbox-he-system-light.png",
+      "bytes": 20033,
+      "sha256": "dc7f07e8daf549e75f81c30894eff4bf5a4492d8151b95013616df96674d1878",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/profile-he-system-light.png",
+      "bytes": 13379,
+      "sha256": "49567b0145864da3c52f3e0185fb0d744b7e1590df6d0b79937b03599da2251c",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/settings-he-system-light.png",
+      "bytes": 51232,
+      "sha256": "63878c6b4aabb2c0b4c3ab4e7c33b246aa206b126eae14cfe661d87b9e871c2d",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-he-system-light.png",
+      "bytes": 52929,
+      "sha256": "24231a254a7fa6aa11f23af44786cfc964d66c5e751c510f52451a1009621df1",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-choices-he-system-light.png",
+      "bytes": 52929,
+      "sha256": "24231a254a7fa6aa11f23af44786cfc964d66c5e751c510f52451a1009621df1",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-options-he-system-light.png",
+      "bytes": 61112,
+      "sha256": "aa2ba4af598d1f70d0c3f1d48d31f8bef18a8039945a6676a00226d1fa4ac2b2",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/inbox-he-system-dark.png",
+      "bytes": 19571,
+      "sha256": "b2f97a0dd4da5c701ecc9b32a9286c2440cbba191f19217ac711d64b47d5342c",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/profile-he-system-dark.png",
+      "bytes": 12334,
+      "sha256": "07d23aeaf241c1fd4ecc5689d478919293ab12d872ee3b8d8221c78d5cb64ed3",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/settings-he-system-dark.png",
+      "bytes": 48938,
+      "sha256": "501532b1b74d9706a549fb05e6e33b0b8e51126e5959d754b0ca88265d166423",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-he-system-dark.png",
+      "bytes": 50754,
+      "sha256": "50f02b48c864d9ad7d9092da203613cd82fa6b5f06c83aa96e3550eed70709d5",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-choices-he-system-dark.png",
+      "bytes": 50754,
+      "sha256": "50f02b48c864d9ad7d9092da203613cd82fa6b5f06c83aa96e3550eed70709d5",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/feed-options-he-system-dark.png",
+      "bytes": 59884,
+      "sha256": "13e0463a0c4ef670c074b990bd1f4408875daf5b2e62d73f31687eacfa31afb5",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-1-en-light.png",
+      "bytes": 69368,
+      "sha256": "6cdb3fd8e2c6f6ff9e5cb2de7035734f1bf632dd4d333d8b2d2370ee82971be4",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-2-en-light.png",
+      "bytes": 74056,
+      "sha256": "48aef1c7264a4ddae21aeec637c8a29d4f10628e0413f8a17d7a90141e53e486",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-3-en-light.png",
+      "bytes": 72922,
+      "sha256": "abe5a5976f66a820e429eb4660da104da43bf2c1140debb0d37e1b1566f639ac",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-home-en-light.png",
+      "bytes": 76110,
+      "sha256": "9de27bf0c286a455fdccb5f553fb8687852d5a5c2be982b7233a1b662c772145",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-export-en-light.png",
+      "bytes": 80614,
+      "sha256": "ad4a30b60d00162ace60e28e2811841e851ac4afc7c718db58e1bc8c83dc153d",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-import-en-light.png",
+      "bytes": 102883,
+      "sha256": "0bf9ec6bd4fdeb5af71a3df0256a62e990a8032e5c1c8fa534c5abbbbcc0a7fe",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-import-accounts-en-light.png",
+      "bytes": 103829,
+      "sha256": "23d6fccf3cb7d5eeaa911549e739535245b7a65232bf5a84f99d1fe4665c2607",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/diagnostics-en-light.png",
+      "bytes": 107423,
+      "sha256": "564706c719d860030d6df5eecfab1e8a1aadd934f0ba1651e0dafc88dc720ee8",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/diagnostics-data-en-light.png",
+      "bytes": 82406,
+      "sha256": "4df0eb6fa518dd954ee0fe2876a8ce8b08ff5b516e9ea719ae590bdec11fd6b6",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-1-en-dark.png",
+      "bytes": 67189,
+      "sha256": "d93053918d8de5d61c510efce20a0475acc33287d018bc00eeedc04a8cf2c793",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-2-en-dark.png",
+      "bytes": 71965,
+      "sha256": "6a54758124c9c68c0a9fe8902aba531d6dfa2e22a892810ccf712b9b81ead969",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-3-en-dark.png",
+      "bytes": 70594,
+      "sha256": "e7f0d53d4ec6da0e8fc2b1a5291fd0e2bd077fac3b275e3d04b803f917769cfe",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-home-en-dark.png",
+      "bytes": 74209,
+      "sha256": "9593cdd1b563d3f664967b8d05f646dba2dd1267e2f472eb748f09e19e5e6069",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-export-en-dark.png",
+      "bytes": 77743,
+      "sha256": "7cc04c5fbbb53182725a2e6c4b3bcb19af1aaa70c4352f2d2a560d348dcd7dc3",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-import-en-dark.png",
+      "bytes": 101299,
+      "sha256": "9581b7dd2c2bca1a18024c427d889c35172a4c4c9571af465e1347f3bcf32a3d",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-import-accounts-en-dark.png",
+      "bytes": 101747,
+      "sha256": "3843a2f4f87d1a85011a94cf0ed4315c4a7b6eeca37cb5a2c985f698da21502a",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/diagnostics-en-dark.png",
+      "bytes": 106218,
+      "sha256": "cd4fedf52502b5ea1dbaba5da0d86fa9b2ab08ea15cc343d01bbf1bb2d696f3e",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/diagnostics-data-en-dark.png",
+      "bytes": 80709,
+      "sha256": "389797f9dddc5e0c95bbb59326fade299c9d5bc8df4a9f3bfaee2a8a13d45bfc",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-1-he-light.png",
+      "bytes": 63825,
+      "sha256": "f9c69b4ce2d5bdebb8da2e88f5c5494a7ea6114e4c0ca12ee4b6488435a24c51",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-2-he-light.png",
+      "bytes": 55788,
+      "sha256": "cb353f25391bce1844f8d6b51e77081e92bf117f74e3969f22a542b832b46b64",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-3-he-light.png",
+      "bytes": 56662,
+      "sha256": "7df726f459078871e1fbabe18024942c1d510720681723046127b08228773d46",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-home-he-light.png",
+      "bytes": 49472,
+      "sha256": "da1a28e4f146207e53959432ccc55b3989ce6b76fa4694af2a48d320d6a477a5",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-export-he-light.png",
+      "bytes": 65062,
+      "sha256": "ec64c11fcee0567d5bc362b068bee416065a3de08f07d07c45e24ce2c56a071f",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-import-he-light.png",
+      "bytes": 82466,
+      "sha256": "566385db87617b5c499aa1078fe9f66dfac196336a37a6ec4a2b612cb085c493",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-import-accounts-he-light.png",
+      "bytes": 82867,
+      "sha256": "b14aa8b3cbe7bad9aa3c20f558edd440269c9ad4dff440c5d16141c9856785c9",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/diagnostics-he-light.png",
+      "bytes": 81989,
+      "sha256": "a877e79c4e490ab961734d6c9950c46235a427dcddd1721700a9351fe7e29e1b",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/diagnostics-data-he-light.png",
+      "bytes": 77543,
+      "sha256": "cff253b97874a085dc452b6434fcb502c5771648e247aa383c59fc447c66a87c",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-1-he-dark.png",
+      "bytes": 62213,
+      "sha256": "d3a9f665989517d974ea5a94ce37a72fda10307c6b8a8d7aa8719bb6544ab480",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-2-he-dark.png",
+      "bytes": 53872,
+      "sha256": "48c98b3d38da8a9fae7194ef6f987b48d680dc9ae6b2bafd389f578f0e1bdfac",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/onboarding-3-he-dark.png",
+      "bytes": 55196,
+      "sha256": "754b0c81da1d7aaefeb431b12c0aaa1d604a37ad66f5864ac6a3fcae04542d85",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-home-he-dark.png",
+      "bytes": 47311,
+      "sha256": "2a18fbed0d3d8196a5a32a78f58bcfc698b01765b9a6e7d11dcd910f7ec05a06",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-export-he-dark.png",
+      "bytes": 62665,
+      "sha256": "39abadc5034fe47148081e14a8f3299f435a3e5ef4a3ede996b704ed1756cbc5",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-import-he-dark.png",
+      "bytes": 80955,
+      "sha256": "dfdb756f21955341949c937500915626fb6673e0cd07c3c0cd77faf499b18067",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/backup-import-accounts-he-dark.png",
+      "bytes": 81117,
+      "sha256": "0c986359c96f69764677a797c2591531f5d8d0ad083998d20f8b67df99e61ffd",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/diagnostics-he-dark.png",
+      "bytes": 80518,
+      "sha256": "3e21bebd562422574a2ca3c76d12d4113d99fce24fd89f8210879653b9c71c9b",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/diagnostics-data-he-dark.png",
+      "bytes": 76135,
+      "sha256": "6841e21b4fff783f4811e3b75eda3b04120609c634c49637154ad9067da77b6e",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "device-results/application-icon-en-light.png",
+      "bytes": 26602,
+      "sha256": "e95a03790a72641cc6ba27d483cf5b56d15cb2bc70ea2362ca1aba3a2717f0e7",
+      "dimensions": [
+        720,
+        1280
+      ]
+    },
+    {
+      "path": "narrow-results/inbox-en-light-narrow.png",
+      "bytes": 43909,
+      "sha256": "1e5a78af57e07326803dc37653f2c7ee1cdb2d97b8b62248c83721e180ec1a77",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/profile-en-light-narrow.png",
+      "bytes": 25446,
+      "sha256": "16a01294b5fce623d222fd4ee1c321cd3cd27a3de70d0b420fb71e55bb691a45",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/settings-en-light-narrow.png",
+      "bytes": 126957,
+      "sha256": "4623dd7247f1b45c0e9330bf1c04f318978890940391cc519d3cd786e835f7f7",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-en-light-narrow.png",
+      "bytes": 116419,
+      "sha256": "5c94dfad3e4a3b00017475423f8b3b24a100882e9ab76dffe93af44412585d90",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-choices-en-light-narrow.png",
+      "bytes": 116419,
+      "sha256": "5c94dfad3e4a3b00017475423f8b3b24a100882e9ab76dffe93af44412585d90",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-options-en-light-narrow.png",
+      "bytes": 142808,
+      "sha256": "760058f5e4b8c0b93b1e10cafc2c6fa99565d8a6a9dc929916864f9787d377f3",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/inbox-en-dark-narrow.png",
+      "bytes": 43988,
+      "sha256": "cae964ac979510ab304cfd32d2c6bc7b716dae3fa54969bfa1f89544e9f79517",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/profile-en-dark-narrow.png",
+      "bytes": 24413,
+      "sha256": "ff7148c34445a6154a040655cb775bbd3d5bc459ae7bb86afae976ff65fc1895",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/settings-en-dark-narrow.png",
+      "bytes": 123786,
+      "sha256": "9e752e17b1e2da45c6ae4f20526173e1c93db5dab47b5e3117911a06fe72d410",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-en-dark-narrow.png",
+      "bytes": 113833,
+      "sha256": "2c4c0aabe31b4df307a5456c8e860209ebfeb58da1e29cbe07834e27640fba7f",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-choices-en-dark-narrow.png",
+      "bytes": 113833,
+      "sha256": "2c4c0aabe31b4df307a5456c8e860209ebfeb58da1e29cbe07834e27640fba7f",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-options-en-dark-narrow.png",
+      "bytes": 142497,
+      "sha256": "85b0eb666aa7039f469231e35005e826500b3d64d31846f146cd08b7a04601be",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/inbox-he-light-narrow.png",
+      "bytes": 37542,
+      "sha256": "8bfe2d14ee7909da05bce7a6e07121c9027ea143f12f567ae67971c720094908",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/profile-he-light-narrow.png",
+      "bytes": 25443,
+      "sha256": "fabe071f1094d355aba76f7dc341e3d7f07eb41d0d983aed4285120226b3bc5c",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/settings-he-light-narrow.png",
+      "bytes": 82593,
+      "sha256": "1b5541ac11ce6e4510e2fea747b4c7663b3fd30644483266dee060aec6287960",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-he-light-narrow.png",
+      "bytes": 89274,
+      "sha256": "4adfcecca22244be439e6af680fa433c67b9aed0a6aeca69648be7383426cef1",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-choices-he-light-narrow.png",
+      "bytes": 89274,
+      "sha256": "4adfcecca22244be439e6af680fa433c67b9aed0a6aeca69648be7383426cef1",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-options-he-light-narrow.png",
+      "bytes": 97522,
+      "sha256": "6b7602f16d2b80e1727c2754413a35cc9d2defa3ee55c772e1b2603212eb0fa4",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/inbox-he-dark-narrow.png",
+      "bytes": 37969,
+      "sha256": "659cd5e3f3a795bd8716db0cee4b3c9c270660d795f49b2c9da06caa5aaa63b5",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/profile-he-dark-narrow.png",
+      "bytes": 24409,
+      "sha256": "e5b7c3c7f8a85bf13d56d8bde7b58fb39c1a53e7667e7e67cff22916d88603e4",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/settings-he-dark-narrow.png",
+      "bytes": 80962,
+      "sha256": "bc3dbe1029aac51e06670d672031c2e189274ad42cf6df047e6482c76e4e4c0d",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-he-dark-narrow.png",
+      "bytes": 86708,
+      "sha256": "4762de2193bcbff65b23d6172d67965b926b8a6395f6af411707ac90f12041fb",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-choices-he-dark-narrow.png",
+      "bytes": 86708,
+      "sha256": "4762de2193bcbff65b23d6172d67965b926b8a6395f6af411707ac90f12041fb",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-options-he-dark-narrow.png",
+      "bytes": 96655,
+      "sha256": "f19d1b43634258518d7031a12d6510987a9f81572b4615b7ece7f1c34dd63f08",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/inbox-he-system-light-narrow.png",
+      "bytes": 37542,
+      "sha256": "8bfe2d14ee7909da05bce7a6e07121c9027ea143f12f567ae67971c720094908",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/profile-he-system-light-narrow.png",
+      "bytes": 25443,
+      "sha256": "fabe071f1094d355aba76f7dc341e3d7f07eb41d0d983aed4285120226b3bc5c",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/settings-he-system-light-narrow.png",
+      "bytes": 82593,
+      "sha256": "1b5541ac11ce6e4510e2fea747b4c7663b3fd30644483266dee060aec6287960",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-he-system-light-narrow.png",
+      "bytes": 89274,
+      "sha256": "4adfcecca22244be439e6af680fa433c67b9aed0a6aeca69648be7383426cef1",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-choices-he-system-light-narrow.png",
+      "bytes": 88860,
+      "sha256": "9a7b58130cff4645a9c77d45506399a69d6e23af7f2981b8edad00681279f0d7",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-options-he-system-light-narrow.png",
+      "bytes": 97106,
+      "sha256": "bc40a86fd13a30080cd0c1c79965ac626a551e019d8fc02753bf8a858285b1b9",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/inbox-he-system-dark-narrow.png",
+      "bytes": 37557,
+      "sha256": "025eafc3ec0fea33842a0bfaa2256ff52151ce884aba009176c3f0dcf767f267",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/profile-he-system-dark-narrow.png",
+      "bytes": 24020,
+      "sha256": "ddfebe5bf01879655ecdd8b30ba896eac274c2c43e422594ddc4262d976c887a",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/settings-he-system-dark-narrow.png",
+      "bytes": 80574,
+      "sha256": "d5bd45cf4e4cf6328ccd857d498288a6e3c68267030d5937d92d87ca3238954d",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-he-system-dark-narrow.png",
+      "bytes": 86300,
+      "sha256": "cd521d8edce54a95b9554baa7ae05e362fa7c8fd6b08f57f54174512d846e4d1",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-choices-he-system-dark-narrow.png",
+      "bytes": 86300,
+      "sha256": "cd521d8edce54a95b9554baa7ae05e362fa7c8fd6b08f57f54174512d846e4d1",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/feed-options-he-system-dark-narrow.png",
+      "bytes": 96258,
+      "sha256": "d7d8a86ace462a1a3c392a462a12a078f9866435843f29a1072e29127e413298",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-1-en-light-narrow.png",
+      "bytes": 140274,
+      "sha256": "7339a59f928f1b93efcb8b408650ac5ff69fd7d480be83a004229aebdf8ba811",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-2-en-light-narrow.png",
+      "bytes": 143762,
+      "sha256": "a6de6f972715ad751730c55afef34b4b86a36a993b140c2359ccfc09faf6ab9c",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-3-en-light-narrow.png",
+      "bytes": 132995,
+      "sha256": "a9780a75ec2ad43c5a33ade285ea5365862cc35d168ef149a6bd7c7da2157e9d",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-home-en-light-narrow.png",
+      "bytes": 155583,
+      "sha256": "7c8eeb984ce16e30678f135c0f47823f442d4748c801b2ca2ead3e0d46eabf27",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-export-en-light-narrow.png",
+      "bytes": 137986,
+      "sha256": "c454a508d873aa508ba04453c7d272f06e753b9bc34b350b9fd9af83ba1761cf",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-import-en-light-narrow.png",
+      "bytes": 148377,
+      "sha256": "0005781a672e5675dd3b07ff99a43d1e1ec3fa17c5c0d631de1a0745b22629ca",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-import-accounts-en-light-narrow.png",
+      "bytes": 153096,
+      "sha256": "c90e163c074c766d4b7e4f268579d3b9c6b200344d35edc54c24e44df4ef5970",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/diagnostics-en-light-narrow.png",
+      "bytes": 161700,
+      "sha256": "7f07d3382f4f6a36bed5c4d09492c5e97e11765fed103b4278df6ecca8f53989",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/diagnostics-data-en-light-narrow.png",
+      "bytes": 136612,
+      "sha256": "56c760763203531b062b839fd291f0766d8025dc94b7b154b84ff56ba399ecc0",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-1-en-dark-narrow.png",
+      "bytes": 138589,
+      "sha256": "ae467681831e3e34fc9572355a1cba57e904eed85bdc93348ea9474bc7685767",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-2-en-dark-narrow.png",
+      "bytes": 141888,
+      "sha256": "8481c4c574a5b1164e3d2d20f92700e526f82874ef2fcaed630e610f6a0f1f06",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-3-en-dark-narrow.png",
+      "bytes": 131676,
+      "sha256": "7dc40d3d564a6949b0d22d6751c545d3b3541178d2bdc6f4ef07e2843e376887",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-home-en-dark-narrow.png",
+      "bytes": 154704,
+      "sha256": "fcea9f41b77c2e29e2e36f12b1cbf80ad5bbf9fe63f0ca6e1d7794a986d8873d",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-export-en-dark-narrow.png",
+      "bytes": 135993,
+      "sha256": "70de26fc05b2d38bc6efa7a2511f409cebf5b4e04acdfac5d0929c70527e11bb",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-import-en-dark-narrow.png",
+      "bytes": 148004,
+      "sha256": "4e7b74acc74e6d2776d9810e9f9b1492b1f87f77139d6b2c5ec7bacaebeb0c2c",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-import-accounts-en-dark-narrow.png",
+      "bytes": 151469,
+      "sha256": "04d9a6a1f7c7defc9ff4146e8ce7823a743231c693b3620717f7b83112ce6921",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/diagnostics-en-dark-narrow.png",
+      "bytes": 161611,
+      "sha256": "383cbc9beb864406f389135534eaead8bf7b495c84207a00d4fc01021448403d",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/diagnostics-data-en-dark-narrow.png",
+      "bytes": 136558,
+      "sha256": "9095b0767ee674b25ce3b6091a711d76683e7fffd22319df664f53497ce14042",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-1-he-light-narrow.png",
+      "bytes": 119278,
+      "sha256": "ffacf32d1af063edfacf9b757bd36094f9ddfe01e0a3f41573bac3af27e21c34",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-2-he-light-narrow.png",
+      "bytes": 108872,
+      "sha256": "3004bd6f0fb21084bb0b0d4003ff3fd5760feb844d3ba9c572f48df6b025da97",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-3-he-light-narrow.png",
+      "bytes": 99671,
+      "sha256": "86bb46208d98dcff2fc9fc278762421bc349fb1ebe64cafa4221b6dafde2752f",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-home-he-light-narrow.png",
+      "bytes": 92121,
+      "sha256": "7d66a767283fc9e786dfae356d4817603ac9ed018bfce0d8b9f463ed3a546ada",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-export-he-light-narrow.png",
+      "bytes": 104479,
+      "sha256": "961ad990cd0039c88c94be806765e2fa50512105fd03617a95f4b9f7dcf6e328",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-import-he-light-narrow.png",
+      "bytes": 97565,
+      "sha256": "89a28aa397913127f27b7ebfde6e93c01174f6f1209edce3fd848fe7d6bae1e4",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-import-accounts-he-light-narrow.png",
+      "bytes": 126173,
+      "sha256": "f6db7133a641297609977a4a97a68b8a356a21f8c6bde02ec2d0f92b6fbd4894",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/diagnostics-he-light-narrow.png",
+      "bytes": 126499,
+      "sha256": "34a7ed67fb7ba7a085392ae8173b12d1cf26548ba83866666bd17e658037081b",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/diagnostics-data-he-light-narrow.png",
+      "bytes": 127472,
+      "sha256": "5cbc37b97a881fd2ae460acc15b10bf38ffb765830ff5364e3909131d9ed93d6",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-1-he-dark-narrow.png",
+      "bytes": 118242,
+      "sha256": "352da31ff27adc36a7c1423a028e50d64787905afa9daf15ac7f9cec8169787a",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-2-he-dark-narrow.png",
+      "bytes": 107821,
+      "sha256": "1ffe3630cab3e5bbff69ce7e737f28182cbefc40aba5f005cc4feb902a1329a4",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/onboarding-3-he-dark-narrow.png",
+      "bytes": 98586,
+      "sha256": "f9ac1f60bbd5025faaa38ac4304049535047ae285cf3aef4770571044cd2fa0f",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-home-he-dark-narrow.png",
+      "bytes": 90623,
+      "sha256": "f57ddba116131b885c2cda9f7c355390c015a970d1262427e1f4ea663e578b4e",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-export-he-dark-narrow.png",
+      "bytes": 101732,
+      "sha256": "27cb1b92b22c283cc7cd8f7ba2f0fdad48002e0dd1b723bae08b00cedd4d4f05",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-import-he-dark-narrow.png",
+      "bytes": 95875,
+      "sha256": "ee48afb3628f7987bd9c6aede84192e0a8b1d73413594f6105bcd775b4728018",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/backup-import-accounts-he-dark-narrow.png",
+      "bytes": 124773,
+      "sha256": "8a39eb22a1bd1b71f8c17d5939f310893273675109942de46c5c30b76314f83d",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/diagnostics-he-dark-narrow.png",
+      "bytes": 125187,
+      "sha256": "d6bd9aa02589c4876f4458138855d24fe6475ef653122b5f1bccae45feda22df",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/diagnostics-data-he-dark-narrow.png",
+      "bytes": 127621,
+      "sha256": "b95e1630ccb21fe93b2ce7dbe5350bfd4fa65483be9dd663adcce5b5e987960f",
+      "dimensions": [
+        960,
+        1920
+      ]
+    },
+    {
+      "path": "narrow-results/application-icon-en-light-narrow.png",
+      "bytes": 47330,
+      "sha256": "1e6c995813d0062ae52bbd6aad35621488e21ac8256aaf0ab7f7250644e74e57",
+      "dimensions": [
+        960,
+        1920
+      ]
+    }
+  ],
+  "selected_permanent_captures": [
+    {
+      "path": "ui/onboarding-1-he-light.png",
+      "source": "device-results/onboarding-1-he-light.png",
+      "sha256": "f9c69b4ce2d5bdebb8da2e88f5c5494a7ea6114e4c0ca12ee4b6488435a24c51"
+    },
+    {
+      "path": "ui/onboarding-2-he-dark.png",
+      "source": "device-results/onboarding-2-he-dark.png",
+      "sha256": "48c98b3d38da8a9fae7194ef6f987b48d680dc9ae6b2bafd389f578f0e1bdfac"
+    },
+    {
+      "path": "ui/backup-home-he-light.png",
+      "source": "device-results/backup-home-he-light.png",
+      "sha256": "da1a28e4f146207e53959432ccc55b3989ce6b76fa4694af2a48d320d6a477a5"
+    },
+    {
+      "path": "ui/backup-import-accounts-he-light.png",
+      "source": "device-results/backup-import-accounts-he-light.png",
+      "sha256": "b14aa8b3cbe7bad9aa3c20f558edd440269c9ad4dff440c5d16141c9856785c9"
+    },
+    {
+      "path": "ui/diagnostics-he-light.png",
+      "source": "device-results/diagnostics-he-light.png",
+      "sha256": "a877e79c4e490ab961734d6c9950c46235a427dcddd1721700a9351fe7e29e1b"
+    },
+    {
+      "path": "ui/settings-he-light.png",
+      "source": "device-results/settings-he-light.png",
+      "sha256": "63878c6b4aabb2c0b4c3ab4e7c33b246aa206b126eae14cfe661d87b9e871c2d"
+    },
+    {
+      "path": "ui/application-icon-en-light.png",
+      "source": "device-results/application-icon-en-light.png",
+      "sha256": "e95a03790a72641cc6ba27d483cf5b56d15cb2bc70ea2362ca1aba3a2717f0e7"
+    },
+    {
+      "path": "ui/onboarding-1-he-dark-narrow.png",
+      "source": "narrow-results/onboarding-1-he-dark-narrow.png",
+      "sha256": "352da31ff27adc36a7c1423a028e50d64787905afa9daf15ac7f9cec8169787a"
+    },
+    {
+      "path": "ui/onboarding-3-he-light-narrow.png",
+      "source": "narrow-results/onboarding-3-he-light-narrow.png",
+      "sha256": "86bb46208d98dcff2fc9fc278762421bc349fb1ebe64cafa4221b6dafde2752f"
+    },
+    {
+      "path": "ui/backup-export-he-dark-narrow.png",
+      "source": "narrow-results/backup-export-he-dark-narrow.png",
+      "sha256": "27cb1b92b22c283cc7cd8f7ba2f0fdad48002e0dd1b723bae08b00cedd4d4f05"
+    },
+    {
+      "path": "ui/backup-import-accounts-he-dark-narrow.png",
+      "source": "narrow-results/backup-import-accounts-he-dark-narrow.png",
+      "sha256": "8a39eb22a1bd1b71f8c17d5939f310893273675109942de46c5c30b76314f83d"
+    },
+    {
+      "path": "ui/diagnostics-data-he-dark-narrow.png",
+      "source": "narrow-results/diagnostics-data-he-dark-narrow.png",
+      "sha256": "b95e1630ccb21fe93b2ce7dbe5350bfd4fa65483be9dd663adcce5b5e987960f"
+    },
+    {
+      "path": "ui/settings-he-dark-narrow.png",
+      "source": "narrow-results/settings-he-dark-narrow.png",
+      "sha256": "bc3dbe1029aac51e06670d672031c2e189274ad42cf6df047e6482c76e4e4c0d"
+    },
+    {
+      "path": "ui/feed-he-light-narrow.png",
+      "source": "narrow-results/feed-he-light-narrow.png",
+      "sha256": "4adfcecca22244be439e6af680fa433c67b9aed0a6aeca69648be7383426cef1"
+    }
+  ],
+  "visual_review": {
+    "status": "passed",
+    "normal_new_captures": 37,
+    "narrow_new_captures": 37,
+    "root_baseline_reviewed": [
+      "device-results/settings-he-light.png",
+      "narrow-results/settings-he-dark-narrow.png",
+      "narrow-results/feed-he-light-narrow.png"
+    ],
+    "root_baseline_result": "No inherited Toast overlay; readable Hebrew; fixed actions visible and three independent content choices clear.",
+    "normal_review": {
+      "reviewed_capture_count": 37,
+      "method": "All nine four-variant contact sheets plus the actual application icon; full Hebrew import account light/dark, onboarding opening and diagnostic JSON originals.",
+      "result": "Correct leading @ placement in old/new handles; Hebrew guide attribution right-aligned; no unexpected Toasts, overlap or clipped action labels."
+    },
+    "narrow_review": {
+      "reviewed_capture_count": 37,
+      "display_width_dp": 320,
+      "font_scale": 1.3,
+      "method": "All 36 scene variants plus the actual application icon; full-resolution Hebrew light/dark onboarding opening and import-account originals.",
+      "result": "Handle prefixes and LTR rename order remain correct across wrapping; readable disclosures and JSON; fixed footer controls visible."
+    },
+    "corrected_findings": [
+      "Hebrew import handle bidi isolation",
+      "Hebrew guide attribution direction/alignment",
+      "Previous-scene Toast contamination in baseline capture sequence"
+    ],
+    "guide_step_three_capture_scope": "Hebrew-light narrow capture shows a lower scroll position with the full final note; Hebrew-dark shows upper content. Actual runtime reachability assertions cover the complete note above visible footer actions.",
+    "supplemental_root_review": [
+      "device-results/backup-import-accounts-he-light.png"
+    ],
+    "excluded": [
+      "Live Instagram account behavior",
+      "Cross-UID/vendor document provider behavior",
+      "Owner-device TalkBack",
+      "Installed proprietary APK ART behavior",
+      "Signed upgrade compatibility"
+    ]
+  },
+  "scope": "Actual Android framework and production Views with synthetic local video, native identity bridge and same-UID document picker/provider; not execution of the modified Instagram APK.",
+  "remaining_gates": [
+    "Live Instagram login/2FA and social actions",
+    "Owner-device Story audio and native navigation",
+    "External/cross-UID and vendor document providers",
+    "TalkBack on the owner device",
+    "Signed upgrade over the existing installation"
+  ]
+}
