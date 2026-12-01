@@ -110,6 +110,38 @@ class VerifiedSigningTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 payload_hashes(apk)
 
+    def test_only_reviewed_original_source_stamp_removal_is_allowed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            original, signed = Path(directory) / "original.apk", Path(directory) / "signed.apk"
+            payload = {"AndroidManifest.xml": b"manifest", "classes.dex": b"dex",
+                       "assets/stamp-cert-sha256": b"application asset"}
+            self.write(original, {**payload, "stamp-cert-sha256": b"a" * 32})
+            before = payload_hashes(original)
+            self.write(signed, payload)
+            self.assertEqual(len(check_payload_preserved(before, signed)), 64)
+            for invalid in [
+                {**payload, "stamp-cert-sha256": b"a" * 32},
+                {**payload, "stamp-cert-sha256": b"b" * 32},
+                {**payload, "classes.dex": b"changed"},
+                {name: value for name, value in payload.items() if name != "assets/stamp-cert-sha256"},
+            ]:
+                self.write(signed, invalid)
+                with self.assertRaises(ValueError):
+                    check_payload_preserved(before, signed)
+            self.write(original, payload)
+            self.write(signed, {**payload, "stamp-cert-sha256": b"a" * 32})
+            with self.assertRaises(ValueError):
+                check_payload_preserved(payload_hashes(original), signed)
+
+    def test_malformed_source_stamp_is_not_an_ignored_payload(self):
+        with tempfile.TemporaryDirectory() as directory:
+            apk = Path(directory) / "malformed.apk"
+            for size in (0, 31, 33, 1024):
+                self.write(apk, {"AndroidManifest.xml": b"manifest", "classes.dex": b"dex",
+                                 "stamp-cert-sha256": b"x" * size})
+                with self.subTest(size=size), self.assertRaisesRegex(ValueError, "SourceStamp"):
+                    payload_hashes(apk)
+
     def test_interrupted_publication_never_exposes_partial_release(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

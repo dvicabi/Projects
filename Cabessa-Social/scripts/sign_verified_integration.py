@@ -29,6 +29,7 @@ from release_checks import (
 )
 
 SIGNATURE_ENTRY = re.compile(r"META-INF/(?:MANIFEST\.MF|[^/]+\.(?:SF|RSA|DSA|EC))", re.I)
+SOURCE_STAMP_ENTRY = "stamp-cert-sha256"
 
 
 def payload_hashes(apk: Path) -> dict[str, str]:
@@ -40,6 +41,8 @@ def payload_hashes(apk: Path) -> dict[str, str]:
         for entry in archive.infolist():
             if entry.is_dir() or SIGNATURE_ENTRY.fullmatch(entry.filename):
                 continue
+            if entry.filename == SOURCE_STAMP_ENTRY and entry.file_size != 32:
+                raise ValueError("Original SourceStamp metadata must be exactly one SHA-256 digest.")
             with archive.open(entry) as stream:
                 result[entry.filename] = hashlib.file_digest(stream, "sha256").hexdigest()
     if "AndroidManifest.xml" not in result or "classes.dex" not in result:
@@ -49,9 +52,17 @@ def payload_hashes(apk: Path) -> dict[str, str]:
 
 def check_payload_preserved(before: dict[str, str], signed: Path) -> str:
     after = payload_hashes(signed)
-    if before != after:
+    # AOSP ApkSigner removes the old SourceStamp certificate digest unless a
+    # new stamp is configured. This owner route creates no SourceStamp. Require
+    # its removal, not replacement or retention; every application entry must
+    # remain identical. The exact root entry is size-checked above, never a
+    # wildcard exclusion for similarly named assets or arbitrary metadata.
+    # https://android.googlesource.com/platform/tools/apksig/+/88f873c6c769eed5090e15789ec685fe886e1379/src/main/java/com/android/apksig/ApkSigner.java
+    expected = before.copy()
+    expected.pop(SOURCE_STAMP_ENTRY, None)
+    if expected != after:
         raise ValueError("Signing changed, removed or added application payload entries.")
-    return hashlib.sha256(json.dumps(before, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(expected, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def publish_verified_files(work: Path, output: Path, names: list[str]) -> None:
@@ -209,8 +220,13 @@ def main() -> None:
             "previous_owner_version": "0.1.6", "same_owner_signer": True,
             "strict_integration_receipt_sha256": sha256(record_path),
             "strict_unsigned_apk_sha256": unsigned_hash,
-            "application_payload_preserved": True, "application_payload_entries": len(before),
+            "application_payload_preserved": True,
+            "application_payload_entries": len(before) - int(SOURCE_STAMP_ENTRY in before),
             "payload_hash_map_sha256": payload_digest,
+            "removed_signing_metadata": ([{"entry": SOURCE_STAMP_ENTRY, "bytes": 32,
+                                           "sha256": before[SOURCE_STAMP_ENTRY]}]
+                                         if SOURCE_STAMP_ENTRY in before else []),
+            "new_source_stamp_generated": False,
             "source_files_sha256": source, "applied_patches": record["integration"]["applied_patches"],
             "emitted_dex_checks": checks, "launcher_branding": branding,
             "apk_signature_verified": True, "zip_alignment_verified": True,
