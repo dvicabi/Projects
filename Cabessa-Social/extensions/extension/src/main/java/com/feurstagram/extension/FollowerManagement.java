@@ -142,8 +142,13 @@ final class FollowerManagement {
         }
         void changed() {
             if(closed) return;
-            if(stage!=0 && !current()) {
-                stage=0; completedAt=0; following.stop(); followers.stop();
+            if(!current()) {
+                // Leaving the account screen invalidates even a completed snapshot.
+                // Clear directories before callbacks so old owner data is not rendered.
+                boolean active=stage!=0;
+                stage=0; completedAt=0; targetId=null; targetName=null; offset=0;
+                following.directory.reset(); followers.directory.reset();
+                if(active){following.stop(); followers.stop();}
             } else if(stage==1 && !following.running()) {
                 if(following.directory.complete() && !following.directory.failed()) {
                     stage=2; followers.start();
@@ -165,8 +170,8 @@ final class FollowerManagement {
             boolean active=current(), ready=ready();
             scan.setEnabled(active);
             scan.setText(stage!=0?tr("Stop scan","עצור בדיקה"):tr("Refresh both lists","רענן את שתי הרשימות"));
-            summary.setText(tr("Following: ","נעקבים: ")+following.directory.size()
-                    +"   "+tr("Followers: ","עוקבים: ")+followers.directory.size());
+            summary.setText(active ? tr("Following: ","נעקבים: ")+following.directory.size()
+                    +"   "+tr("Followers: ","עוקבים: ")+followers.directory.size() : "");
             String message;
             if(!active) message=tr("Account unavailable. Reopen from your own profile.","החשבון אינו זמין. פתח מחדש מהפרופיל שלך.");
             else if(stage==1) message=tr("Loading following list…","טוען נעקבים…");
