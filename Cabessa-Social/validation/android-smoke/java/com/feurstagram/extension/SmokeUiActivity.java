@@ -19,6 +19,7 @@ public final class SmokeUiActivity extends Activity {
     static boolean dark;
     static float fontScale = 1f;
     android.app.Dialog contentDialog;
+    Object contentScreen;
 
     @Override protected void attachBaseContext(Context base) {
         Configuration config = new Configuration(base.getResources().getConfiguration());
@@ -74,6 +75,8 @@ public final class SmokeUiActivity extends Activity {
     private void showContentFixture() {
         try {
             String owner=FollowingNative.owner(FollowingNative.session(this));
+            if(!FeedPostState.setFilter(this,owner,false))
+                throw new IllegalStateException("Synthetic viewed filter could not be reset");
             for(String id:new String[]{"123","456","789"})
                 if(!ScopedContentMutes.set(this,owner,id,null,ScopedContentMutes.Target.BOTH,false))
                     throw new IllegalStateException("Synthetic choices could not be reset");
@@ -84,6 +87,7 @@ public final class SmokeUiActivity extends Activity {
             Class<?> type=Class.forName("com.feurstagram.extension.FeedMuteSettings$Screen");
             java.lang.reflect.Constructor<?> constructor=type.getDeclaredConstructor(Activity.class);
             constructor.setAccessible(true);Object screen=constructor.newInstance(this);
+            contentScreen=screen;
             java.lang.reflect.Field loaderField=type.getDeclaredField("loader");loaderField.setAccessible(true);
             FollowingAccountLoader loader=(FollowingAccountLoader)loaderField.get(screen);
             if(!loader.directory.append(null,java.util.Arrays.asList(

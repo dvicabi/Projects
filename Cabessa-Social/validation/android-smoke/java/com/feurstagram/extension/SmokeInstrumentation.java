@@ -1,6 +1,7 @@
 package com.feurstagram.extension;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.app.Instrumentation;
 import android.content.Intent;
 import android.graphics.Bitmap;
@@ -109,14 +110,55 @@ public final class SmokeInstrumentation extends Instrumentation {
         await("explicit play", 3000, () -> playing(viewer));
         checks.add("actual_pause_and_play_controls");
 
+        // Synthetic metadata supplies only a share shortcode, never an account
+        // credential or native social action. The actual Android dialog owns focus.
+        main(() -> {
+            viewer.presentSource(fixture,"fixture_creator","CAB123");
+            clipboard(viewer).setPrimaryClip(android.content.ClipData.newPlainText("Synthetic fixture","cabessa-menu-sentinel"));
+            return null;
+        });
+        AlertDialog oldMenu = openMore(viewer);
+        await("opening More pauses playback",3000,()->!playing(viewer));
         SmokeCoverActivity cover = cover(viewer);
         await("covered player releases decoder", 5000, () -> field(viewer, "player") == null);
+        require(main(()->!oldMenu.isShowing()&&field(viewer,"secondaryDialog")==null),
+                "Covered player retained its secondary dialog");
+        require(main(()->(Integer)field(viewer,"pendingPlayerAction")==0),"Covered player retained a queued menu action");
         main(() -> { cover.finish(); return null; });
         await("return prepares without autoplay", 5000, () -> (Boolean) field(viewer, "prepared"));
         SystemClock.sleep(300);
         require(main(() -> !playing(viewer)), "Player autoplayed after returning from background");
         require(main(() -> !origin.sourcePlayer.isPlaying()), "Hidden Story resumed beneath returned player");
         checks.add("covered_player_releases_and_return_requires_explicit_play");
+        checks.add("secondary_menu_is_dismissed_when_player_is_covered");
+
+        AlertDialog freshMenu=openMore(viewer);
+        main(()->{
+            // Deliver both stale Copy and stale Close callbacks after a fresh
+            // menu has acquired focus. The only clipboard is this disposable
+            // emulator's synthetic sentinel; no external app is opened.
+            android.widget.ListView oldList=oldMenu.getListView();
+            require(oldList.getAdapter().getCount()==3,"Expected synthetic Share/Copy/Close options");
+            require(oldList.performItemClick(null,1,oldList.getAdapter().getItemId(1)),"Stale Copy callback was not delivered");
+            require("cabessa-menu-sentinel".equals(clipboardText(viewer)),"Stale Copy changed the clipboard");
+            int close=oldList.getAdapter().getCount()-1;
+            require(oldList.performItemClick(null,close,oldList.getAdapter().getItemId(close)),"Stale Close callback was not delivered");
+            return null;
+        });
+        waitForIdleSync();
+        require(main(()->!viewer.isFinishing()&&freshMenu.isShowing()&&field(viewer,"secondaryDialog")==freshMenu
+                &&(Integer)field(viewer,"pendingPlayerAction")==0),"Stale menu callback acted on the returned player");
+        checks.add("stale_secondary_menu_callbacks_cannot_copy_close_or_replace_current_menu");
+        main(()->{
+            android.widget.ListView currentList=freshMenu.getListView();
+            require(currentList.performItemClick(null,1,currentList.getAdapter().getItemId(1)),"Current Copy callback was not delivered");
+            return null;
+        });
+        await("current Copy waits for player focus",3000,()->viewer.hasWindowFocus()
+                &&(Integer)field(viewer,"pendingPlayerAction")==0
+                &&ReelDetails.shareUrl("CAB123").equals(clipboardText(viewer)));
+        require(main(()->!playing(viewer)),"Menu action autoplayed media");
+        checks.add("current_menu_copy_works_for_selected_reel_after_player_regains_focus");
         main(() -> { ((Button) field(viewer, "playback")).performClick(); return null; });
         await("resume after cover", 3000, () -> playing(viewer));
         SystemClock.sleep(500);
@@ -196,8 +238,47 @@ public final class SmokeInstrumentation extends Instrumentation {
         sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
         await("revoked player Back returns source",5000,()->SmokeHostActivity.resumed);
         checks.add("same_owner_replacement_session_revokes_playback_on_return");
+
+        SingleReelActivity identityViewer=launch(origin,fixture);
+        await("dialog ownership fixture starts",5000,()->playing(identityViewer));
+        main(()->{identityViewer.presentSource(fixture,"fixture_creator","CAB123");return null;});
+        AlertDialog identityMenu=openMore(identityViewer);
+        main(()->{
+            origin.session=new SmokeNativeBridge.Session("100");
+            // A delayed source completion must recheck the production handoff
+            // identity while the real dialog is still in the foreground.
+            identityViewer.presentSource(fixture,"fixture_creator","CAB123");
+            return null;
+        });
+        await("identity loss closes current menu",5000,()->(Boolean)field(identityViewer,"failed")
+                &&!identityMenu.isShowing()&&field(identityViewer,"secondaryDialog")==null);
+        require(main(()->field(identityViewer,"player")==null&&(Integer)field(identityViewer,"pendingPlayerAction")==0),
+                "Expired dialog ownership retained decoder or queued action");
+        await("expired dialog returns player focus",3000,identityViewer::hasWindowFocus);
+        sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
+        await("expired dialog Back returns source",5000,()->SmokeHostActivity.resumed);
+        checks.add("replacement_session_dismisses_focused_secondary_dialog_on_source_completion");
         main(() -> { origin.finish(); return null; });
         waitForIdleSync();
+    }
+
+    private AlertDialog openMore(SingleReelActivity viewer) throws Exception {
+        await("player focused before More",3000,viewer::hasWindowFocus);
+        main(()->{((ImageButton)field(viewer,"moreButton")).performClick();return null;});
+        await("More dialog shown and focused",3000,()->{
+            AlertDialog dialog=(AlertDialog)field(viewer,"secondaryDialog");
+            return dialog!=null&&dialog.isShowing()&&dialog.getWindow()!=null
+                    &&dialog.getWindow().getDecorView().hasWindowFocus();
+        });
+        return main(()->(AlertDialog)field(viewer,"secondaryDialog"));
+    }
+
+    private android.content.ClipboardManager clipboard(Activity activity) {
+        return (android.content.ClipboardManager)activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+    }
+    private String clipboardText(Activity activity) {
+        android.content.ClipData clip=clipboard(activity).getPrimaryClip();
+        return clip==null||clip.getItemCount()==0?null:String.valueOf(clip.getItemAt(0).getText());
     }
 
     private SingleReelActivity launch(SmokeHostActivity origin, String url) throws Exception {
@@ -273,6 +354,10 @@ public final class SmokeInstrumentation extends Instrumentation {
                             collectContentChoices(dialogContent,actual);
                             require(actual.equals(java.util.Arrays.asList(true,false,false,false,true,false,true,true,true)),
                                     "Feed / Story / Both controls differ from the three synthetic saved choices: "+actual);
+                            require(((View)field(ui.contentScreen,"optionsPanel")).getVisibility()==View.GONE,
+                                    "Secondary options crowd the initial account list");
+                            require(fullyVisibleContentChoices(dialogContent)>0,
+                                    "Compact screen shows no complete account choice before scrolling");
                             checkTargets(dialogContent);
                         }
                         return null;
@@ -294,6 +379,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                         awaitCommittedFrame(card);
                         checkAccessibleTargets(ui.getResources().getDisplayMetrics().density);
                         screenshotContentChoices("feed-choices-"+variant+"-"+(dark?"dark":"light"),card);
+                        exerciseContentOptions(ui,variant,dark);
                     }
                     if ("settings".equals(scene) || "feed".equals(scene)) {
                         sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
@@ -311,6 +397,45 @@ public final class SmokeInstrumentation extends Instrumentation {
                 return null;
             });
         }
+    }
+
+    private void exerciseContentOptions(SmokeUiActivity ui,String variant,boolean dark) throws Exception {
+        Object screen=ui.contentScreen;
+        main(()->{
+            ((Button)field(screen,"hiddenMode")).performClick();
+            ((android.widget.EditText)field(screen,"search")).setText("second");
+            java.util.List<Boolean> actual=new java.util.ArrayList<>();
+            collectContentChoices((View)field(screen,"rows"),actual);
+            require(actual.equals(java.util.Arrays.asList(false,true,false)),
+                    "Hidden-tab search changed the Story-only choice or kept unrelated accounts");
+            ((android.widget.EditText)field(screen,"search")).setText("");
+            ((Button)field(screen,"followingMode")).performClick();
+            ((ImageButton)field(screen,"optionsButton")).performClick();
+            require(((View)field(screen,"optionsPanel")).getVisibility()==View.VISIBLE,
+                    "Feed options did not open");
+            require(((ImageButton)field(screen,"optionsButton")).isSelected(),"Open options are not selected");
+            return null;
+        });
+        View optionsPanel=main(()->(View)field(screen,"optionsPanel"));
+        awaitCommittedFrame(optionsPanel);
+        checkAccessibleTargets(ui.getResources().getDisplayMetrics().density);
+        screenshot("feed-options-"+variant+"-"+(dark?"dark":"light"));
+        main(()->{
+            ((Button)field(screen,"viewedFilter")).performClick();
+            FollowingAccountLoader loader=(FollowingAccountLoader)field(screen,"loader");
+            require(FeedPostState.snapshot(ui,loader.owner).hideViewed,"Viewed filter action was not saved");
+            ((ImageButton)field(screen,"optionsButton")).performClick();
+            require(((View)field(screen,"optionsPanel")).getVisibility()==View.GONE,
+                    "Feed options did not collapse");
+            require(((View)field(screen,"notice")).getVisibility()==View.VISIBLE
+                    &&((android.widget.TextView)field(screen,"notice")).length()>0,
+                    "Collapsing options hid the active viewed-filter notice");
+            java.util.List<Boolean> actual=new java.util.ArrayList<>();
+            collectContentChoices((View)field(screen,"rows"),actual);
+            require(actual.equals(java.util.Arrays.asList(true,false,false,false,true,false,true,true,true)),
+                    "Search or feed options mutated the three saved content choices");
+            return null;
+        });
     }
 
     private void checkTargets(View view) {

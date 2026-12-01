@@ -32,6 +32,7 @@ public final class ReelNativeRoutes {
         final WeakReference<Activity> player,origin;
         final String mediaId;
         WeakReference<Activity> host=new WeakReference<>(null);
+        boolean playerPaused;
         Route(Activity player,Activity origin,ReelRoutePermit permit,String mediaId) {
             this.player=new WeakReference<>(player); this.origin=new WeakReference<>(origin);
             this.permit=permit; this.mediaId=mediaId;
@@ -201,9 +202,17 @@ public final class ReelNativeRoutes {
                     try { valid=identity(route) && FollowingNative.session(activity)==route.permit.session; }
                     catch (RuntimeException|LinkageError ignored) {}
                     if (!valid) close(route,true);
-                } else if (activity==route.player.get() && route.permit.active()) close(route,true);
+                } else if (activity==route.player.get() && (route.playerPaused || route.permit.active())) {
+                    // Returning before Android creates the native host also
+                    // cancels its one-use launch. A late host cannot reopen a
+                    // sheet after Back, or cancel a newer explicit attempt.
+                    close(route,true);
+                }
             }
-            @Override public void onActivityPaused(Activity activity) {}
+            @Override public void onActivityPaused(Activity activity) {
+                Route route=active;
+                if (route!=null && activity==route.player.get()) route.playerPaused=true;
+            }
             @Override public void onActivityStopped(Activity activity) {}
             @Override public void onActivitySaveInstanceState(Activity activity,Bundle state) {}
             @Override public void onActivityDestroyed(Activity activity) {

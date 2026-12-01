@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.8.4: compact content controls and owned secondary dialogs (source only)
+
+- Put search, Following/Hidden tabs and account choices before optional content explanations; keep partial/error/storage/filter notices visible outside the collapsed options panel. Preserve all three Feed/Story/Both controls,48dp targets and account-local persistence.
+- Track More/Caption/Creator dialogs as player-owned windows; dismiss them on pause, destruction and playback-identity expiry. Reject old menu callbacks and defer Copy until the current player regains focus.
+- Revoke an unconsumed native share/report launch when the player actually returns from pause. A late old host cannot act or cancel a new valid attempt.
+- Require the exact original package/version, non-mount patching, the ordered PATCHING/REBUILDING stages and all22 default patches in a successful report. Reject unknown/duplicate patch names and failure metadata.
+- Add a no-release-key original-input preflight and unsigned FULL/validate integration runner, with provenance and same-output bytecode checks. Integrated native entry verification requires both independent guard prologues in either reviewed safe order.
+- Add real Android secondary-dialog disposal, stale callback, valid Copy and identity-loss cases; extend content UI verification to tabs/search/options and the collapsed active-filter notice. Source version0.1.8.4 and future Android versionCode386214580; no signed release APK.
+
 ## 0.1.8.3 — feed reliability, owned playback and native navigation (source only)
 
 - Fix the native own-following factory argument order: null search query, original module context, exact owner path and cursor. Require explicit successful users/has_more metadata before complete state.

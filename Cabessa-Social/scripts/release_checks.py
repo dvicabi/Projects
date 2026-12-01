@@ -20,6 +20,8 @@ from pathlib import Path
 
 PACKAGE = "com.dvircab.social"
 LABEL = "Cabessa Social"
+ORIGINAL_PACKAGE = "com.instagram.android"
+ORIGINAL_VERSION = "456.0.0.53.78"
 OWN_KEY_PATCH = "Own signing-key compatibility"
 REQUIRED_PATCHES = {
     "Clone", "Content response filtering", "Feed item filtering",
@@ -28,7 +30,8 @@ REQUIRED_PATCHES = {
     "Single shared Reel player", "Account-scoped Story exclusions",
     "Isolated Reel comment actions", "Isolated Reel native social sheets",
     "Verified following directory pagination", "Account-scoped feed cache exclusions",
-    "Block native Reel navigation",
+    "Block native Reel navigation", "Suggested accounts in the story tray",
+    "Hidden Home in Back history", "Comments", "Popup hiding", "Force SDR display",
 }
 FORBIDDEN_PATCHES = {"Debug bridge", "Install-packages permission", "Ghost mode", "Signature check bypass"}
 FORBIDDEN_CLASSES = tuple(
@@ -220,6 +223,12 @@ def check_base_signers(text: str) -> set[str]:
 def check_report(report: dict, allow_own_signature: bool) -> list[str]:
     if not isinstance(report, dict):
         fail("Patch report must be an object.")
+    # A successful isolated patch against an already modified clone is useful
+    # diagnostic evidence, but cannot satisfy a full original-base build gate.
+    if report.get("packageName") != ORIGINAL_PACKAGE or report.get("packageVersion") != ORIGINAL_VERSION:
+        fail("The patch report must identify the exact supported original Instagram package and version.")
+    if report.get("isMount") is not False:
+        fail("A rebuilt APK report is required; mounted or unknown output modes are not accepted.")
     applied = report.get("appliedPatches")
     # Morphe 2.3.0 serializes Result.appliedPatches as List<String>; empty
     # default collections may be omitted by Kotlin serialization.
@@ -233,12 +242,19 @@ def check_report(report: dict, allow_own_signature: bool) -> list[str]:
     if not isinstance(steps, list) or not steps:
         fail("The patch report has no step results.")
     for step in steps:
-        if not isinstance(step, dict) or step.get("success") is not True or step.get("error"):
+        if (not isinstance(step, dict) or step.get("success") is not True or
+                any(step.get(key) for key in ("error", "exception", "failureReason", "failureDetail"))):
             fail("A patching step did not succeed.")
+    # These are the actual Morphe 2.3.0 unsigned-APK report stages. A top-level
+    # success flag, bundle loading, or patching without rebuilding is insufficient.
+    if [step.get("step") for step in steps] != ["PATCHING", "REBUILDING"]:
+        fail("Expected one successful PATCHING stage followed by one REBUILDING stage.")
     names = set()
     for patch in applied:
         if not isinstance(patch, str) or not patch:
             fail("Invalid applied patch record.")
+        if patch in names:
+            fail("Duplicate applied patch: " + patch)
         names.add(patch)
     missing = REQUIRED_PATCHES - names
     if missing:
@@ -246,6 +262,9 @@ def check_report(report: dict, allow_own_signature: bool) -> list[str]:
     prohibited = FORBIDDEN_PATCHES & names
     if prohibited:
         fail("Prohibited patches were applied: " + ", ".join(sorted(prohibited)))
+    unknown = names - REQUIRED_PATCHES - {OWN_KEY_PATCH}
+    if unknown:
+        fail("Unreviewed patches were applied: " + ", ".join(sorted(unknown)))
     if (OWN_KEY_PATCH in names) != allow_own_signature:
         fail("Signing-key compatibility does not match the explicit build option.")
     return sorted(names)
@@ -255,7 +274,7 @@ def check_badging(text: str) -> None:
     package = re.search(r"^package: name='([^']+)'", text, re.M)
     if not package or package[1] != PACKAGE:
         fail("Unexpected application package.")
-    if not re.search(r"^package: .*versionCode='386214579'(?: |$)", text, re.M):
+    if not re.search(r"^package: .*versionCode='386214580'(?: |$)", text, re.M):
         fail("Unexpected Cabessa Social versionCode.")
     label = re.search(r"^application-label:'([^']*)'", text, re.M)
     if not label or label[1] != LABEL:

@@ -59,7 +59,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     private boolean socialResumed;
     private TextView captionLabel,likeCountLabel,commentCountLabel,socialStatus;
     private ImageButton likeButton,commentButton,saveButton,moreButton;
-    private Dialog commentsDialog;
+    private Dialog commentsDialog,secondaryDialog;
     private ListView commentList;
     private CommentAdapter commentAdapter;
     private Button moreComments,laterComments,refreshComments,threadBack,threadReply,sendComment;
@@ -70,7 +70,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     private boolean updatingDraft;
     private int pendingPlayerAction;
     private long pendingPlayerActionDeadline;
-    private static final int SHARE_LINK=10,SHOW_CAPTION=11,SHOW_CREATOR=12;
+    private static final int SHARE_LINK=10,SHOW_CAPTION=11,SHOW_CREATOR=12,COPY_LINK=13;
     private boolean muted;
     private TextView creatorLabel;
     private ImageButton shareButton,muteButton;
@@ -293,7 +293,8 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     Activity socialOrigin(){return handoff==null?null:handoff.originActivity();}
     boolean socialActionFocus(boolean inComments){
         if(!socialForeground())return false;
-        if(!inComments)return hasWindowFocus()&&(commentsDialog==null||!commentsDialog.isShowing());
+        if(!inComments)return hasWindowFocus()&&(commentsDialog==null||!commentsDialog.isShowing())
+                &&(secondaryDialog==null||!secondaryDialog.isShowing());
         return commentsDialog!=null&&commentsDialog.isShowing()&&commentsDialog.getWindow()!=null
                 &&commentsDialog.getWindow().getDecorView().hasWindowFocus();
     }
@@ -326,22 +327,18 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         updateCommentSheet();
     }
     private void showCaption(){
-        if(social==null||social.caption.isEmpty())return;
+        if(social==null||!social.current()||social.caption.isEmpty()||!socialActionFocus(false))return;
         state.pauseRequested();pauseMedia();
-        new android.app.AlertDialog.Builder(this).setTitle(author==null?text("תיאור","Caption"):"@"+author)
-            .setMessage(social.caption).setPositiveButton(text("סיום","Done"),null).show();
+        showSecondaryDialog(new android.app.AlertDialog.Builder(this).setTitle(author==null?text("תיאור","Caption"):"@"+author)
+            .setMessage(social.caption).setPositiveButton(text("סיום","Done"),null).create());
     }
     private void showMore(){
-        if(!socialForeground()||!hasWindowFocus())return;
+        if(!socialActionFocus(false))return;
         state.pauseRequested();pauseMedia();
         java.util.ArrayList<String> labels=new java.util.ArrayList<>();java.util.ArrayList<Runnable> actions=new java.util.ArrayList<>();
         if(ReelDetails.shareUrl(code)!=null&&source!=null&&!failed){
             labels.add(text("שתף קישור באפליקציה אחרת","Share link in another app"));actions.add(()->queuePlayerAction(SHARE_LINK));
-            labels.add(text("העתק קישור","Copy link"));
-            actions.add(()->{
-                android.content.ClipboardManager clip=(android.content.ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
-                if(clip!=null)clip.setPrimaryClip(android.content.ClipData.newPlainText("Instagram",ReelDetails.shareUrl(code)));
-            });
+            labels.add(text("העתק קישור","Copy link"));actions.add(()->queuePlayerAction(COPY_LINK));
         }
         if(social!=null&&social.current()){
             labels.add(text("פרטי היוצר","Creator details"));actions.add(()->queuePlayerAction(SHOW_CREATOR));
@@ -349,8 +346,24 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
             if(social.routeAvailable(ReelNativeRoutes.REPORT)){labels.add(text("דיווח על הסרטון","Report this video"));actions.add(()->queuePlayerAction(ReelNativeRoutes.REPORT));}
         }
         labels.add(text("סגירה וחזרה","Close and return"));actions.add(this::finish);
-        new android.app.AlertDialog.Builder(this).setItems(labels.toArray(new String[0]),(d,which)->actions.get(which).run())
-            .setNegativeButton(text("ביטול","Cancel"),null).show();
+        showSecondaryDialog(new android.app.AlertDialog.Builder(this).setItems(labels.toArray(new String[0]),(d,which)->{
+            // An old dialog callback cannot act after dismissal, backgrounding
+            // or replacement by a newer menu, even if the player has resumed.
+            if(secondaryDialog!=d||!secondaryDialog.isShowing()||!socialForeground())return;
+            Window window=secondaryDialog.getWindow();
+            if(window==null||!window.getDecorView().hasWindowFocus())return;
+            actions.get(which).run();
+        }).setNegativeButton(text("ביטול","Cancel"),null).create());
+    }
+    private void showSecondaryDialog(android.app.AlertDialog dialog){
+        if(!socialActionFocus(false))return;
+        secondaryDialog=dialog;
+        dialog.setOnDismissListener(d->{if(secondaryDialog==dialog)secondaryDialog=null;});
+        dialog.show();
+    }
+    private void dismissSecondaryDialog(){
+        Dialog dialog=secondaryDialog;secondaryDialog=null;
+        if(dialog!=null)dialog.dismiss();
     }
     /** A menu click is not a focused player window. Wait for the actual focus event. */
     private void queuePlayerAction(int action){
@@ -366,6 +379,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         if(!socialActionFocus(false))return;
         int action=pendingPlayerAction;pendingPlayerAction=0;
         if(action==SHARE_LINK){share();return;}
+        if(action==COPY_LINK){copyLink();return;}
         if(action==SHOW_CAPTION){showCaption();return;}
         if(action==SHOW_CREATOR){showCreator();return;}
         if(social==null||!social.launchRoute(action))Toast.makeText(this,text("לא ניתן לפתוח את האפשרות כרגע.","This option is unavailable right now."),Toast.LENGTH_SHORT).show();
@@ -379,8 +393,14 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
         if(author!=null)details.append('@').append(author).append('\n');
         if(bio!=null&&!bio.trim().isEmpty())details.append('\n').append(bio.length()>4000?bio.substring(0,4000):bio);
         if(details.length()==0)details.append(text("אין פרטים זמינים כרגע.","No details are available right now."));
-        new android.app.AlertDialog.Builder(this).setTitle(text("פרטי היוצר","Creator details"))
-            .setMessage(details.toString()).setPositiveButton(text("סיום","Done"),null).show();
+        showSecondaryDialog(new android.app.AlertDialog.Builder(this).setTitle(text("פרטי היוצר","Creator details"))
+            .setMessage(details.toString()).setPositiveButton(text("סיום","Done"),null).create());
+    }
+    private void copyLink(){
+        String link=ReelDetails.shareUrl(code);
+        if(link==null||source==null||failed||!socialActionFocus(false))return;
+        android.content.ClipboardManager clip=(android.content.ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE);
+        if(clip!=null)clip.setPrimaryClip(android.content.ClipData.newPlainText("Instagram",link));
     }
     private void showComments(){
         if(social==null||!social.current()||!socialActionFocus(false))return;
@@ -596,6 +616,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     @Override protected void onPause() {
         pendingPlayerAction=0;
         socialResumed=false;
+        dismissSecondaryDialog();
         if(commentsDialog!=null)commentsDialog.dismiss();
         if(social!=null)social.pause();
         state.pause();
@@ -616,6 +637,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
 
     @Override protected void onDestroy() {
         pendingPlayerAction=0;
+        dismissSecondaryDialog();
         ReelNativeRoutes.closeFor(this);
         if(social!=null)social.detach(isChangingConfigurations());
         state.close();
@@ -869,6 +891,7 @@ public final class SingleReelActivity extends Activity implements TextureView.Su
     /** Saved URLs and stopped-source flags cannot recreate an account capability. */
     private void expirePlaybackIdentity() {
         lookupPending=false;pendingPlayerAction=0;
+        dismissSecondaryDialog();
         if(commentsDialog!=null)commentsDialog.dismiss();
         if(social!=null){social.detach(false);social=null;}
         SharedReelLoader.cancel(this);ReelNativeRoutes.closeFor(this);

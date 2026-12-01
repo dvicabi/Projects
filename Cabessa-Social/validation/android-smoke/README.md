@@ -57,6 +57,17 @@ resets both settings on exit. Run only against a disposable emulator.
    the saved media URL. This is a real stale-Intent test, not a simulated process kill.
 10. Replacing the source's synthetic session with a different session object
     for the same owner revokes playback when the covered player resumes.
+11. Covering the player dismisses its real More dialog and clears queued menu
+    actions. Returning does not reopen the dialog or autoplay.
+12. Explicitly delivered Copy/Close callbacks from the old dialog cannot mutate
+    a synthetic clipboard sentinel, close the returned player, or replace its
+    fresh menu. Listener delivery is itself asserted.
+13. Copy from the current focused menu is a positive control: after the menu
+    closes and the player regains focus, the clipboard contains exactly the
+    selected synthetic shortcode's canonical URL. Playback remains paused.
+14. Replacing the synthetic session while More is focused, then delivering a
+    source completion through production `presentSource`, dismisses the dialog,
+    releases the decoder and cancels queued actions. Back waits for actual focus.
 
 The test also renders actual production inbox buttons, profile shortcut, settings
 and hidden-account pages in Hebrew and English, light and dark themes. A second pass uses a genuine
@@ -81,6 +92,13 @@ a submitted frame. It then samples actual compositor screenshots until the
 checked indicator appears at its exact screen bounds and saves that accepted
 bitmap. Main-thread idleness and animation-frame callbacks alone can precede
 the displayed scroll; a missing indicator times out as a failure.
+The compact page must initially expose at least one complete account choice
+without scrolling. Actual Hidden/search actions preserve the Story-only fixture;
+opening and collapsing the options panel preserves all three saved selections.
+Enabling the manually-viewed filter must save it and leave its notice outside
+the collapsed panel. An additional screenshot renders the expanded options.
+Each language/theme/display pass has36 UI screenshots,72 across both displays,
+plus3 player/lookup/error images in the main framework run.
 This replaces the older legacy-name-only fixture, which no
 longer exercised the current account-based choices. Native following requests
 are not made. Explicit synthetic player actions wait for the source window to

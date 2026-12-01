@@ -11,6 +11,8 @@ import json
 from pathlib import Path
 import zipfile
 
+from release_checks import dex_class_descriptors
+
 
 def verify(apk: Path) -> dict:
     from loguru import logger
@@ -27,9 +29,13 @@ def verify(apk: Path) -> dict:
         for name in archive.namelist():
             if not name.endswith('.dex'):
                 continue
-            dex=DEX(archive.read(name))
+            data=archive.read(name)
+            selected=wanted.intersection(dex_class_descriptors(data))
+            if not selected:
+                continue
+            dex=DEX(data)
             for cls in dex.get_classes():
-                if cls.get_name() in wanted:
+                if cls.get_name() in selected:
                     if cls.get_name() in found:
                         raise ValueError('Duplicate route/native class in emitted APK')
                     found[cls.get_name()]={method.get_name(): '\n'.join(

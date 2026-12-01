@@ -6,18 +6,19 @@ import zipfile
 from pathlib import Path
 
 from release_checks import (
-    FORBIDDEN_CLASSES, OWN_KEY_PATCH, REQUIRED_PATCHES,
+    FORBIDDEN_CLASSES, ORIGINAL_PACKAGE, ORIGINAL_VERSION, OWN_KEY_PATCH, REQUIRED_PATCHES,
     check_badging, check_base_signers, check_dex, check_report, normalize_digest, signer_digests,
     check_player_manifest, check_application_manifest,
 )
 
 
 def good_report():
-    return {"success": True, "appliedPatches": sorted(REQUIRED_PATCHES), "failedPatches": [],
-            "stepResults": [{"step": "APPLY_PATCHES", "success": True}]}
+    return {"success": True, "packageName": ORIGINAL_PACKAGE, "packageVersion": ORIGINAL_VERSION,
+            "isMount": False, "appliedPatches": sorted(REQUIRED_PATCHES), "failedPatches": [],
+            "stepResults": [{"step": "PATCHING", "success": True}, {"step": "REBUILDING", "success": True}]}
 
 
-GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214579'\napplication-label:'Cabessa Social'\n"
+GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214580'\napplication-label:'Cabessa Social'\n"
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -67,6 +68,53 @@ class ReleaseGateTests(unittest.TestCase):
 
     def test_complete_report_passes(self):
         self.assertEqual(set(check_report(good_report(), False)), REQUIRED_PATCHES)
+
+    def test_clone_or_different_original_version_cannot_pass_the_release_report_gate(self):
+        for field, invalid in (("packageName", "com.dvircab.social"), ("packageName", None),
+                               ("packageVersion", "456.0.0.53.79"), ("packageVersion", None),
+                               ("isMount", True), ("isMount", None), ("isMount", 0)):
+            report = good_report()
+            report[field] = invalid
+            with self.subTest(field=field, invalid=invalid), self.assertRaises(ValueError):
+                check_report(report, False)
+
+    def test_every_default_production_patch_is_required(self):
+        self.assertEqual(len(REQUIRED_PATCHES), 22)
+        for patch in REQUIRED_PATCHES:
+            report = good_report()
+            report["appliedPatches"].remove(patch)
+            with self.subTest(patch=patch), self.assertRaisesRegex(ValueError, patch):
+                check_report(report, False)
+
+    def test_duplicate_and_unreviewed_applied_patches_are_rejected(self):
+        for patch in ("Clone", "A new unreviewed patch", "Clone ", ""):
+            report = good_report()
+            report["appliedPatches"].append(patch)
+            with self.subTest(patch=patch), self.assertRaises(ValueError):
+                check_report(report, False)
+
+    def test_full_report_requires_real_ordered_build_stages(self):
+        stage = lambda name: {"step": name, "success": True}
+        for stages in ([], [stage("APPLY_PATCHES")], [stage("PATCHING")], [stage("REBUILDING")],
+                       [stage("REBUILDING"), stage("PATCHING")],
+                       [stage("PATCHING"), stage("PATCHING"), stage("REBUILDING")],
+                       [stage("PATCHING"), stage("REBUILDING"), stage("UNKNOWN")]):
+            report = good_report()
+            report["stepResults"] = stages
+            with self.subTest(stages=stages), self.assertRaises(ValueError):
+                check_report(report, False)
+
+    def test_error_details_cannot_hide_behind_successful_stage_flags(self):
+        for field in ("error", "exception", "failureReason", "failureDetail"):
+            report = good_report()
+            report["stepResults"][1][field] = "rebuild failed"
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                check_report(report, False)
+
+    def test_empty_failed_patch_list_may_be_omitted_by_pinned_serializer(self):
+        report = good_report()
+        del report["failedPatches"]
+        self.assertEqual(set(check_report(report, False)), REQUIRED_PATCHES)
 
     def test_story_exclusion_patch_cannot_be_omitted_from_release(self):
         report = good_report()
@@ -121,7 +169,7 @@ class ReleaseGateTests(unittest.TestCase):
         rejected = (
             GOOD_BADGING.replace("com.dvircab.social", "com.instagram.android"),
             GOOD_BADGING.replace("Cabessa Social", "Instagram"),
-            GOOD_BADGING.replace("386214579", "386214574"),
+            GOOD_BADGING.replace("386214580", "386214574"),
             GOOD_BADGING + "application-debuggable\n",
             GOOD_BADGING + "uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'\n",
         )

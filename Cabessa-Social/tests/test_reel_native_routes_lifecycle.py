@@ -15,7 +15,7 @@ STUBS={
 'android/os/Looper.java':'''package android.os; public final class Looper { private static final Looper MAIN=new Looper(); public static boolean background; public static Looper getMainLooper(){return MAIN;} public static Looper myLooper(){return background?null:MAIN;} }''',
 'android/os/Handler.java':'''package android.os; public final class Handler { private static final java.util.List<Runnable> delayed=new java.util.ArrayList<>(); public Handler(Looper l){} public boolean postDelayed(Runnable r,long delay){delayed.add(r);return true;} public static void runDelayed(){java.util.List<Runnable> copy=new java.util.ArrayList<>(delayed);delayed.clear();for(Runnable r:copy)r.run();} }''',
 'android/view/Window.java':'''package android.view; public class Window { public void setBackgroundDrawableResource(int id){} }''',
-'android/app/Application.java':'''package android.app; public class Application extends android.content.Context { public interface ActivityLifecycleCallbacks { void onActivityCreated(Activity a,android.os.Bundle b); void onActivityStarted(Activity a); void onActivityResumed(Activity a); void onActivityPaused(Activity a); void onActivityStopped(Activity a); void onActivitySaveInstanceState(Activity a,android.os.Bundle b); void onActivityDestroyed(Activity a); } private final java.util.List<ActivityLifecycleCallbacks> hooks=new java.util.ArrayList<>(); public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks c){hooks.add(c);} public void resume(Activity a){for(ActivityLifecycleCallbacks c:hooks)c.onActivityResumed(a);} public void destroy(Activity a){a.destroyed=true;for(ActivityLifecycleCallbacks c:hooks)c.onActivityDestroyed(a);} }''',
+'android/app/Application.java':'''package android.app; public class Application extends android.content.Context { public interface ActivityLifecycleCallbacks { void onActivityCreated(Activity a,android.os.Bundle b); void onActivityStarted(Activity a); void onActivityResumed(Activity a); void onActivityPaused(Activity a); void onActivityStopped(Activity a); void onActivitySaveInstanceState(Activity a,android.os.Bundle b); void onActivityDestroyed(Activity a); } private final java.util.List<ActivityLifecycleCallbacks> hooks=new java.util.ArrayList<>(); public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks c){hooks.add(c);} public void pause(Activity a){for(ActivityLifecycleCallbacks c:hooks)c.onActivityPaused(a);} public void resume(Activity a){for(ActivityLifecycleCallbacks c:hooks)c.onActivityResumed(a);} public void destroy(Activity a){a.destroyed=true;for(ActivityLifecycleCallbacks c:hooks)c.onActivityDestroyed(a);} }''',
 'android/app/Activity.java':'''package android.app; public class Activity extends android.content.Context { public static final Application APP=new Application(); public Object session; public boolean finishing,destroyed,focus=true,window=true,throwLaunch; public android.content.Intent started,intent=new android.content.Intent(); public boolean isFinishing(){return finishing;} public boolean isDestroyed(){return destroyed;} public boolean hasWindowFocus(){return focus;} public Application getApplication(){return APP;} public android.view.Window getWindow(){return new android.view.Window();} public android.content.Intent getIntent(){return intent;} public void setIntent(android.content.Intent i){intent=i;session=i.data.get("nativeSession");} public void startActivity(android.content.Intent i){if(throwLaunch)throw new IllegalStateException("launch failed");started=i;} public void finish(){finishing=true;} }''',
 'android/widget/Toast.java':'''package android.widget; public final class Toast { public static final int LENGTH_SHORT=0,LENGTH_LONG=1; public static Toast makeText(android.content.Context c,String t,int d){return new Toast();} public void show(){} }''',
 'com/instagram/urlhandlers/sharesheet/ShareSheetUrlHandlerActivity.java':'''package com.instagram.urlhandlers.sharesheet; public final class ShareSheetUrlHandlerActivity extends android.app.Activity {}''',
@@ -89,6 +89,19 @@ public final class RouteLifecycleHarness {
    check(launch(1),"retry after launch failure");ShareSheetUrlHandlerActivity stale=host();android.os.Handler.runDelayed();
    check(ReelNativeRoutes.created(stale)&&stale.finishing&&ReelRouteNative.direct==0,"late Activity after timeout cannot send");
    check(launch(1),"timeout releases capacity");
+  }else if(mode.equals("pending_return")){
+   check(launch(1),"queued native launch");ShareSheetUrlHandlerActivity stale=host();
+   Activity.APP.pause(player);Activity.APP.resume(player);
+   check(launch(2),"return before host creation must cancel pending launch immediately");
+   check(ReelNativeRoutes.created(stale)&&stale.finishing&&ReelRouteNative.direct==0,"late canceled host must not open its native sheet");
+   ShareSheetUrlHandlerActivity fresh=host();
+   check(ReelNativeRoutes.created(fresh)&&!fresh.finishing&&ReelRouteNative.report==1,"old callback must not cancel a fresh launch");
+  }else if(mode.equals("pending_lifecycle_scope")){
+   check(launch(1),"queued native launch");
+   Activity.APP.resume(player);
+   Activity unrelated=new Activity();Activity.APP.pause(unrelated);Activity.APP.resume(unrelated);
+   ShareSheetUrlHandlerActivity h=host();
+   check(ReelNativeRoutes.created(h)&&!h.finishing&&ReelRouteNative.direct==1,"initial resume and unrelated lifecycle must not revoke pending launch");
   }else if(mode.equals("late_media_and_cache")){
    check(launch(1),"queued");ShareSheetUrlHandlerActivity h=host();media.author="23";
    check(ReelNativeRoutes.created(h)&&h.finishing&&ReelRouteNative.direct==0,"media author mutation before host");
@@ -129,6 +142,8 @@ class NativeRouteLifecycleTests(unittest.TestCase):
  def test_origin_host_destruction_and_player_rotation(self):self.case('destruction_and_rotation')
  def test_native_reporting_identity_failure_and_return(self):self.case('report_and_return')
  def test_launch_failure_timeout_and_late_host(self):self.case('timeout_and_launch_failure')
+ def test_return_before_host_creation_revokes_pending_launch(self):self.case('pending_return')
+ def test_pending_launch_ignores_unrelated_lifecycle(self):self.case('pending_lifecycle_scope')
  def test_late_media_mutation_and_native_cache_change(self):self.case('late_media_and_cache')
  def test_native_availability_and_focused_foreground_launch(self):self.case('unavailable_and_focus')
 
