@@ -1,6 +1,7 @@
 package com.feurstagram.extension;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
@@ -68,9 +69,15 @@ public final class LocalDataActivity extends Activity {
         }
     }
 
+    @Override protected void attachBaseContext(Context base) {
+        // Activity/PhoneWindow may resolve resources before onCreate. Configure
+        // the base now; late applyOverrideConfiguration throws on real Android.
+        Configuration appearance = LocalDataSession.pendingAppearance();
+        super.attachBaseContext(appearance == null ? base : base.createConfigurationContext(appearance));
+    }
+
     @Override protected void onCreate(Bundle saved) {
         access = saved == null ? LocalDataSession.take(getIntent().getLongExtra(EXTRA_TICKET, 0)) : null;
-        if (access != null) applyOverrideConfiguration(access.appearance);
         boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                 == Configuration.UI_MODE_NIGHT_YES;
         setTheme(dark ? android.R.style.Theme_Material_NoActionBar
@@ -515,19 +522,21 @@ public final class LocalDataActivity extends Activity {
     }
 
     @Override public void onBackPressed() {
-        cancelIO();
-        clearPreview();
+        // finish() owns cancellation, including the incomplete-save notice.
         super.onBackPressed();
     }
 
     /** Normal return revokes the lease before the origin resumes; no expiry toast. */
     @Override public void finish() {
+        boolean leavingSave = !expired && (ioRequest == SAVE_CONTENT || ioRequest == SAVE_DIAGNOSTICS
+                || resultRequest == SAVE_CONTENT || resultRequest == SAVE_DIAGNOSTICS);
         expired = true;
         cancelIO();
         clearPreview();
         main.removeCallbacksAndMessages(null);
         if (access != null) access.close();
         access = null;
+        if (leavingSave) Toast.makeText(this, incompleteFileMessage(), Toast.LENGTH_LONG).show();
         super.finish();
     }
 

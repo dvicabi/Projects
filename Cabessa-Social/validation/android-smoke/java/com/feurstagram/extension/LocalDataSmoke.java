@@ -245,6 +245,10 @@ final class LocalDataSmoke implements AutoCloseable {
     }
 
     void renderUi(boolean large) throws Exception {
+        // The preceding legacy content fixture saves a viewed-filter change and
+        // shows a real short Toast. Let that unrelated screen's Toast expire
+        // naturally before switching locales and capturing the new guide.
+        android.os.SystemClock.sleep(4000L);
         for (String language : new String[]{"en", "he"}) for (boolean dark : new boolean[]{false, true}) {
             configure(language, dark, large);
             SmokeUiActivity source = source();

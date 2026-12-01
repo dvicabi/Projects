@@ -64,6 +64,13 @@ final class LocalDataSession implements Application.ActivityLifecycleCallbacks {
         return value;
     }
 
+    /** Appearance alone is safe to select before Android attaches its Window.
+     * The launch ticket is still claimed and checked independently in onCreate. */
+    static Configuration pendingAppearance() {
+        LocalDataSession value = active;
+        return value != null && !value.claimed && value.current() ? new Configuration(value.appearance) : null;
+    }
+
     boolean current() {
         if (closed || active != this || session == null) return false;
         Activity origin = source.get();
