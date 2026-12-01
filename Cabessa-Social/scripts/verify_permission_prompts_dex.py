@@ -332,7 +332,10 @@ def inspect_friend_map(target):
     check(len(body) == 95, 'Friend Map must retain 92 native instructions and exactly three jumps')
     jumps = {7: 9, 65: 77, 81: 93}
     for branch, continuation in jumps.items():
-        expect(body, branch, 'goto')
+        # Source now requests one explicit width at every injection. The first
+        # integration emitted mixed goto/goto16 widths, so accept neither a
+        # compiler-dependent short form nor a conditional replacement here.
+        expect(body, branch, 'goto/16')
         require_branch_target(body, branch, continuation, 'Friend Map automatic offer bypass')
 
     # Resolve old instruction indices after the three insertions. The retained

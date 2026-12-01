@@ -251,7 +251,7 @@ val permissionPromptPatch = bytecodePatch(
         // observer initialization (11-55), without claiming permission granted
         // or recording acceptance, refusal, or a shown-prompt counter.
         for ((from, to) in listOf(79 to 90, 64 to 75, 7 to 8)) {
-            mapReady.addInstructionsWithLabels(from, "goto :cabessa_map_continue",
+            mapReady.addInstructionsWithLabels(from, "goto/16 :cabessa_map_continue",
                 ExternalLabel("cabessa_map_continue", mapOriginal[to]))
         }
     }

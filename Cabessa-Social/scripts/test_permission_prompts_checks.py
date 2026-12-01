@@ -110,7 +110,7 @@ def friend_map():
     body = []
     mapping = {}
     for n, instruction in enumerate(original):
-        if n in (7, 64, 79): body.append(Instruction('goto', delta=0))
+        if n in (7, 64, 79): body.append(Instruction('goto/16', length=4, delta=0))
         mapping[n] = len(body)
         body.append(instruction)
     for source, target in ((6, 56), (72, 11), (74, 11), (81, 90), (87, 90), (91, 11)):
@@ -264,6 +264,23 @@ class PermissionPromptTests(unittest.TestCase):
         self.assertTrue(result['automatic_weekly_intro_and_os_fallback_unreachable'])
         self.assertTrue(result['observers_data_load_and_map_state_reachable'])
         self.assertEqual(result['reachable_instructions'], 72)
+
+    def test_friend_map_requires_explicit_16_bit_jumps_at_all_three_sites(self):
+        for source in (7, 65, 81):
+            for opcode, length, regs in (('goto', 2, []), ('goto/32', 6, []), ('if-eqz', 4, [0])):
+                target = friend_map()
+                positions = offsets(target.body)
+                indices = {position: n for n, position in enumerate(positions)}
+                destinations = [(n, indices[positions[n] + instruction.delta])
+                                for n, instruction in enumerate(target.body) if instruction.delta is not None]
+                target.body[source].name = opcode
+                target.body[source].length = length
+                target.body[source].regs = regs
+                # Keep every destination correct; rejection must come from the
+                # explicit opcode contract, not incidental shifted offsets.
+                for branch, destination in destinations: set_target(target.body, branch, destination)
+                with self.subTest(source=source, opcode=opcode), self.assertRaisesRegex(ValueError, 'Unexpected permission instruction'):
+                    self.inspect_friend_map(target)
 
     def test_friend_map_jumps_cannot_fall_into_weekly_dialog_or_os_fallback(self):
         for source, destination in ((7, 8), (65, 66), (81, 82), (81, 85), (81, 92)):
