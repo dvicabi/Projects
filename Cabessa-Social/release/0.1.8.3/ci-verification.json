@@ -1,0 +1,105 @@
+{
+  "production_source_commit": "118f4c771691a3b1e9dd2291e102c6a18cdee299",
+  "source_commit": "5f0b40a84da0b081473e53cbd9c3cfc2918b4a78",
+  "run_id": 46545601647,
+  "url": "https://github.com/dvicabi/Projects/actions/runs/46545601647",
+  "jobs": [
+    {
+      "id": 142295392054,
+      "name": "build",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 46545601647,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Select JDK 21 and rerun source gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Install Android SDK and verified compiler dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Compile the synthetic Android harness (no installation)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Preserve verified compiled patch bundle",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15437988229,
+      "name": "cabessa-social-0.1.8.3-compiled-patches",
+      "size_in_bytes": 529421,
+      "url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15437988229",
+      "archive_download_url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15437988229/zip",
+      "expired": false,
+      "created_at": "2026-12-01T00:31:21Z",
+      "expires_at": "2026-12-08T00:31:19Z",
+      "updated_at": "2026-12-01T00:31:21Z",
+      "digest": "sha256:0082e18e734530a3cacf306a8129f878661a4312a2a0fba8f9a12b6eb5b2f31d",
+      "workflow_run": {
+        "id": 46545601647,
+        "repository_id": 352418930,
+        "head_repository_id": 352418930,
+        "head_branch": "cabessa-social-v0.1.8.3",
+        "head_sha": "5f0b40a84da0b081473e53cbd9c3cfc2918b4a78"
+      }
+    }
+  ],
+  "verification_log_lines": [
+    "2026-12-01T00:30:02.8650416Z Ran 109 tests in 29.947s",
+    "2026-12-01T00:30:02.9214932Z Ran 15 tests in 0.005s",
+    "2026-12-01T00:30:13.7459802Z Compiling 67 Java extension sources.",
+    "2026-12-01T00:30:19.0340290Z Compiling 26 Kotlin patch sources.",
+    "2026-12-01T00:30:33.6474444Z Patch bundle compiled and loaded by the CLI. Logs: /home/runner/work/Projects/Projects/Cabessa-Social/build/manual/bundle-k4rph6r9",
+    "2026-12-01T00:31:19.5293674Z /home/runner/work/Projects/Projects/Cabessa-Social/build/android-smoke/cabessa-framework-smoke.apk",
+    "2026-12-01T00:31:21.3222419Z SHA256 digest of uploaded artifact zip is 0082e18e734530a3cacf306a8129f878661a4312a2a0fba8f9a12b6eb5b2f31d"
+  ],
+  "downloaded_artifact_verification": {
+    "archive_sha256": "0082e18e734530a3cacf306a8129f878661a4312a2a0fba8f9a12b6eb5b2f31d",
+    "archive_hash_matches_github": true,
+    "bundle_sha256": "ba1d23c061b0ea912d41bf32ae1e3b7c2761d9ffe7bbd04bf0835469bec0d5bc",
+    "bundle_byte_identical_to_local_build": true,
+    "extension_dex_sha256": "66988e4b72921d20f5a8ab1b1342034458386bd999e2f368d58122466ab795bb"
+  },
+  "harness_compile_passed": true,
+  "android_execution": "Separate framework workflow 46545601605 at the same commit; this source job compiles but does not run the synthetic package."
+}

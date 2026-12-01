@@ -1,0 +1,19 @@
+{
+  "status": "failed before application installation or behavior assertions",
+  "runtime": "API 35 x86_64 software emulation; no KVM in local executor",
+  "avd": "separate writable test device",
+  "observed_exit_code": 224,
+  "observed_error": "cmd: Failure calling service window: Broken pipe (32)",
+  "system_crash_log_contains": [
+    "com.google.android.gms.persistent: DeadSystemException",
+    "com.android.systemui: DeadSystemException",
+    "com.google.android.bluetooth: SIGABRT"
+  ],
+  "boot_completed_before_failure": true,
+  "behavioral_checks_passed": 0,
+  "production_conclusion": "No application playback or UI result can be inferred from this environment failure.",
+  "next_attempt": "Independent GitHub runner with explicit KVM availability check; no production change for this failure.",
+  "session_log_sha256": "bebe29a59fad521d5030af941d69f84519a0bf12b5e618acaad047ce16f0f7d8",
+  "crash_log_sha256": "72d67f82af5e729a3e7bca807a6d07185ba3e300c3cd415b75d630b707bdb9fb",
+  "release_key_used": false
+}

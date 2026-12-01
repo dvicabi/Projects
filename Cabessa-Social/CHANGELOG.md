@@ -13,8 +13,8 @@
 - Block four common native Clips viewer/prefetch entries and a separately discovered Reel URL fragment launcher. No generic URL interception or unsupported automatic conversion to single-Reel playback.
 - Add release gates for the three native patches, implementation classes and compiled application debug/test flags; versionCode 386214579.
 - Replace the active historical privacy text with a current local-data audit; inspect existing backup/extraction/TLS resources without rewriting native authentication or trust configuration.
-- Extend the synthetic Android harness to ten playback/identity cases and actual Feed/Story/Both checkbox fixtures, including scrolled Hebrew/English renders. Runtime results remain a separate evidence category.
-- Local source/release verification: 109 + 15 tests passed, 67 Java and 26 Kotlin sources compiled. Three separate unsigned native diagnostics are static evidence, not full original-base or live-account validation. No signed release APK.
+- Pass ten actual Android playback/identity cases and 60 UI renders on API 35/KVM with synthetic accounts and media. Verify all nine saved choice states; require three visible first-account controls and checked-indicator pixels in the exact accepted scrolled screenshot. Preserve initial environment failures separately.
+- Local and CI source/release verification: 109 + 15 tests passed, 67 Java and 26 Kotlin sources compiled; the downloaded CI bundle is byte-identical to the local build. Three separate unsigned native diagnostics are static evidence, not full original-base or live-account validation. No signed release APK.
 
 
 ## 0.1.8.2 — isolated Reel comment and native sheet actions (source only)

@@ -1,0 +1,161 @@
+{
+  "release": "0.1.8.3",
+  "status": "passed; synthetic Android framework validation",
+  "verification_commit": "5f0b40a84da0b081473e53cbd9c3cfc2918b4a78",
+  "production_source_commit": "118f4c771691a3b1e9dd2291e102c6a18cdee299",
+  "run_id": 46545601605,
+  "url": "https://github.com/dvicabi/Projects/actions/runs/46545601605",
+  "jobs": [
+    {
+      "id": 142295392140,
+      "name": "framework",
+      "status": "completed",
+      "conclusion": "success",
+      "run_id": 46545601605,
+      "logs_url": null,
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2
+        },
+        {
+          "name": "Prepare public Android test dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3
+        },
+        {
+          "name": "Verify real framework behavior with synthetic accounts and media",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4
+        },
+        {
+          "name": "Preserve synthetic framework evidence, including failures",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15437918850,
+      "name": "cabessa-social-0.1.8.3-android-evidence",
+      "size_in_bytes": 4980013,
+      "url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15437918850",
+      "archive_download_url": "https://api.github.com/repos/dvicabi/Projects/actions/artifacts/15437918850/zip",
+      "expired": false,
+      "created_at": "2026-12-01T00:32:37Z",
+      "expires_at": "2026-12-08T00:32:36Z",
+      "updated_at": "2026-12-01T00:32:37Z",
+      "digest": "sha256:0cdb66f555db459acf9d92b1dadfc35cc626a178c579f2e444708e1fd0738e94",
+      "workflow_run": {
+        "id": 46545601605,
+        "repository_id": 352418930,
+        "head_repository_id": 352418930,
+        "head_branch": "cabessa-social-v0.1.8.3",
+        "head_sha": "5f0b40a84da0b081473e53cbd9c3cfc2918b4a78"
+      }
+    }
+  ],
+  "downloaded_artifact_sha256": "0cdb66f555db459acf9d92b1dadfc35cc626a178c579f2e444708e1fd0738e94",
+  "downloaded_artifact_hash_matches_github": true,
+  "framework_checks_passed": 10,
+  "ui_renders_passed": 60,
+  "normal_ui_renders": 30,
+  "narrow_ui_renders": 30,
+  "player_state_screenshots": 3,
+  "unique_screenshots": 63,
+  "permanent_image_samples": 12,
+  "runtime": {
+    "api": 35,
+    "abi": "x86_64",
+    "acceleration": "KVM explicitly required and checked",
+    "normal_width_dp": 360,
+    "narrow_width_dp": 320,
+    "narrow_font_scale": 1.3,
+    "timeout_scale": 1
+  },
+  "production_source_hashes_matched": 66,
+  "android_runtime_crash_log_empty": true,
+  "final_choices_visual_review_completed": true,
+  "visual_review": {
+    "final_run_choice_images": 12,
+    "method": "Contact sheets of all six normal and six narrow choice captures, with full-size inspection of the previously stale Hebrew dark narrow image and representative Hebrew/English images.",
+    "conclusion": "All first-account Feed/Stories/Both controls visible in the final captures; no concrete overlap or unintended label clipping observed in the reviewed choice images.",
+    "additional_review": {
+      "run_id": 46543372791,
+      "production_widgets_unchanged": true,
+      "inbox_profile_settings_samples": 30,
+      "conclusion": "No concrete label clipping, overlap or RTL defect found in inspected normal/narrow samples. Lower settings content beyond the viewport was not exhaustively captured."
+    },
+    "remaining_ux": "Introductory text and secondary actions consume substantial narrow/large-text screen space; shorten and simplify before beta while preserving accessible targets.",
+    "limitations": "Visual samples do not prove integration with proprietary Instagram chrome, all scroll positions, or the full social-action UI."
+  },
+  "capture_guard": "Require three first-account checkbox Views fully visible; await frame submission; sample actual compositor bitmap until expected primary pixels occur inside the exact checked indicator bounds; save that same accepted bitmap or fail on timeout.",
+  "previous_attempts": [
+    {
+      "receipt": "android-first-attempt.json",
+      "status": "failed before behavioral assertions",
+      "behavioral_checks_passed": 0
+    },
+    {
+      "receipt": "android-local-retry.json",
+      "status": "system services failed before app installation",
+      "behavioral_checks_passed": 0
+    },
+    {
+      "run_id": 46543175666,
+      "commit": "3bf9e4839d13ec00cbc14a62c8461c3c9ebbc045",
+      "status": "CI dependency setup failed; sdkmanager absent",
+      "behavioral_checks_passed": 0
+    },
+    {
+      "run_id": 46543372791,
+      "commit": "cedd8792a63fe6bbd368d36cc6f6b846d065c1f9",
+      "status": "10 framework checks passed; some scrolled screenshots preceded the displayed frame",
+      "framework_checks_passed": 10,
+      "visual_capture_superseded": true
+    },
+    {
+      "run_id": 46544298336,
+      "commit": "c13bc07aaaaeee41cf7821d9361f669bd1f2360b",
+      "status": "10 framework checks passed; geometry plus animation callbacks still did not prove compositor visibility",
+      "framework_checks_passed": 10,
+      "visual_capture_superseded": true
+    }
+  ],
+  "test_doubles": "Local file/loopback media resolver, pending nativeFetch/nativeCancel bridge, synthetic FollowingNative session/owner; production handoff/Activity/playback ownership checks retained.",
+  "test_scope": "Real Android Activity and MediaPlayer with synthetic caller, accounts and media; not native Instagram Story/account/integrated-patch acceptance.",
+  "live_instagram_requests_or_mutations": false,
+  "release_key_used": false,
+  "signed_release_apk_created": false,
+  "receipts": {
+    "framework": "framework-result.json",
+    "narrow_ui": "ui-narrow-result.json",
+    "source": "framework-source-receipt.json",
+    "images": "ui-evidence-manifest.json"
+  }
+}

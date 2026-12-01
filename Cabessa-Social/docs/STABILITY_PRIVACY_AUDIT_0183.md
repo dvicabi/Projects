@@ -65,6 +65,23 @@ and fails closed. A live same-process handoff can preserve position during playe
 recreation; destruction/replacement of its source cannot be treated as permission
 for a restored URL.
 
+## Synthetic Android verification
+
+The final API 35/KVM run passed ten playback/identity cases and 60 UI renders
+using real production Activities and MediaPlayer with synthetic source/session
+and local-media bridges. It checks stale Intents, same-owner session replacement,
+source stopping before lookup/decoder creation, late preparation, recreation,
+Back and explicit resume. All 66 recorded production-source hashes match the
+final checkout. It does not test live Instagram login, social acknowledgements
+or the native Story controller. See the [framework report](ANDROID_FRAMEWORK_0183.md)
+and [runtime receipt](../release/0.1.8.3/android-verification.json).
+
+The visual audit also found a capture-timing weakness. The harness now verifies
+the first checked indicator's actual screenshot pixels after its geometry/frame
+checks and saves that same accepted bitmap; all prior behavioral assertions stay.
+All twelve final scrolled choice images were visually reviewed. A remaining UX
+improvement is to shorten the introductory content on narrow, large-text screens.
+
 ## What is still required
 
 1. Apply the complete dependency set to the supported original base and inspect

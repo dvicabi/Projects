@@ -1,0 +1,453 @@
+{
+  "run_id": 46545601605,
+  "artifact_id": 15437918850,
+  "unique_screenshots": 63,
+  "normal_ui_renders": 30,
+  "narrow_ui_renders": 30,
+  "player_state_screenshots": 3,
+  "permanent_samples": 12,
+  "artifact_retention_days": 7,
+  "files": [
+    {
+      "name": "shared-player.png",
+      "variant": "normal",
+      "sha256": "039c4534cabd2031689c85b730d983d2d4dc171544a49ae7d6efd78c5b08584c",
+      "bytes": 25631,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "unavailable-player.png",
+      "variant": "normal",
+      "sha256": "1a2d89bd50abb59f465d7e12267df80dd0e7631932216da6f18453381b399e72",
+      "bytes": 17559,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "shared-lookup.png",
+      "variant": "normal",
+      "sha256": "1a2d89bd50abb59f465d7e12267df80dd0e7631932216da6f18453381b399e72",
+      "bytes": 17559,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "inbox-en-light.png",
+      "variant": "normal",
+      "sha256": "3cbb7790d8c8ab8e0176db5f3e2b41dc0f878f1f2ddd9d0c48dd0bc99bc8f19b",
+      "bytes": 22834,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-en-light.png",
+      "variant": "normal",
+      "sha256": "17b41d2c705cba2274c76782524be537ffe5cb036ebfc8402fccb193fcd51727",
+      "bytes": 13342,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-en-light.png",
+      "variant": "normal",
+      "sha256": "1f774c60e2513f60247da1be10500b223a59a731b99618c517a59d4c0f35f1cd",
+      "bytes": 72902,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-en-light.png",
+      "variant": "normal",
+      "sha256": "148f797898da94fa7a4c4249a9946992ee58996af5012b3bb40e749a27f1fdfa",
+      "bytes": 99147,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-en-light.png",
+      "variant": "normal",
+      "sha256": "b2d6a5bf5af0055a5bf5bca58e1c3004fc5c20d7fbe4b0c9085bf051ba11cb91",
+      "bytes": 94095,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "inbox-en-dark.png",
+      "variant": "normal",
+      "sha256": "c3f4dc467935a72e40348c1442592051955d60e7cbdadddb8078dda3e6cb5a54",
+      "bytes": 22054,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-en-dark.png",
+      "variant": "normal",
+      "sha256": "71573523958cb55fc6401bb99db7c61cb0d48a47e5f82ddbf2cfae0f87ecacb1",
+      "bytes": 12300,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-en-dark.png",
+      "variant": "normal",
+      "sha256": "b112b3f625077c5a84dded1d2e30d69b469177158badfb960e4534b9f53e3bc9",
+      "bytes": 69640,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-en-dark.png",
+      "variant": "normal",
+      "sha256": "29dc8c9a7d06503f19cae3f70ea50473a3469dc092211ccd064912e45a6b90c3",
+      "bytes": 99143,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-en-dark.png",
+      "variant": "normal",
+      "sha256": "db5505ebbe4eca420b2829e80672fc6781c590c65acfd7389e9cf904f1a46223",
+      "bytes": 94095,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "inbox-he-light.png",
+      "variant": "normal",
+      "sha256": "dc7f07e8daf549e75f81c30894eff4bf5a4492d8151b95013616df96674d1878",
+      "bytes": 20033,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-he-light.png",
+      "variant": "normal",
+      "sha256": "49567b0145864da3c52f3e0185fb0d744b7e1590df6d0b79937b03599da2251c",
+      "bytes": 13379,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-he-light.png",
+      "variant": "normal",
+      "sha256": "97bb54e4f9d7ce23fe2e8802a49f3f86a6b3c64823ea74647f89e0c83bed3181",
+      "bytes": 56622,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "feed-he-light.png",
+      "variant": "normal",
+      "sha256": "36ab622ba93fb0e9705d404d2b122142ddff20824ff34cae36f68cc04b287a38",
+      "bytes": 75024,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-he-light.png",
+      "variant": "normal",
+      "sha256": "48ff0d9efb40b08eb3e24baf0987147a56d5533bd707f6a54e0b0c5e965b00bb",
+      "bytes": 71574,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "inbox-he-dark.png",
+      "variant": "normal",
+      "sha256": "965feb62acc001d4106f9924463b55e421bbf579d8b333c89532d8f2011151f2",
+      "bytes": 19542,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "profile-he-dark.png",
+      "variant": "normal",
+      "sha256": "facc8e1cb09a5928bed37ea184689013553aba8032be9b986dc8e61471d8e51a",
+      "bytes": 12304,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-he-dark.png",
+      "variant": "normal",
+      "sha256": "e98816ad56697e6516786b8fdb124e9da7713ff59547a47c39a3c00dd44c9b25",
+      "bytes": 53852,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-he-dark.png",
+      "variant": "normal",
+      "sha256": "323b1ff8a9c2b46ac8ebd17e2f98797003c2b90d760dde618d076889ad7caa13",
+      "bytes": 74944,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-he-dark.png",
+      "variant": "normal",
+      "sha256": "31c07183fab958e981334196dec1e53d5d1cad7fcbbf5161ba1102a3205d4108",
+      "bytes": 71353,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "inbox-he-system-light.png",
+      "variant": "normal",
+      "sha256": "dc7f07e8daf549e75f81c30894eff4bf5a4492d8151b95013616df96674d1878",
+      "bytes": 20033,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-he-system-light.png",
+      "variant": "normal",
+      "sha256": "49567b0145864da3c52f3e0185fb0d744b7e1590df6d0b79937b03599da2251c",
+      "bytes": 13379,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-he-system-light.png",
+      "variant": "normal",
+      "sha256": "57edf22ba1ae70a32b7e9c9553a55312c9b05fcf9bfcb29fd09f64bb45848f85",
+      "bytes": 56695,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-he-system-light.png",
+      "variant": "normal",
+      "sha256": "4e2948ad0dba2a25f3380c441efbe8c3913c36181afd65d4ebfc6e103b410770",
+      "bytes": 75094,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-he-system-light.png",
+      "variant": "normal",
+      "sha256": "99e1be1e8da7d2a82d5c762e8843f1129b64c6e25b57d0b583e15a00b92abbe8",
+      "bytes": 71632,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "inbox-he-system-dark.png",
+      "variant": "normal",
+      "sha256": "9edd6a425a6949c1b58620957f848509af0ab1c64d986b86c74374d95356b46d",
+      "bytes": 19573,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-he-system-dark.png",
+      "variant": "normal",
+      "sha256": "bccd956c8ea28e350e7caa310be4fb3cefe820bca5a9ea4ca798a5b5cc2f482a",
+      "bytes": 12333,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-he-system-dark.png",
+      "variant": "normal",
+      "sha256": "953ccaf6377df95d21050852d75a111d7a5763e2a48d80d9ea707657849b0cca",
+      "bytes": 53883,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-he-system-dark.png",
+      "variant": "normal",
+      "sha256": "f50c7f1fa6c1634b1a2e8a2a77135925fa26a420e005ebff8842656333255b03",
+      "bytes": 74924,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-he-system-dark.png",
+      "variant": "normal",
+      "sha256": "9ad5112739e2c4d0007127bb400a0523137da6d2ad94a07a329a18491a2ccc1e",
+      "bytes": 71318,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "inbox-en-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "1e5a78af57e07326803dc37653f2c7ee1cdb2d97b8b62248c83721e180ec1a77",
+      "bytes": 43909,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-en-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "16a01294b5fce623d222fd4ee1c321cd3cd27a3de70d0b420fb71e55bb691a45",
+      "bytes": 25446,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-en-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "f1932a498802ec26b024131dd66ec5f0667d78bda9e9c39485d83376cb714b9b",
+      "bytes": 125947,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-en-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "f5fcca0da0390af3e4ff6d7609b166643185371aa77c335590d530c0f0a4b31c",
+      "bytes": 152209,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-en-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "b0f87deab3fbfb5e50f12914a3722c5f3b8d2e144ba0f10d4c4dc0f9c47eefb3",
+      "bytes": 132777,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "inbox-en-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "13b62d5ba3f865cf739babc20e58a3f481f1caad17e773134b72b1ebc3a55d6e",
+      "bytes": 43952,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-en-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "6f6b2f727951e2f2edbdf792e10f0a04018292d7f8556f391ef3c0c1cfb7d2a9",
+      "bytes": 24369,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-en-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "9f278ab5b8a883623133af63907e34eda756a662c3173a3adb6a74892b7f7fd4",
+      "bytes": 122950,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-en-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "21e4f654ad0d5d75e3392931ecf9ba724f88325cc36a94dc7fa6e1528d5380a8",
+      "bytes": 152266,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-en-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "ddbbccd5690e2d22facdf37f77ae6c8fa6627d86b09ca9eed8750d9a3e000492",
+      "bytes": 131058,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "inbox-he-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "8bfe2d14ee7909da05bce7a6e07121c9027ea143f12f567ae67971c720094908",
+      "bytes": 37542,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-he-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "fabe071f1094d355aba76f7dc341e3d7f07eb41d0d983aed4285120226b3bc5c",
+      "bytes": 25443,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-he-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "d7041f41e3d8a34cf70b1f47635182a24c90cf857a4df81cacd6f931a3fca180",
+      "bytes": 82648,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "feed-he-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "d7eff7ad95f2ad2bce969e1a248e3a2f4e94fc289db487e3ca367e7557ac69e8",
+      "bytes": 108470,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-he-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "ba30b34d3ebec332ad45e3aa02a5b31b54e9d1a9d34cd2a097ae19b669dc0d42",
+      "bytes": 91582,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "inbox-he-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "c2ab7d99e63781a2e5a3ca33fbd3e750ce0cf9dd7482e44b0834a367e74bca91",
+      "bytes": 37924,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "profile-he-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "7781314db95323954261bd0ebfefed14013d475c4c24f9594c9a0a123f372840",
+      "bytes": 24283,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-he-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "f936e764e329a92ed2c84f0aac840e435eef1f0824dcc80c1ef3f05872020fe8",
+      "bytes": 80844,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-he-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "a6ad9da9bbe3f0d879148d8f7fae2a1b84408e7a8f126d585d45719dfcea33bc",
+      "bytes": 107636,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-he-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "e4cd1c6d05eb2129a6b3f184f2bbf7fca757d6c846e45cb97f7058166c43f03b",
+      "bytes": 88963,
+      "preserved_in_repository": true
+    },
+    {
+      "name": "inbox-he-system-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "8bfe2d14ee7909da05bce7a6e07121c9027ea143f12f567ae67971c720094908",
+      "bytes": 37542,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-he-system-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "fabe071f1094d355aba76f7dc341e3d7f07eb41d0d983aed4285120226b3bc5c",
+      "bytes": 25443,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-he-system-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "a19ea5e7b9d84c1c99b70c922e18953c01ac1f413a3a513e96d6659be6b4ae8a",
+      "bytes": 82589,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-he-system-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "1843b1b167aa52deb5a861ea5be5e6a777df951ca8cfec8165f52e4ecd1a4bfb",
+      "bytes": 108415,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-he-system-light-narrow.png",
+      "variant": "narrow",
+      "sha256": "d4435700b0d0ccba0939a03d47a2cc579ecda227259758bfa6c807411e5a4297",
+      "bytes": 91520,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "inbox-he-system-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "bcc82cfa8397c92f3bd7c00e61cee19aefaee5da914245b22010909fad80382c",
+      "bytes": 37840,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "profile-he-system-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "7781314db95323954261bd0ebfefed14013d475c4c24f9594c9a0a123f372840",
+      "bytes": 24283,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "settings-he-system-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "f936e764e329a92ed2c84f0aac840e435eef1f0824dcc80c1ef3f05872020fe8",
+      "bytes": 80844,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-he-system-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "a6ad9da9bbe3f0d879148d8f7fae2a1b84408e7a8f126d585d45719dfcea33bc",
+      "bytes": 107636,
+      "preserved_in_repository": false
+    },
+    {
+      "name": "feed-choices-he-system-dark-narrow.png",
+      "variant": "narrow",
+      "sha256": "e4cd1c6d05eb2129a6b3f184f2bbf7fca757d6c846e45cb97f7058166c43f03b",
+      "bytes": 88963,
+      "preserved_in_repository": false
+    }
+  ]
+}

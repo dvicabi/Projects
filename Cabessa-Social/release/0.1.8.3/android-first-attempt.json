@@ -1,0 +1,20 @@
+{
+  "status": "failed before UI/playback assertions",
+  "result": {
+    "status": "failed",
+    "error": "java.lang.IllegalStateException: No test output directory\n\tat com.feurstagram.extension.SmokeInstrumentation.onStart(SmokeInstrumentation.java:50)\n\tat android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2594)\n",
+    "framework_checks": [],
+    "timeout_scale": 1,
+    "fixture_duration_seconds": 60,
+    "screenshots": [],
+    "scope": "Actual Android Activity/MediaPlayer with synthetic caller and local fixtures; not real Instagram Story integration",
+    "test_doubles": "Local fixture URL resolver, empty nativeFetch/nativeCancel bridges, and synthetic FollowingNative session/owner bridges; actual handoff and playback ownership logic are production code"
+  },
+  "reason_observed": "getExternalFilesDir returned no usable output directory in the software emulator",
+  "behavioral_checks_passed": 0,
+  "production_conclusion": "No production playback/UI result can be inferred from this attempt.",
+  "remediation": "Test output moved to the debuggable synthetic app private files; extractor uses scoped run-as. All behavioral assertions are retained.",
+  "initial_log_sha256": "1b8f88a6d1ac1f19a9be531c442de8f7e92cf67cfd680dfd04c22300db6c9107",
+  "production_code_changed_for_remediation": false,
+  "release_key_used": false
+}

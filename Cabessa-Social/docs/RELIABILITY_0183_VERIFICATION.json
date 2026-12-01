@@ -10,7 +10,7 @@
     "release_gates": 15,
     "total": 124,
     "local": "passed",
-    "ci": "pending publication"
+    "ci": "passed"
   },
   "build": {
     "release_version": "0.1.8.3",
@@ -49,11 +49,23 @@
     "scope": "Three isolated unsigned FULL-mode patch applications and emitted-DEX audits. Each receipt records its input bundle and exact override. No complete original-base integration or ART claim."
   },
   "framework_smoke": {
-    "status": "runtime pending; software-only API 35 emulator boot not yet completed",
+    "status": "passed on API 35 with KVM; synthetic accounts and media",
+    "run_id": 46545601605,
+    "url": "https://github.com/dvicabi/Projects/actions/runs/46545601605",
+    "verification_commit": "5f0b40a84da0b081473e53cbd9c3cfc2918b4a78",
     "required_checks": 10,
+    "passed_checks": 10,
+    "normal_ui_renders": 30,
+    "narrow_ui_renders": 30,
+    "player_state_screenshots": 3,
+    "unique_screenshots": 63,
+    "permanent_image_samples": 12,
     "synthetic_accounts_only": true,
     "current_harness_compiles": true,
-    "result_counts_claimed": false
+    "production_source_hashes_matched": 66,
+    "capture_guard": "All three first-account choices visible; bounded submitted frame and exact checked-indicator pixel validation; save the accepted bitmap.",
+    "receipt": "../release/0.1.8.3/android-verification.json",
+    "scope": "Real Android Activity/MediaPlayer and production lifecycle code with synthetic caller/session/local media; not native Instagram integration or live-account acceptance."
   },
   "native_security_audit": "NATIVE_SECURITY_AUDIT_0183.json",
   "live_instagram_requests_or_mutations": false,
@@ -63,5 +75,57 @@
     "Finish 0.1.8.4 integrated native/ART, account/route and privacy validation.",
     "0.1.9 onboarding and bounded preference portability/redacted diagnostics.",
     "0.2.0 owner beta after exact-base and acceptance gates; no new signed APK in this source milestone."
-  ]
+  ],
+  "source_commit": "118f4c771691a3b1e9dd2291e102c6a18cdee299",
+  "ci": {
+    "run_id": 46545601647,
+    "job_id": 142295392054,
+    "url": "https://github.com/dvicabi/Projects/actions/runs/46545601647",
+    "conclusion": "success",
+    "artifact_id": 15437988229,
+    "artifact_archive_sha256": "0082e18e734530a3cacf306a8129f878661a4312a2a0fba8f9a12b6eb5b2f31d",
+    "downloaded_bundle_matches_local_bytes": true,
+    "synthetic_harness_compiles": true
+  },
+  "final_component_source_match": {
+    "FOLLOWING_RELIABILITY_0183_VERIFICATION.json": {
+      "recorded_component_source_hashes_match_final_checkout": true,
+      "checked_paths": [
+        "patches/src/main/kotlin/com/feurstagram/patches/network/FollowingPaginationPatch.kt",
+        "extensions/extension/src/main/java/com/feurstagram/extension/FollowingNative.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/FollowingPageNative.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/FollowingCallback.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/FollowingAccountLoader.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/FollowingDirectory.java"
+      ]
+    },
+    "FEED_CACHE_0183_VERIFICATION.json": {
+      "recorded_component_source_hashes_match_final_checkout": true,
+      "checked_paths": [
+        "patches/src/main/kotlin/com/feurstagram/patches/network/FeedCachePolicyPatch.kt",
+        "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheNative.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheAccess.java"
+      ]
+    },
+    "reel-navigation-diagnostic-0.1.8.3.json": {
+      "recorded_component_source_hashes_match_final_checkout": true,
+      "checked_paths": [
+        "patches/src/main/kotlin/com/feurstagram/patches/direct/ReelNavigationGuardPatch.kt",
+        "scripts/verify_reel_navigation_dex.py",
+        "extensions/extension/src/main/java/com/feurstagram/extension/ReelNavigationGate.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/SharedReelLoader.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/SharedReelRequestGate.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelPlayer.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelHandoff.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelActivity.java",
+        "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelSource.java",
+        "tests/test_shared_reel_loader.py",
+        "tests/test_single_reel_player.py",
+        "tests/test_single_reel_lifecycle.py",
+        "tests/test_shared_reel_gate.py",
+        "tests/test_single_reel_source.py"
+      ]
+    }
+  },
+  "verification_commit": "5f0b40a84da0b081473e53cbd9c3cfc2918b4a78"
 }
