@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILE = Path(__file__).with_name("original_base_456.json")
 VERIFIERS = ("verify_following_dex.py", "verify_feed_cache_dex.py",
              "verify_native_route_dex.py", "verify_reel_navigation_dex.py",
-             "verify_required_bridges_dex.py")
+             "verify_required_bridges_dex.py", "verify_permission_prompts_dex.py")
 
 
 def write_json(path: Path, value: dict) -> None:

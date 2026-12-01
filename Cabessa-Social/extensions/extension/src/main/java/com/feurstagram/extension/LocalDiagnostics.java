@@ -142,7 +142,8 @@ final class LocalDiagnostics {
 
     private static String safeRelease() {
         String value = Config.RELEASE_VERSION;
-        return value != null && value.length() <= 32 && value.matches("[0-9]+(?:\\.[0-9]+){1,3}")
+        return value != null && value.length() <= 32
+                && value.matches("[0-9]+(?:\\.[0-9]+){1,3}(?:-(?:alpha|beta|rc)\\.[0-9]+)?")
                 ? value : "unknown";
     }
     private static String number(int value) { return value < 0 ? "null" : Integer.toString(value); }

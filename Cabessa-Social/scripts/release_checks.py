@@ -32,6 +32,7 @@ REQUIRED_PATCHES = {
     "Verified following directory pagination", "Account-scoped feed cache exclusions",
     "Block native Reel navigation", "Suggested accounts in the story tray",
     "Hidden Home in Back history", "Comments", "Popup hiding", "Force SDR display",
+    "Quiet automatic permission prompts",
 }
 FORBIDDEN_PATCHES = {"Debug bridge", "Install-packages permission", "Ghost mode", "Signature check bypass"}
 FORBIDDEN_CLASSES = tuple(
@@ -294,7 +295,7 @@ def check_badging(text: str) -> None:
     package = re.search(r"^package: name='([^']+)'", text, re.M)
     if not package or package[1] != PACKAGE:
         fail("Unexpected application package.")
-    if not re.search(r"^package: .*versionCode='386214581'(?: |$)", text, re.M):
+    if not re.search(r"^package: .*versionCode='386214582'(?: |$)", text, re.M):
         fail("Unexpected Cabessa Social versionCode.")
     label = re.search(r"^application-label:'([^']*)'", text, re.M)
     if not label or label[1] != LABEL:

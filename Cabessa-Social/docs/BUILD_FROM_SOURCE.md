@@ -5,6 +5,48 @@ Android APK. The result uses the fixed package `com.dvircab.social` and the labe
 `Cabessa Social`, so it can coexist with the official app. The Instagram APK and
 the private signing key are not included in this source project.
 
+## Current owner beta: strict integration, then signing
+
+For **0.2.0-beta.1**, use the two-stage route below. The historical `build.sh`
+route described later does not supply the complete six-verifier integration
+receipt required by the beta signer and is not the route for this release.
+
+Use the pinned tools described below, APKEditor 1.4.9, and a Python environment
+with `androguard==4.1.3`. Supply the frozen original XAPK identified by
+`scripts/original_base_456.json`; an older Cabessa APK cannot replace it.
+Set `CABESSA_ORIGINAL_XAPK` to its absolute path, and choose new output directories.
+
+```bash
+python -m unittest discover -s tests -p 'test_*.py'
+python -m unittest discover -s scripts -p 'test_*.py'
+python scripts/check_integration.py run "$CABESSA_ORIGINAL_XAPK" --output-dir build/integration-020-beta1
+python scripts/sign_verified_integration.py build/integration-020-beta1 --output-dir dist/0.2.0-beta.1
+```
+
+Run signing only after the integration command succeeds, without changing the
+source or its unsigned output. Keep the existing owner key outside the repository
+and configure the private environment variables described below. The signer
+requires the owner's certificate recorded in `release/0.1.6/build-receipt.json`;
+it does not create a key or accept an arbitrary replacement key.
+
+The integration applies **all 23 production patches** using `FULL`, `validate`
+and unsigned output. It checks original provenance, the compiled package,
+manifest, classes, six same-output DEX verifiers and launcher branding. The
+signer requires that exact source/output receipt, verifies the existing owner
+identity, checks every application ZIP entry remained unchanged, and repeats
+the DEX, branding, manifest, package, alignment and signature checks on the
+**final signed APK**. Public verifier subprocesses do not receive signing inputs.
+
+The result is `dist/0.2.0-beta.1/cabessa-social-0.2.0-beta.1.apk`, accompanied by
+`build-receipt.json`, public signature/certificate evidence, six DEX reports,
+branding evidence and `SHA256SUMS.txt`. Publication uses a new staged directory;
+an interrupted copy does not expose a partial release or overwrite an old one.
+No release key or password belongs in those artifacts or in GitHub Actions.
+
+The beta remains a device-test build. See the [permission scope and known mixed-screen
+limitation](PERMISSION_REVIEW_020.md) and the [owner acceptance steps](OWNER_BETA_020.md).
+Static integration and the synthetic Android harness do not run a live account.
+
 ## Local requirements
 
 - JDK 21, including `java`, `javac` and `keytool`.
@@ -76,7 +118,10 @@ export CABESSA_EXPECTED_SIGNER_SHA256="<64 hexadecimal characters for your relea
 The first variable checks the supplied file, including a bundle if one is used.
 The receipt also records the exact merged APK hash, when merging is necessary.
 
-## Check and build
+## Historical build.sh reference
+
+This is retained for earlier builds and compatibility investigations. Use the
+strict integration and signing route above for the current owner beta.
 
 ```bash
 ./build.sh --check /absolute/path/to/instagram.apk

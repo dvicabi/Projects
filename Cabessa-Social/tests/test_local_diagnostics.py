@@ -190,9 +190,15 @@ class LocalDiagnosticsTests(unittest.TestCase):
         self.assertEqual(self.report('metadata', '35', 'en')['android_api'], 35)
 
     def test_build_metadata_cannot_add_unreviewed_or_secret_fields(self):
-        for release in ('SYNTHETIC_PRIVATE_CANARY', '0.1.9\"\nsecret', '1.' * 40, ''):
+        for release in ('SYNTHETIC_PRIVATE_CANARY', '0.1.9\"\nsecret', '1.' * 40, '',
+                        '0.2.0-private_secret.1', '0.2.0-beta.secret', '0.2.0-beta.1\nsecret'):
             with self.subTest(release=release):
                 self.assertEqual(self.report('bad_release', release)['release'], 'unknown')
+
+    def test_reviewed_prerelease_identity_is_preserved(self):
+        for release in ('0.2.0-beta.1', '0.2.0-rc.2', '0.2.0-alpha.1', '0.2.0'):
+            with self.subTest(release=release):
+                self.assertEqual(self.report('bad_release', release)['release'], release)
 
     def test_report_owns_only_reduced_values_and_returns_fresh_bytes(self):
         self.assertEqual(self.report('immutable'), self.report('normal'))
