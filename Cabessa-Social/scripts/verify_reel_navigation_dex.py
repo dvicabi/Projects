@@ -16,6 +16,7 @@ from pathlib import Path
 import zipfile
 
 from release_checks import dex_class_descriptors
+from dex_control_flow import check_branch_targets
 
 COMMON='LX/00qY;'
 DEEPLINK='LX/0XcO;'
@@ -182,13 +183,14 @@ def verify(apk: Path,baseline: Path|None=None,integrated: bool=False) -> dict:
     check(len(policy)==2 and policy[0].get_name()=='const/4' and policy[1].get_name()=='return' and
           [v[1] for v in policy[0].get_operands() if v[0]==1]==[1] and
           registers(policy[0])==registers(policy[1]),'Reel policy is no longer fixed blocked')
-    emitted={};prefixes={}
+    emitted={};prefixes={};flow={}
     for name,(signature,register_count,is_static,anchor) in ENTRY_CONTRACTS.items():
         owner=DEEPLINK if name=='A02' else COMMON
         target=method(found[owner],name,signature);instructions=list(target.get_instructions())
         check(target.get_code().get_registers_size()==register_count and
               bool(target.get_access_flags()&8)==is_static,'Native entry register/access contract changed: '+name)
         prefixes[name]=guard_prefix(instructions,name,integrated)
+        flow[name]=check_branch_targets(instructions,owner+'->'+name)
         check(any(anchor in refs(i) for i in instructions[prefixes[name]:]),'Native entry anchor missing: '+name)
         emitted[name]=target
     deep=list(emitted['A02'].get_instructions())[5:]
@@ -221,6 +223,7 @@ def verify(apk: Path,baseline: Path|None=None,integrated: bool=False) -> dict:
         'guarded_reel_deeplink_launcher':DEEPLINK+'->A02',
         'integrated_guard_composition_verified':integrated,
         'native_body_instruction_offsets':prefixes,
+        'inspected_native_branch_alignment':flow,
         'reel_fragment_factory_preserved':baseline is not None,
         'fixed_reels_blocked_policy':True,
         'prefetch_has_no_ui_or_repeated_side_effect':True,

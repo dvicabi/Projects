@@ -1,6 +1,6 @@
 package com.feurstagram.patches.direct
 
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -53,7 +53,9 @@ val reelNavigationGuardPatch=bytecodePatch(
             if(target.instructions.none {
                 ((it as? ReferenceInstruction)?.reference as? StringReference)?.string==anchor
             }) throw PatchException("Native Clips entry anchor changed: $anchor")
-            target.addInstructions(0,"""
+            // Bind the continuation to this method, so another entry guard can
+            // be prepended without leaving a label in the temporary smali body.
+            target.addInstructionsWithLabels(0,"""
                 invoke-static {}, $NAVIGATION_GATE->blocksNativeViewer()Z
                 move-result v0
                 if-eqz v0, :cabessa_original_native_viewer

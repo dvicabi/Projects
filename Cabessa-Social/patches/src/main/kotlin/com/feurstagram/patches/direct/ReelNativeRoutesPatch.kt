@@ -1,6 +1,7 @@
 package com.feurstagram.patches.direct
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -241,7 +242,9 @@ val reelNativeRoutesPatch=bytecodePatch(
             r?.definingClass==BASE && r.name=="onCreate"
         }
         if (superIndex<0) throw PatchException("Native sheet Activity lifecycle changed")
-        create.addInstructions(superIndex+1,"""
+        // This block starts after native setup; rebind its local continuation
+        // instead of retaining the temporary snippet's absolute label address.
+        create.addInstructionsWithLabels(superIndex+1,"""
             invoke-static { p0 }, $ROUTES->created($ACTIVITY)Z
             move-result v0
             if-eqz v0, :cabessa_original_share_activity
@@ -275,7 +278,9 @@ val reelNativeRoutesPatch=bytecodePatch(
         fun guard(name:String,args:List<String>,registers:Int,context:String,anchor:String) {
             val target=method(common,name,args,"V",anchor)
             if (target.implementation!!.registerCount!=registers) throw PatchException("Native Clips route registers changed: $name")
-            target.addInstructions(0,"""
+            // The global navigation guard also prepends here. Keep this label
+            // attached to the destination method across either insertion order.
+            target.addInstructionsWithLabels(0,"""
                 $context
                 invoke-static { v0 }, $ROUTES->blocksReelViewer($CONTEXT)Z
                 move-result v0

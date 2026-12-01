@@ -7,6 +7,9 @@
 - Revoke an unconsumed native share/report launch when the player actually returns from pause. A late old host cannot act or cancel a new valid attempt.
 - Require the exact original package/version, non-mount patching, the ordered PATCHING/REBUILDING stages and all22 default patches in a successful report. Reject unknown/duplicate patch names and failure metadata.
 - Add a no-release-key original-input preflight and unsigned FULL/validate integration runner, with provenance and same-output bytecode checks. Integrated native entry verification requires both independent guard prologues in either reviewed safe order.
+- Resolve two actual FULL fingerprint ambiguities using original method/resource contracts. Rebind internal labels at four injection sites after emitted checks exposed six wrong branch continuations; preserve both native viewer guards and original non-Reel paths.
+- Require 39 implemented native loader/social/comment bridges and their reviewed native member definitions, callback/presence hooks and meaningful branch targets. Reject unfilled stubs and aligned-but-wrong continuations.
+- Export one hashed private synthetic-app evidence snapshot with bounded transport retries and staged extraction. A truncated archive or failed instrumentation remains a failed verification.
 - Add real Android secondary-dialog disposal, stale callback, valid Copy and identity-loss cases; extend content UI verification to tabs/search/options and the collapsed active-filter notice. Source version0.1.8.4 and future Android versionCode386214580; no signed release APK.
 
 ## 0.1.8.3 — feed reliability, owned playback and native navigation (source only)

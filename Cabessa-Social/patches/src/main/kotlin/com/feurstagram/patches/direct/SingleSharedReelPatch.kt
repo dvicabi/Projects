@@ -2,6 +2,7 @@ package com.feurstagram.patches.direct
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -720,7 +721,9 @@ val singleSharedReelPatch = bytecodePatch(
             }) throw PatchException("Story Reel native launcher changed")
         // Non-CLIPS falls through untouched. CLIPS is always consumed, including
         // unavailable media, so the original recommendation pager never opens.
-        story.addInstructions(branch + 1, """
+        // Bind the non-CLIPS continuation in the destination method: this
+        // insertion is in the middle of the native click handler.
+        story.addInstructionsWithLabels(branch + 1, """
             if-ne v${comparison.registerA}, v${comparison.registerB}, :cabessa_story_native
             move-object/from16 v0, p0
             iget-object v1, v0, $STORY_HANDLER->${storySession.name}:$SESSION

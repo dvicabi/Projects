@@ -96,6 +96,10 @@ inspect that same APK:
   interception, scoped auxiliary action guard and common viewer guards.
 - `verify_reel_navigation_dex.py --integrated`: five global entry guards and both
   exact guard prefixes on the four entries shared with native social sheets.
+- `verify_required_bridges_dex.py`: 39 exact player-loader, social and comment
+  bridge signatures, executable reviewed native references and actual member
+  definitions, two native callback adapters, and three reply-parser presence
+  hooks. Null/false/empty Java stubs and convincing strings alone are rejected.
 
 The two navigation patches prepend to the same methods without a mutual ordering
 dependency. Integrated inspection requires both exact reviewed prefixes in either

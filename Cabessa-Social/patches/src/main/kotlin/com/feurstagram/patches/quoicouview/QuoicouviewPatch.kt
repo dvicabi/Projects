@@ -65,11 +65,23 @@ internal object StoryTrayLaunchFingerprint : Fingerprint(
     strings = listOf("MainFeedReelTrayController.preloadAndLaunchViewer"),
 )
 
-// The story viewer launcher's in-tab path: it pushes the viewer fragment into
-// the current tab under this back stack name.
+// The inspected 456 story launcher has both modal and in-tab paths. The two
+// dashboard entry points reuse its back-stack string, but their p1 is not the
+// story-launch parameter object passed to onStoryViewerLaunch below. Require
+// the exact original-base contract, not a first match among those callers.
 internal object StoryViewerPushFingerprint : Fingerprint(
+    name = "A06",
+    parameters = listOf(
+        "LX/07vG;", "LX/0Nky;", "LX/0C3l;", "LX/07xG;",
+        "Ljava/lang/Integer;", "Ljava/lang/String;", "J", "Z",
+    ),
     returnType = "V",
-    strings = listOf("ReelViewerFragment.BACK_STACK_NAME"),
+    strings = listOf("ReelViewerFragment.BACK_STACK_NAME", "reel_viewer", "live_viewer"),
+    custom = { method, classDef ->
+        classDef.type == "LX/0C3l;" &&
+            method.accessFlags == (AccessFlags.PUBLIC.value or AccessFlags.STATIC.value or AccessFlags.FINAL.value) &&
+            method.implementation?.registerCount == 17
+    },
 )
 
 // The view inbox registers its pull-to-refresh Runnable during list setup.

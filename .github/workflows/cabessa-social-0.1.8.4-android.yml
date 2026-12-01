@@ -95,6 +95,7 @@ jobs:
             Cabessa-Social/build/android-smoke/narrow-render.txt
             Cabessa-Social/build/android-smoke/android-crashes.txt
             Cabessa-Social/build/android-smoke/media-logcat.txt
+            Cabessa-Social/build/android-smoke/*-results-transport.json
             Cabessa-Social/build/android-smoke/device-results/
             Cabessa-Social/build/android-smoke/recovery-results/
             Cabessa-Social/build/android-smoke/narrow-results/

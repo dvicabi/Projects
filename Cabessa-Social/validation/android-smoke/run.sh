@@ -7,15 +7,8 @@ OUT="$TASK_ROOT/build/android-smoke"
 TIMEOUT_SCALE="${CABESSA_SMOKE_TIMEOUT_SCALE:-1}"
 collect_results() {
     local destination="$1"
-    mkdir -p "$destination"
-    # Only the disposable debuggable test package is accessible to run-as.
-    # This does not read or change any real Instagram/Cabessa installation.
-    "$ADB" exec-out run-as com.dvircab.social.smoke tar -C files/smoke-results -cf - . > "$destination.tar" || return 1
-    python3 - "$destination.tar" "$destination" <<'PY'
-import sys, tarfile
-with tarfile.open(sys.argv[1]) as archive:
-    archive.extractall(sys.argv[2], filter="data")
-PY
+    # Retry only one fixed private-app snapshot's transfer, never instrumentation.
+    python3 "$TASK_ROOT/validation/android-smoke/collect_results.py" "$ADB" "$destination"
 }
 python3 "$TASK_ROOT/validation/android-smoke/build.py"
 "$ADB" wait-for-device
@@ -34,7 +27,8 @@ set +e
 RUN_STATUS=$?
 set -e
 cat "$OUT/instrumentation.txt"
-collect_results "$OUT/device-results" || true
+MAIN_COLLECTED=0
+if collect_results "$OUT/device-results"; then MAIN_COLLECTED=1; else RUN_STATUS=1; fi
 "$ADB" logcat -d -s AndroidRuntime:E > "$OUT/android-crashes.txt"
 "$ADB" logcat -d -v threadtime -s MediaPlayer:V MediaPlayerNative:V NuPlayer:V GenericSource:V CCodec:V Codec2Client:V AndroidRuntime:E > "$OUT/media-logcat.txt"
 validate_result() {
@@ -51,7 +45,7 @@ if result.get('status') != 'passed' or len(result.get('framework_checks', [])) <
 PY
 }
 MAIN_PASSED=0
-if validate_result "$OUT/device-results/smoke-result.json" 14 && [ "$RUN_STATUS" -eq 0 ]; then
+if [ "$MAIN_COLLECTED" -eq 1 ] && validate_result "$OUT/device-results/smoke-result.json" 14 && [ "$RUN_STATUS" -eq 0 ]; then
     MAIN_PASSED=1
 else
     RUN_STATUS=1
@@ -65,7 +59,7 @@ if [ "$MAIN_PASSED" -eq 0 ]; then
         RUN_STATUS=1
     fi
     cat "$OUT/ui-recovery.txt"
-    collect_results "$OUT/recovery-results" || true
+    if ! collect_results "$OUT/recovery-results"; then RUN_STATUS=1; fi
     if ! validate_result "$OUT/recovery-results/smoke-result-ui.json" 0; then RUN_STATUS=1; fi
 fi
 
@@ -78,6 +72,6 @@ if ! "$ADB" shell am instrument -w -e screenshotsOnly true -e suffix narrow -e l
     RUN_STATUS=1
 fi
 cat "$OUT/narrow-render.txt"
-collect_results "$OUT/narrow-results" || true
+if ! collect_results "$OUT/narrow-results"; then RUN_STATUS=1; fi
 if ! validate_result "$OUT/narrow-results/smoke-result-narrow.json" 0; then RUN_STATUS=1; fi
 exit "$RUN_STATUS"

@@ -97,8 +97,8 @@ without scrolling. Actual Hidden/search actions preserve the Story-only fixture;
 opening and collapsing the options panel preserves all three saved selections.
 Enabling the manually-viewed filter must save it and leave its notice outside
 the collapsed panel. An additional screenshot renders the expanded options.
-Each language/theme/display pass has36 UI screenshots,72 across both displays,
-plus3 player/lookup/error images in the main framework run.
+Each display pass has 36 UI screenshots across the six language/theme variants,
+72 across both displays, plus 3 player/lookup/error images in the main run.
 This replaces the older legacy-name-only fixture, which no
 longer exercised the current account-based choices. Native following requests
 are not made. Explicit synthetic player actions wait for the source window to
@@ -129,18 +129,27 @@ on the user's device.
 ## Outputs
 
 Results are written to the test app's private `files/smoke-results` directory
-and extracted with `adb exec-out run-as com.dvircab.social.smoke`. This package
-alone is debuggable; production release flags are unchanged. An unavailable
-emulated external storage volume cannot prevent result creation. Installation
-uses `--no-incremental` to avoid the optional incremental-install transport.
-The extractor limits tar members with Python's `data` filter. No private data
-from another application is read.
+and collected with `run-as com.dvircab.social.smoke`. The collector creates one
+fixed archive in that same test app's private files, records its device SHA-256,
+and permits at most three transfers of that exact archive. It accepts only a
+successful transfer with matching bytes, then extracts to a staging directory
+and publishes the complete directory. Links, special files, duplicate names and
+escaping paths are rejected in addition to Python's `data` filter. Each failed
+attempt remains in the transport receipt; instrumentation is never rerun by a
+transfer retry, and its result JSON remains unchanged. This package alone is
+debuggable; production release flags are unchanged. An unavailable emulated
+external storage volume cannot prevent result creation. Installation uses
+`--no-incremental` to avoid the optional incremental-install transport. No private
+data from another application is read.
 
 - `build/android-smoke/device-results/smoke-result.json`: framework results.
 - `build/android-smoke/device-results/*.png`: production Views rendered inside
   the explicitly labeled test shell, plus player and error screens.
 - `build/android-smoke/narrow-results/smoke-result-narrow.json` and `*.png`:
   narrow-display/large-text render results.
+- `build/android-smoke/*-results-transport.json`: remote snapshot hash, every
+  transfer attempt's hash/byte count/exit status, extraction outcome and cleanup.
+  A verified `*-results.tar` is retained locally for transport diagnostics.
 - When needed, `build/android-smoke/recovery-results/` and `ui-recovery.txt`:
   independent UI-only evidence collected after a failed main pass.
 - `build/android-smoke/instrumentation.txt`, `narrow-render.txt` and
@@ -149,6 +158,7 @@ from another application is read.
   records the active production player's lifecycle and preparation state and
   captures the failure screen, without exposing media URLs or native sessions.
 
-The scripts fail when instrumentation crashes, required assertions fail, or the
-structured result is missing. Prior app data is cleared before the initial run
-so a stale result cannot pass a new run.
+The scripts fail when instrumentation crashes, required assertions fail,
+collection cannot verify a complete archive, or the structured result is missing.
+Transport success cannot turn a failed instrumentation result into a pass. Prior
+app data is cleared before the initial run so a stale result cannot pass a new run.

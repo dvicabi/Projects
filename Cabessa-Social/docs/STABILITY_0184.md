@@ -51,10 +51,26 @@ ordered PATCHING/REBUILDING stages, all22 default patches and no duplicate,
 unknown or failed patch. This closes false-success cases in the older report
 validator. Signed release gates remain separate.
 
+The first exact-base runs exposed two ambiguous fingerprints: the Story launcher
+matched three methods and the tab-bar binder matched five constructors. Both now
+require their inspected original descriptor, registers and semantic anchors.
+
+Emitted bytecode then exposed six wrong branch targets at four insertion sites:
+the four composed global viewer guards, the native sheet host after `super`,
+and the organic Story sticker interception. Plain snippet insertion retained
+temporary-method label addresses. Those insertions now use the API that rebinds
+internal labels to the destination method. Both blocking conditions remain;
+checks require the intended continuation, not just an aligned instruction.
+
+A fifth output verifier checks 39 exact loader/social/comment bridge contracts,
+their native references and target definitions, callback adapters and reply
+presence hooks. Null/false stubs, string-only spoofs and invalid continuations
+are rejected. This is structural verification, not proof of live server behavior.
+
 ## Verification status
 
-Local source verification passed111 tests. Release/integration rejection
-verification passed33 tests. All67 Java and26 Kotlin production sources compile,
+Local source verification passed 120 tests. Release/integration rejection
+verification passed 45 tests. All 67 Java and 26 Kotlin production sources compile,
 and the resulting bundle loads through the hash-pinned Morphe CLI. The separate
 synthetic Android harness also compiles.
 
@@ -63,9 +79,13 @@ The exact original XAPK was restored and checked against the historical SHA-256
 Preflight reproduced merged SHA-256
 `8c87eec48024d301baa3e8d7a4a7dbef123a5c81f9107bdb18d71b38fe8766a3`.
 
-The current full integration and actual Android CI outcomes are pending at this
-source checkpoint. Final receipts will replace this paragraph only after their
-results and the rendered screenshots have been reviewed.
+The first Android CI execution passed all 14 framework scenarios and both
+36-render UI passes, but export of the narrow evidence was truncated; the job
+correctly failed. Export now hashes one private-app snapshot, retries only its
+transport, and publishes files after complete staged extraction. Nine regression
+tests cover truncation, hash/command failure and preservation of failed results.
+Normal-size visual inspection passed; narrow visual review and final full
+integration/CI outcomes remain pending at this corrected source checkpoint.
 
 ## Remaining acceptance and next steps
 
