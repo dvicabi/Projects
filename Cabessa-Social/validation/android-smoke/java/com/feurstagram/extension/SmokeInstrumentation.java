@@ -291,9 +291,9 @@ public final class SmokeInstrumentation extends Instrumentation {
                         });
                         await("all three content choices visible after scroll",3000,
                                 ()->fullyVisibleContentChoices(card)==3);
-                        awaitRenderedFrames(card);
+                        awaitCommittedFrame(card);
                         checkAccessibleTargets(ui.getResources().getDisplayMetrics().density);
-                        screenshot("feed-choices-"+variant+"-"+(dark?"dark":"light"));
+                        screenshotContentChoices("feed-choices-"+variant+"-"+(dark?"dark":"light"),card);
                     }
                     if ("settings".equals(scene) || "feed".equals(scene)) {
                         sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
@@ -353,13 +353,65 @@ public final class SmokeInstrumentation extends Instrumentation {
         return count;
     }
 
-    private void awaitRenderedFrames(View view) throws Exception {
-        // A main-thread idle queue can precede the frame that commits a scroll.
-        // Wait across drawing opportunities before capturing the compositor.
-        CountDownLatch frames=new CountDownLatch(1);
-        main(()->{view.postOnAnimation(()->view.postOnAnimation(frames::countDown));return null;});
-        require(frames.await(scaled(3000),TimeUnit.MILLISECONDS),"Scrolled content did not render in time");
+    private void awaitCommittedFrame(View view) throws Exception {
+        // The test runtime is API 35. Frame submission is stronger than main
+        // queue idleness, but actual screenshot pixels must still be verified.
+        CountDownLatch frame=new CountDownLatch(1);
+        Runnable committed=frame::countDown;
+        View root=main(()->{
+            View decor=view.getRootView();
+            require(decor.isHardwareAccelerated(),"Expected hardware-rendered test window");
+            decor.getViewTreeObserver().registerFrameCommitCallback(committed);
+            decor.invalidate();
+            return decor;
+        });
+        if(!frame.await(scaled(3000),TimeUnit.MILLISECONDS)) {
+            main(()->{root.getViewTreeObserver().unregisterFrameCommitCallback(committed);return null;});
+            throw new AssertionError("Scrolled content frame did not commit in time");
+        }
         waitForIdleSync();
+    }
+
+    private void screenshotContentChoices(String name,View card) throws Exception {
+        Rect indicator=main(()->{
+            android.widget.CheckBox first=(android.widget.CheckBox)firstContentChoice(card);
+            require(first!=null&&first.isChecked(),"Expected checked Feed fixture control");
+            android.graphics.drawable.Drawable drawable=first.getButtonDrawable();
+            require(drawable!=null,"Missing checkbox indicator drawable");
+            Rect bounds=new Rect(drawable.getBounds());
+            int[] location=new int[2];first.getLocationOnScreen(location);
+            bounds.offset(location[0],location[1]);
+            require(!bounds.isEmpty(),"Checkbox indicator has no rendered bounds");
+            return bounds;
+        });
+        int expected=main(()->CabessaUi.colors(card.getContext()).primary);
+        long deadline=SystemClock.uptimeMillis()+scaled(3000);
+        while(SystemClock.uptimeMillis()<deadline) {
+            Bitmap bitmap=getUiAutomation().takeScreenshot();
+            if(bitmap!=null) {
+                if(containsCheckedIndicator(bitmap,indicator,expected)) {
+                    saveScreenshot(name,bitmap);
+                    return;
+                }
+                bitmap.recycle();
+            }
+            SystemClock.sleep(75);
+        }
+        throw new AssertionError("Compositor did not show the checked content indicator at "+indicator);
+    }
+
+    private boolean containsCheckedIndicator(Bitmap bitmap,Rect box,int color) {
+        if(box.left<0||box.top<0||box.right>bitmap.getWidth()||box.bottom>bitmap.getHeight())return false;
+        int matches=0;
+        for(int y=box.top;y<box.bottom;y++)for(int x=box.left;x<box.right;x++) {
+            int pixel=bitmap.getPixel(x,y);
+            if(Math.abs(android.graphics.Color.red(pixel)-android.graphics.Color.red(color))<=12
+                    &&Math.abs(android.graphics.Color.green(pixel)-android.graphics.Color.green(color))<=12
+                    &&Math.abs(android.graphics.Color.blue(pixel)-android.graphics.Color.blue(color))<=12)matches++;
+        }
+        // Probe only the actual checked indicator, never a whole row or another
+        // blue control. Retain this exact accepted bitmap as visual evidence.
+        return matches>=Math.max(4,box.width()*box.height()/5);
     }
 
     private void checkAccessibleTargets(float density) {
@@ -400,9 +452,13 @@ public final class SmokeInstrumentation extends Instrumentation {
 
     private void screenshot(String name) throws Exception {
         waitForIdleSync();
-        String filename = name + (suffix.isEmpty() ? "" : "-" + suffix) + ".png";
         Bitmap bitmap = getUiAutomation().takeScreenshot();
         require(bitmap != null, "Framework screenshot unavailable");
+        saveScreenshot(name,bitmap);
+    }
+
+    private void saveScreenshot(String name,Bitmap bitmap) throws Exception {
+        String filename = name + (suffix.isEmpty() ? "" : "-" + suffix) + ".png";
         try (FileOutputStream stream = new FileOutputStream(new File(output, filename))) {
             require(bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream), "Screenshot encoding failed");
         } finally { bitmap.recycle(); }

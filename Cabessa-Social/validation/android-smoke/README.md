@@ -76,7 +76,11 @@ The content-management fixture seeds three synthetic following accounts into
 the real screen, with Feed-only, Story-only and Both exclusions. All nine actual
 checkbox states, RTL/LTR direction and their touch targets are asserted in every
 render variant. A second content screenshot scrolls to the actual choices,
-so the title and loading controls cannot conceal them from visual review.
+requires all three first-account checkboxes to be fully visible, and waits for
+a submitted frame. It then samples actual compositor screenshots until the
+checked indicator appears at its exact screen bounds and saves that accepted
+bitmap. Main-thread idleness and animation-frame callbacks alone can precede
+the displayed scroll; a missing indicator times out as a failure.
 This replaces the older legacy-name-only fixture, which no
 longer exercised the current account-based choices. Native following requests
 are not made. Explicit synthetic player actions wait for the source window to
