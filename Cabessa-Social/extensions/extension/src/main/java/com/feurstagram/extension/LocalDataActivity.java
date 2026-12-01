@@ -308,10 +308,14 @@ public final class LocalDataActivity extends Activity {
 
     private String handleDetail(String label, String title, String before, String after) {
         if (before != null && after != null && !before.equals(after))
-            return "\n" + label + "@" + before + " → @" + after;
+            return "\n" + label + displayHandle("@" + before + " → @" + after);
         String effective = after != null ? after : before;
-        return effective != null && !effective.equals(title) ? "\n" + label + "@" + effective : "";
+        return effective != null && !effective.equals(title) ? "\n" + label + displayHandle("@" + effective) : "";
     }
+
+    /** Keep the neutral @ and arrow inside the Latin run beside a Hebrew label.
+     * These isolates are presentation only; stored/exported handles stay unchanged. */
+    private static String displayHandle(String handle) { return "\u2066" + handle + "\u2069"; }
 
     private void applyImport() {
         if (!actionable() || preview == null) return;

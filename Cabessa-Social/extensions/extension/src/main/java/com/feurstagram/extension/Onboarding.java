@@ -368,6 +368,10 @@ public final class Onboarding {
             TextView note = new TextView(activity);
             Settings.body(note);
             note.setTextSize(12);
+            // The independent-project note starts with a Latin brand in Hebrew too.
+            note.setTextDirection(page.root.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                    ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
+            note.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             note.setText(text);
             note.setPadding(0, Settings.dp(activity, 14), 0, Settings.dp(activity, 4));
             page.content.addView(note);

@@ -85,7 +85,7 @@ final class LocalDataSmoke implements AutoCloseable {
                 SmokeInstrumentation.require(renamed != null && renamed.getText().toString().contains("@example_profile → @updated_profile"),
                         "Import review omitted a stored handle rename");
                 TextView perChannel = containing(root(restore), "Account ID: 999");
-                SmokeInstrumentation.require(perChannel != null && perChannel.getText().toString().contains("Story handle: @story_label"),
+                SmokeInstrumentation.require(perChannel != null && unisolated(perChannel.getText().toString()).contains("Story handle: @story_label"),
                         "Import review hid a differing per-channel handle");
                 return null;
             });
@@ -261,6 +261,7 @@ final class LocalDataSmoke implements AutoCloseable {
                     SmokeInstrumentation.require(h.main(() -> guidePage.root.getLayoutDirection()
                             == ("he".equals(language) ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR)), "Guide direction differs from its locale");
                     h.awaitCommittedFrame(guidePage.root);
+                    if (large && step == 2) verifyGuideNoteReachable(guidePage, guide);
                     h.checkAccessibleTargets(source.getResources().getDisplayMetrics().density);
                     h.screenshot("onboarding-" + (step + 1) + "-" + name);
                     h.main(() -> { ((Button) SmokeInstrumentation.field(guide, "primary")).performClick(); return null; });
@@ -273,6 +274,7 @@ final class LocalDataSmoke implements AutoCloseable {
                 capture(content, "backup-export-" + name, language, dark);
                 click(content, "Back", "חזרה");
                 importPreview(content, incoming("100"));
+                verifyHandleDirections(content, "he".equals(language));
                 capture(content, "backup-import-" + name, language, dark);
                 View restoredRow = h.main(() -> {
                     TextView detail = containing(root(content), ("he".equals(language) ? "מזהה חשבון: " : "Account ID: ") + "456");
@@ -307,6 +309,86 @@ final class LocalDataSmoke implements AutoCloseable {
         }
         renderBrand(large);
     }
+
+    private void verifyGuideNoteReachable(Settings.Page page, Object screen) throws Exception {
+        View note = h.main(() -> {
+            View last = page.content.getChildAt(page.content.getChildCount() - 1);
+            SmokeInstrumentation.require(last instanceof TextView && ((TextView) last).getText().length() > 0,
+                    "Guide final storage note is absent");
+            last.requestRectangleOnScreen(new Rect(0, 0, last.getWidth(), last.getHeight()), true);
+            return last;
+        });
+        h.await("guide storage note fully reachable above fixed footer", 3000, () -> {
+            Rect noteBox = new Rect(), viewport = new Rect(), footer = new Rect();
+            if (!note.getGlobalVisibleRect(noteBox) || !page.scroll.getGlobalVisibleRect(viewport)
+                    || !page.actions.getGlobalVisibleRect(footer)) return false;
+            return noteBox.height() >= note.getHeight() - 1 && noteBox.top >= viewport.top
+                    && noteBox.bottom <= viewport.bottom && noteBox.bottom <= footer.top
+                    && footer.height() >= page.actions.getHeight() - 1
+                    && fullyVisible((View) SmokeInstrumentation.field(screen, "primary"))
+                    && fullyVisible((View) SmokeInstrumentation.field(screen, "secondary"));
+        });
+        h.awaitCommittedFrame(note);
+        h.main(() -> { page.scroll.scrollTo(0, 0); return null; });
+        h.awaitCommittedFrame(page.root);
+    }
+
+    private static boolean fullyVisible(View view) {
+        Rect bounds = new Rect();
+        return view.getGlobalVisibleRect(bounds) && bounds.height() >= view.getHeight() - 1
+                && bounds.width() >= view.getWidth() - 1;
+    }
+
+    private void verifyHandleDirections(LocalDataActivity activity, boolean hebrew) throws Exception {
+        TextView rename = h.main(() -> containing(root(activity), (hebrew ? "מזהה חשבון: " : "Account ID: ") + "123"));
+        TextView single = h.main(() -> containing(root(activity), (hebrew ? "מזהה חשבון: " : "Account ID: ") + "999"));
+        SmokeInstrumentation.require(rename != null && single != null, "Review handle fixtures are absent");
+        h.awaitCommittedFrame(root(activity));
+        h.main(() -> {
+            requireLtrHandle(rename, "@example_profile");
+            requireLtrHandle(rename, "@updated_profile");
+            requireLtrHandle(single, "@story_label");
+            return null;
+        });
+        if (!hebrew) return;
+        CharSequence renameText = h.main(rename::getText);
+        try {
+            // Negative control on the actual Android TextViews: remove only the
+            // display isolates, reproduce the original misordered @ glyph, and
+            // prove this is a layout-direction check rather than a string test.
+            h.main(() -> {
+                rename.setText(unisolated(renameText.toString()));
+                return null;
+            });
+            h.awaitCommittedFrame(root(activity));
+            h.main(() -> {
+                SmokeInstrumentation.require(handleIsRtl(rename, "@example_profile"),
+                        "Unisolated Hebrew negative control did not reproduce the original @ ordering defect");
+                return null;
+            });
+        } finally {
+            h.main(() -> { rename.setText(renameText); return null; });
+            h.awaitCommittedFrame(root(activity));
+        }
+        h.main(() -> {
+            requireLtrHandle(rename, "@example_profile");
+            requireLtrHandle(rename, "@updated_profile");
+            requireLtrHandle(single, "@story_label");
+            return null;
+        });
+    }
+
+    private static void requireLtrHandle(TextView view, String handle) {
+        SmokeInstrumentation.require(!handleIsRtl(view, handle), "Leading @ escaped its LTR handle run: " + handle);
+    }
+    private static boolean handleIsRtl(TextView view, String handle) {
+        int offset = view.getText().toString().indexOf(handle);
+        android.text.Layout layout = view.getLayout();
+        SmokeInstrumentation.require(offset >= 0 && layout != null
+                && layout.getText().toString().equals(view.getText().toString()), "Missing current TextView handle layout");
+        return layout.isRtlCharAt(offset);
+    }
+    private static String unisolated(String value) { return value.replace("\u2066", "").replace("\u2069", ""); }
 
     private void renderBrand(boolean large) throws Exception {
         configure("en", false, large);

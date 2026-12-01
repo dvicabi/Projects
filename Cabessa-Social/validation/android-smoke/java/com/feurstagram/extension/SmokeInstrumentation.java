@@ -440,6 +440,11 @@ public final class SmokeInstrumentation extends Instrumentation {
                     "Search or feed options mutated the three saved content choices");
             return null;
         });
+        // The saved-filter action intentionally emits a short production Toast.
+        // Let it expire before changing locale/theme and capturing another screen;
+        // otherwise the previous scene's message obscures unrelated UI evidence.
+        SystemClock.sleep(4000);
+        waitForIdleSync();
     }
 
     private void checkTargets(View view) {
