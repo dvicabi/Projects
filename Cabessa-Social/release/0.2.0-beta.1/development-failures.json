@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "earlier_failures_remain_failed": [
+    {
+      "source_commit": "402e7ca15505aeb3960849b5732aaa180ea1638a",
+      "attempt": "local-first",
+      "result": "failed",
+      "failure_stage": "verify_permission_prompts_dex",
+      "message": "Unexpected permission instruction at 65: goto/16",
+      "signed": false,
+      "successful_integration_receipt": false,
+      "unsigned_candidate_removed": true,
+      "diagnostics": "build/integration-020-beta1/failure.json",
+      "correction": "Pin all three injected FriendMap jumps to explicit goto/16 and require the exact width; targets, retained native hashes and control-flow limits unchanged.",
+      "corrected_source_commit": "b5510d2ef8169dc394aa4a4e3953767a4026125e",
+      "failed_ci_run": 46638209646,
+      "failed_ci_job": 142610201902,
+      "failed_ci_error": "Unexpected permission instruction at 65: goto/16",
+      "diagnostic_reproduction_identical_to_first_apk": false,
+      "diagnostic_apk_sha256": "c19a848619bf6e04e54775c74ccdf8e06591fc34f45d3cfdea35008816abde4e",
+      "diagnostic_targets_and_retained_body_verified": true
+    },
+    {
+      "result": "failed_before_publication",
+      "source_commit": "b5510d2ef8169dc394aa4a4e3953767a4026125e",
+      "unsigned_full_integration": "passed",
+      "unsigned_apk_sha256": "3ed6027c1c3f5395fffb358ee983b6401609c6b53d8e1d0af937c1666f80b50b",
+      "failure": "Signing changed, removed or added application payload entries.",
+      "diagnosis": {
+        "added": [],
+        "removed": [
+          "stamp-cert-sha256"
+        ],
+        "changed": [],
+        "owner_certificate_verified": true,
+        "diagnostic_only": true,
+        "removed_entry_sizes": {
+          "stamp-cert-sha256": 32
+        }
+      },
+      "correction": "Require removal of the exact 32-byte root SourceStamp certificate digest; retain strict equality for every application payload entry and reject any new/retained/replaced source stamp.",
+      "corrected_source_commit": "fb094a1575161482aacc35ee717c770e620e0773",
+      "failed_candidate_removed": true
+    }
+  ]
+}

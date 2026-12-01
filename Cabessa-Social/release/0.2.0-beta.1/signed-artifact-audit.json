@@ -1,0 +1,39 @@
+{
+  "apk_sha256": "ffca3a85c335db0d44c703458af43fa19955e45c90dc80b7e4d26da1b47d6e6f",
+  "bytes": 177363617,
+  "same_owner_certificate": "8c0c5bde8ad2a9cc174b5385ae1a24734f95b07f4f6d751fcff2a82280066dc2",
+  "release": "0.2.0-beta.1",
+  "source_commit": "fb094a1575161482aacc35ee717c770e620e0773",
+  "source_hashes_matched": 137,
+  "signed_dex_reports": 6,
+  "patches": 23,
+  "application_entries_preserved": 18238,
+  "only_removed_entry": {
+    "entry": "stamp-cert-sha256",
+    "sha256": "1d9c2a02a93816ff5c7ae64f9aad02c23de49dc514620db1a7ad624d2a83679c",
+    "bytes": 32
+  },
+  "payload_map_sha256": "27fdb947ffef3a2e603bc5d5a2b14cb1a2becd702c007dda4c27be404623a57c",
+  "public_files_checked": 15,
+  "public_receipt_sha256": "1caaca347c7d39f6f71f45a974185392e83c2351be1748ffa7f9655d18d81d33",
+  "live_acceptance": "pending_owner",
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Independent final signed file, public receipt, source provenance and uncompressed payload inspection; no installation or live Instagram acceptance",
+  "actual_apksigner_verification": {
+    "verified": true,
+    "scheme": "v3",
+    "signers": 1,
+    "source_stamp_verified": false
+  },
+  "actual_badging": {
+    "package": "com.dvircab.social",
+    "version_code": 386214582,
+    "base_version_name": "456.0.0.53.78",
+    "label": "Cabessa Social",
+    "debuggable": false,
+    "min_sdk": 28,
+    "target_sdk": 37,
+    "native_code": "arm64-v8a"
+  }
+}

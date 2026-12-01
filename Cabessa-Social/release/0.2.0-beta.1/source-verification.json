@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "source_commit": "fb094a1575161482aacc35ee717c770e620e0773",
+  "local_source_tests": 160,
+  "local_script_gate_tests": 93,
+  "total_source_and_gate_tests": 253,
+  "source_hashes_verified_against_commit": 137,
+  "java_sources_compiled": 74,
+  "kotlin_sources_compiled": 28,
+  "production_patches": 23,
+  "signed_output_dex_verifiers": 6,
+  "synthetic_android_cases": 23,
+  "ui_renders": 146,
+  "player_captures": 3,
+  "signed_apk_sha256": "ffca3a85c335db0d44c703458af43fa19955e45c90dc80b7e4d26da1b47d6e6f",
+  "signed_apk_bytes": 177363617,
+  "actual_owner_device_installation": "pending_owner",
+  "live_instagram_acceptance": "pending_owner",
+  "mixed_permission_screen_recurrence": "not_proven_resolved"
+}

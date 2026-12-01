@@ -1,0 +1,125 @@
+{
+  "passed": true,
+  "scope": "Actual compiled launcher resources and manifest; no installation or launcher rendering",
+  "resource_ids": {
+    "color/cabessa_social_background": "0x7f06050b",
+    "drawable/cabessa_social_foreground": "0x7f083422",
+    "mipmap/cabessa_social_launcher": "0x7f10003d"
+  },
+  "configurations": {
+    "color/cabessa_social_background": {
+      "": "#ff4a5df9"
+    },
+    "drawable/cabessa_social_foreground": {
+      "": "(file) res/drawable/cabessa_social_foreground.xml type=XML"
+    },
+    "mipmap/cabessa_social_launcher": {
+      "anydpi": "(file) res/mipmap-anydpi/cabessa_social_launcher.xml type=XML",
+      "anydpi-v26": "(file) res/mipmap-anydpi-v26/cabessa_social_launcher.xml type=XML",
+      "anydpi-v33": "(file) res/mipmap-anydpi-v33/cabessa_social_launcher.xml type=XML"
+    }
+  },
+  "min_sdk": 28,
+  "legacy_fallback_emitted": true,
+  "launcher_component_count": 16,
+  "components": [
+    {
+      "type": "application",
+      "name": "application",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.InternalLauncher",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.bipSplashSmokeTest",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.kpop",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.floral",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.flame",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.slime",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.neon",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.metal",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.haruko",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.felipe",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.humberto",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.zipeng",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.uzo",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.ricky",
+      "label": "Cabessa Social"
+    },
+    {
+      "type": "activity-alias",
+      "name": "com.instagram.android.activity.MainTabActivity.throwback",
+      "label": "Cabessa Social"
+    }
+  ],
+  "compiled_xml_files": [
+    "res/drawable/cabessa_social_foreground.xml",
+    "res/mipmap-anydpi/cabessa_social_launcher.xml",
+    "res/mipmap-anydpi-v26/cabessa_social_launcher.xml",
+    "res/mipmap-anydpi-v33/cabessa_social_launcher.xml"
+  ],
+  "compiled_xml_sha256": {
+    "res/drawable/cabessa_social_foreground.xml": "d3eb4942799d6bcc159971b501aa994c96dbd8ca26a40c9dd8f2de523b46c2b2",
+    "res/mipmap-anydpi/cabessa_social_launcher.xml": "6c874045de6a831b03fa4a113b221fc3a3764cc21ef315840bb9d05c3fd21604",
+    "res/mipmap-anydpi-v26/cabessa_social_launcher.xml": "697c2f0321a17b1eada88d50ed8cd99b6e533da794a7747a292f0270f3e47d3d",
+    "res/mipmap-anydpi-v33/cabessa_social_launcher.xml": "3660cbfc5e454dadfa19ecff6b1ad6cdf907e6e9f25c63209dfee591b0f3030a"
+  },
+  "apk_sha256": "ffca3a85c335db0d44c703458af43fa19955e45c90dc80b7e4d26da1b47d6e6f"
+}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0-beta.1: signed owner beta and scoped automatic permission offers
+
+- Package all source milestones since 0.1.6 into an owner-only signed APK; retain package, original owner certificate and higher Android versionCode 386214582.
+- Stop the recurring discovery/friending contacts offer; skip exactly four standalone contact-invite variants and the location onboarding step in the native queue.
+- Bypass three automatic FriendMap offer blocks while retaining data loading, state/observers and explicit manual actions. Keep mixed contact/notification/location screens and real permission results unchanged; recurring mixed-screen behavior remains an owner acceptance item.
+- Pin three native retained bodies and 47 unchanged permission/manual/caller methods. Require six emitted DEX verifiers on the unsigned integration and again on the final signed APK.
+- Sign only the exact successful integration/source snapshot with the existing owner key; preserve all 18,238 application entries, separately record removal of the exact old 32-byte SourceStamp digest, and publish atomically after complete verification.
+- Preserve beta release labels in redacted diagnostics. Pass 160 source + 93 gate tests, full 23-patch integration and 23 synthetic Android cases; 146 UI renders and three player captures are separate from behavioral test counts.
+- Record the rejected mixed-width jump and over-strict signature-metadata comparison, their evidence and narrow corrections. The signed APK has not yet passed installation or live-account acceptance on the owner's device.
+
+
 ## 0.1.9: guide, independent identity and reviewed local data tools (source only)
 
 - Add a three-page Hebrew/English first-use guide and a reusable Settings entry. Capture actual foreground native ownership; separate Later/Complete durable decisions with failed-commit rollback.

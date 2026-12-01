@@ -1,0 +1,1265 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T11:52:16.886748+00:00",
+  "input_file": "instagram-456.0.0.53.78-arm64.xapk",
+  "input_sha256": "9258c4300623d8be1abf55e4f58061e9c622733ced66e162bd036a3a0302ee5c",
+  "original_verification": {
+    "verified_apks": [
+      {
+        "archive_entry": "com.instagram.android.apk",
+        "sha256": "193473c91721cde23b6e56ea3937e54d61d07dc68f5a6d697d0dc3ba91d89940",
+        "identity": {
+          "package_name": "com.instagram.android",
+          "version_name": "456.0.0.53.78",
+          "version_code": "386214574",
+          "split": "",
+          "native_abis": [
+            "arm64-v8a"
+          ],
+          "uses_splits": []
+        },
+        "signer_sha256": [
+          "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+          "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+        ]
+      },
+      {
+        "archive_entry": "config.mdpi.apk",
+        "sha256": "71085d860a17397f2af7836a1bfcfd925522c720a77f80c2cf16131979b0165f",
+        "identity": {
+          "package_name": "com.instagram.android",
+          "version_name": "",
+          "version_code": "386214574",
+          "split": "config.mdpi",
+          "native_abis": [],
+          "uses_splits": []
+        },
+        "signer_sha256": [
+          "3a10c50c18ba937506c2875e9047be74f8fd8b86fae2ff9feaa50a81fcb4c014",
+          "5f3e50f435583c9ae626302a71f7340044087a7e2c60adacfc254205a993e305"
+        ]
+      }
+    ],
+    "merged_identity": {
+      "package_name": "com.instagram.android",
+      "version_name": "456.0.0.53.78",
+      "version_code": "386214574",
+      "split": "",
+      "native_abis": [
+        "arm64-v8a"
+      ],
+      "uses_splits": []
+    },
+    "merged_base_sha256": "8c87eec48024d301baa3e8d7a4a7dbef123a5c81f9107bdb18d71b38fe8766a3"
+  },
+  "profile_sha256": "6ddf96ff35920129a4cf2341c0bcbd3b897dcf2d1451d1dc72622d7e803ad3b0",
+  "public_tool_sha256": {
+    "java": "b691821788c04b3ec27f00249c0864ea3e43003e2dd7dcd44170589ac391d598",
+    "aapt2": "d1096e11aba9c974644369ee3c50d239acac3f3428ffa928e5b9c14dfb7a57de",
+    "apksigner": "b47549e373b895ce6ca620d0c7887e674d9615ffa837a86ac601dcfd04adb0f0",
+    "zipalign": "a205d94a45c8522ca1b571dcbe190df145c818f0a29dfb366e4dd78eef4f56a7",
+    "editor": "a9cd40df818845456be6d696de6110c89edf4b0a0580cb83438ed6b25a366e67"
+  },
+  "source_files_sha256": {
+    "build.sh": "a76cceb437880ce2d5606f0f095b98c9aa1216ab23df148702822ea6f352558d",
+    "extensions/extension/build.gradle.kts": "3de3f09245aad52f717395e6745b1307289c43e768e828a9914b0851ad18b753",
+    "extensions/extension/src/main/AndroidManifest.xml": "5cd294a1b20c3f5f5cb8fd12ef19b535879a64a89a76560970041db03855b057",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Activities.java": "356394b7030536a54afe20cc6972ced21d6a3bfb1ca5807c3a38f2fba2095cb5",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Block.java": "691aadf70ecaeb477df5dd68093b15bff744b3df9cb6158b4c3352a0196a91fe",
+    "extensions/extension/src/main/java/com/feurstagram/extension/CabessaUi.java": "002e6868a0dcabdc69541ded5188a187336782b32270d9e9a1438c5b72c7c0f9",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Comments.java": "08b29cd2a39870e898c75f29ecbd9a591b1677d7ed8f2ad1651d0d99be3fe930",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Config.java": "7ac78661aa0d0945b9db947ba1d92c123e3ac08f676f1692691032a9964539b8",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ContentPreferencesBackup.java": "7e1b0eff1b25e5fea4f242a0ef28f9d071d787d471f5237195894f1c30567eeb",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Display.java": "6f8d99726216cc62afa1fafe57428c2b6b592923898a3f3ebdcf2e7656ab14e9",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ExpressiveSwitch.java": "302fe267ae1728951eb3ec988fd2656d4b610c4e658b93accd1ea3a31af2b25b",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedAuthor.java": "618d763df41e9d4a5d892b63bde5e3803b67c5119a40f3fc2c178c3c93fd5d6b",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheAccess.java": "56455953f87193c9d091873f061ced7c63a4133c549d259b3dd00f9a36f5ea7c",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedCacheNative.java": "8a6ea7977ea4715e505fd8f0dd02291629445d32d1fd4ed2e3a993f4fa136ec9",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedDeliveryLedger.java": "1f1448d7f9bafab16bff28657f093b72f27d8211a3f53b294c3569f813c3587c",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedMuteRules.java": "0d695dce1c35d9697769f72b9d623e21f1e533d021dbaf76b04740e97576a4ca",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedMuteSettings.java": "ddd77531303b54b9d1f83e6488ebb156600cb6ff27c8389eed9657a01070ba9b",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedMutes.java": "4c1ff0a8739b7b814434317385921f5d6a3a8905ca912f5091875b19d1c58d34",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedPostActions.java": "2a8ded4c6537ea79de2678495459e59bd324e5d45b7a980b4351d8bf6ccc7442",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedPostKey.java": "891f772e28e1034e4964ebdabf5d6a56472a3754273ccef69a015b72d3adbe25",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FeedPostState.java": "18b2356b24551755f008045beddc352e936567c18bfcc0b358ac169d28b20731",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FollowingAccountLoader.java": "86d07a663567e6b9877bb38a9f8b467ddc427bad2cc1f4c1fe1cbfdcdffeb8bd",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FollowingCallback.java": "72d2bfd359cf4caaf55f3601cd8344f231c46a9d793fbde558895326a0bbbe33",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FollowingDirectory.java": "2bf93bf26c689175b79aaf04533f4aeaf998dac99725679907f3106852b3efbd",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FollowingMuteFilter.java": "914482e23287476db5ee911cb38bf142f277a1f73f267ea83500a2bb5d3ce77e",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FollowingNative.java": "3a2f42abaae124bcf71721a9431ce8a8fae05353e6d31991bc1c7435c59b2b49",
+    "extensions/extension/src/main/java/com/feurstagram/extension/FollowingPageNative.java": "44811e52f82741723f18285be5ee21766e3c44cdfdd9281f15be7eda12d47acc",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Grayscale.java": "89b5eba6367d442df965450de99e1e4d78e9ee180b9e7c01f4f2cee367692699",
+    "extensions/extension/src/main/java/com/feurstagram/extension/HiddenTabSwipeSkipper.java": "e6d325d7b6e1a85e0af84bb0a45ecbd5508882e489a65a0cccca4aeb42731eca",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Hiders.java": "0fb54385da1c373fe3355e0e187a76d07f0dc834753342ebbe0476b2128551d6",
+    "extensions/extension/src/main/java/com/feurstagram/extension/HomeTabWatcher.java": "7d93a1f0b7710b4cdc8f54f110e2a784523eb88b135823385c88d6e6af8891cb",
+    "extensions/extension/src/main/java/com/feurstagram/extension/JsonContentFilter.java": "f81becfb37cff5475426b2c41082028d3ab71ef108011ae5d0bdce1093444fb6",
+    "extensions/extension/src/main/java/com/feurstagram/extension/LicenseText.java": "f080ee66ec6ec82a9b9fb2a1018666648f0ba6f41d9fb84bbbee84cda1f2c1a6",
+    "extensions/extension/src/main/java/com/feurstagram/extension/LimitFeed.java": "0ff095ff8f7ef7d9e6dabefea33b7bf1f62e6e123852bbdcfc20689c43dc9605",
+    "extensions/extension/src/main/java/com/feurstagram/extension/LocalDataActivity.java": "330a7a08bebaca39036683e7b12f59ef12140e476eb671583dad9fbae6e02432",
+    "extensions/extension/src/main/java/com/feurstagram/extension/LocalDataSession.java": "59c9b9b5ce93ed74336b1938c748e8c6338481130a3cfddf2609cc9dd617f667",
+    "extensions/extension/src/main/java/com/feurstagram/extension/LocalDiagnostics.java": "7108a37f5051cb079473879146341f7daa3e44dd70f734eeba726edd8fc42449",
+    "extensions/extension/src/main/java/com/feurstagram/extension/LocalDocumentIO.java": "c76d775093a7f1d2858563ecfda5855bda9b41dd65d4e964d397abb814d3d4ed",
+    "extensions/extension/src/main/java/com/feurstagram/extension/NativePostInfo.java": "3e9e465c5b1b87e06e741b9f7e67ec6daacf768ba0549a2d9dfd06cd76264627",
+    "extensions/extension/src/main/java/com/feurstagram/extension/NativeReelCallback.java": "cfeeabc790d3f371b88b138d727774a96e21c39e8dd8f4e695092157460f5194",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Onboarding.java": "aa114098a72b0b5fc2177d89740b27b71eebcb927e76871fa2cf39967d7ed804",
+    "extensions/extension/src/main/java/com/feurstagram/extension/OnboardingProgress.java": "3e7e6d6e521fd7b16571330cfe44d53f0b5332b49937ca85c054fa68fbb90df8",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ProfileSettingsButton.java": "910d5ae65b9ec7ea504bfbabf505e85df84fbb2288a1411990287650c170829f",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Quoicouview.java": "a272a78ff4c9f6977a2e0085c6eace42372d9de3c4a91c65aa145c98e407f9ed",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelActionCallback.java": "6edc58078cee1e273b56986ea12ea2fb7ca15448c9732bc0c01001af0d8728d9",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelCommentComposer.java": "5f86fc05dd649b65ed174c214387a7302e973b2751b6412cda82626cba797f8f",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelCommentIndex.java": "9105061f6f6f0f96e99a66fbd3afa462313d94b120bd0de9ac8578343df17412",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelCommentNative.java": "e3e618ca3f539f0dddf37378894ba0a8cd97d1325de640ebb0b4a90e0762472e",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelCommentPages.java": "df4998e1831eded95a312eba26f976b273c5cdfbe364b96b923e6a9659bd07f2",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelDetails.java": "31a98e23eafe581a2634e64c636b92ba6edcad44e13ada801aaa94c1adc054a6",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelNativeRoutes.java": "831731cf153e2021dfda2580574ea6848fa19ba5cfc15977a018ed50713ce200",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelNavigationGate.java": "81b79446ede1ff1f25f4c7394d346914e19c8804a8a1f4c25bc6869d441f601b",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelRouteNative.java": "9287e3d11bca468be3bea09632a125244984ba67a3cbeedc662b8f4e0a5413cb",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelRoutePermit.java": "7a44895ae8c72da95edb389bd06f6c9c79f87d171bf6a4c49d8f1942985ac145",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelSocialController.java": "c9070275112d2a298a77d6789365c4a3d50d310611aa51d9c51f6d22481937d7",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelSocialNative.java": "a0d3be0a15ded95623362015993bb48a28a868099d0c4b47b89d42293032027e",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReelSocialState.java": "66ced879c573d8103f9b8d4a4c40eabf2317dce4974bad57454f9f9ba73a0d6e",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ReleaseVersion.java": "40b70ad2c7018468024dc75d5fde69668563ed1a3af6c7c3bebef9eb42f6003d",
+    "extensions/extension/src/main/java/com/feurstagram/extension/RequestPolicy.java": "252ec5c0cd9e4e98726de200666eb211fba0225f72c70c32f61bce85847d60a3",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ResponseFilter.java": "c3cf9c6e1b8057567d75a84724f913268998cb90d38979be4ed5b12c5c54d48d",
+    "extensions/extension/src/main/java/com/feurstagram/extension/RestartActivity.java": "5ef8456791e2f0df443ac17992c1756c1aeaf09e24d1d05fc505cad9faa1b497",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ScopedContentMutes.java": "4b9513abc0b3bf1030fd522a8c4aeea055d2cb84bb7fb91b337f9d3666d37f32",
+    "extensions/extension/src/main/java/com/feurstagram/extension/ScopedFeedMutes.java": "81259cbc7b984133f340a360c107106abb6c11fd40ad6fcc4242e25a74c2a92e",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Settings.java": "fb957b839826fa037b4a97eaa55ec7e220f2435e95d3964f2e06eaf61e759dfc",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SharedReelLoader.java": "8d1fb68c633207b47ed6fe1dfb0fa047973ee00e94384ad2460c86ee74e1dd7d",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SharedReelRequestGate.java": "53f6b20dbcd715d29f1d13882c68a9b8ed53a4775af30e57d015130aee001755",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SignatureTrust.java": "295d18de4f95439e7ca20a1dfecb05a6ef2614a19981729c29521fa70b8f50ba",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelActivity.java": "aa39e21827a3feda825d2f67c87934425171bc0d63c4b3fe74284d2065985ccb",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelHandoff.java": "356951205466b1eef05bd31fa13a9aa00e51c3fb0f0c20b3246074ded1086bce",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelPlaybackState.java": "b452082ed6e1a283397df9f85c18bbc461884aee5c31d76b2d1ffdb2e09e327e",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelPlayer.java": "b455c87c0838846a603718ebd94fb38a087b678b01f1c789cc14be7ef2355b18",
+    "extensions/extension/src/main/java/com/feurstagram/extension/SingleReelSource.java": "dac840c968909598c7ffb67ecc8c5bde7f419c9bcbfb67782f869967369f0ce5",
+    "extensions/extension/src/main/java/com/feurstagram/extension/StoriesTrayRow.java": "565381e5e6cd00ce5f57c62f74aed0c65fea98630032754826cc972f8550346a",
+    "extensions/extension/src/main/java/com/feurstagram/extension/StoryAccess.java": "dc947392f6d60462efe497791486c39af3dc1fc4d58be3f3193d8dea2123e8b3",
+    "extensions/extension/src/main/java/com/feurstagram/extension/StoryMuteFilter.java": "eb9c5f0bcf0f5b7ff16dbd16a7b3a0a8481c04c9ad2fc6d879bb332f657e36f1",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Toasts.java": "643c027aef7cd6b993fb8706ca08e1d766003be935f5973d5a5bc9aa0919d854",
+    "extensions/extension/src/main/java/com/feurstagram/extension/Windows.java": "5f825e8caa0b82c7c2d8d794c9aa95a9e6d26954b0dc3784d364f04d5fde20f5",
+    "gradle/libs.versions.toml": "3548ca67a4ba76a54d6fadc63627e7adeeae5af138426f944922cf2d7359af5b",
+    "gradle/wrapper/gradle-wrapper.jar": "497c8c2a7e5031f6aa847f88104aa80a93532ec32ee17bdb8d1d2f67a194a9c7",
+    "gradle/wrapper/gradle-wrapper.properties": "2cb0f9ddf992a26fc4947c91019136bff5e1ccfbf93bd905402b1abf69d15bc5",
+    "patches/build.gradle.kts": "533ce7a43cf839587085af3eb74a1b926af82fc1dd0f1d53f0ae00b1c979c3fd",
+    "patches/src/main/kotlin/com/feurstagram/patches/clone/CabessaBranding.kt": "9603258b2f42647cad115104b02bf57abf57e0f5207932a565194983b013bfd1",
+    "patches/src/main/kotlin/com/feurstagram/patches/clone/ClonePatch.kt": "2b79d1ba479236e77beec16ff6ca731d5956de0a8fd2eb548f0726852008dc8f",
+    "patches/src/main/kotlin/com/feurstagram/patches/creation/CaptionDraftPatch.kt": "4ccbd6ac29f3a45ad278ca2b8f5320623295e28723f64a5151113e73d9b6d398",
+    "patches/src/main/kotlin/com/feurstagram/patches/direct/ReelCommentActionsPatch.kt": "b2fce02c170c79a6743879516c3c6d5aeb53d8500216d75bf053fcace7a51f3b",
+    "patches/src/main/kotlin/com/feurstagram/patches/direct/ReelNativeRoutesPatch.kt": "289f0a93c055ceb53526dd47bd85d8e23f1ca7732fa9b427cf9856719a9c6723",
+    "patches/src/main/kotlin/com/feurstagram/patches/direct/ReelNavigationGuardPatch.kt": "9f5dd221592270a20f3a73020344770f01abbbfbe68c24433e6c6f379e3aaf0e",
+    "patches/src/main/kotlin/com/feurstagram/patches/direct/SingleSharedReelPatch.kt": "311ccd6db329635487cb2a4b485913a21102f51064cf1ffa0d98d9077673a949",
+    "patches/src/main/kotlin/com/feurstagram/patches/display/GrayscalePatch.kt": "760950df22b2060872833b98ca5bc52f8b5283a02fb3873f41e098c06e05138d",
+    "patches/src/main/kotlin/com/feurstagram/patches/display/SetColorModePatch.kt": "aa9a7cc46d2be20cba85aac63026d2f3b96ff8fb837058031cfb4b6bee765e94",
+    "patches/src/main/kotlin/com/feurstagram/patches/network/FeedCachePolicyPatch.kt": "f765bb77cec2b12ae3b3170460787242afb0eb6887c6aee42342ea8ac8ca638f",
+    "patches/src/main/kotlin/com/feurstagram/patches/network/FeedItemFilterPatch.kt": "1f0bb0227620d19a58577b0c8e41a89ee938508234a995464bf361d715eb0bcc",
+    "patches/src/main/kotlin/com/feurstagram/patches/network/FollowingPaginationPatch.kt": "538bacb54034600a68e8d04b12ba0d357de7b570435bfb0bc725fd9e7c3aabda",
+    "patches/src/main/kotlin/com/feurstagram/patches/network/LimitFeedToFollowingPatch.kt": "c748fdefa6ab843ab66556ce6568551e40785ddd7a54d27fd63062927d4ab860",
+    "patches/src/main/kotlin/com/feurstagram/patches/network/NetworkBlockPatch.kt": "8f8450e51a4368f110ede892c54fdce885943142f46d9df02dbbafa305ea7111",
+    "patches/src/main/kotlin/com/feurstagram/patches/network/StoryExclusionsPatch.kt": "f8c7f3f590cf73bb1884ff0eff2178b7b0e891824fa825c76b20968191d2ed70",
+    "patches/src/main/kotlin/com/feurstagram/patches/network/SuggestedTrayEntriesPatch.kt": "67ca520db173317d18f2d667bcdaf76225e6e932ad55913be2bfb2a2a0ac1ef4",
+    "patches/src/main/kotlin/com/feurstagram/patches/quoicouview/QuoicouviewPatch.kt": "b270130b666a5e166cdee734674f73d8a0d6caf029392040895703731c34df48",
+    "patches/src/main/kotlin/com/feurstagram/patches/restart/RestartRelayPatch.kt": "cf30f077f514968742d49917f9d1780b7a2549213adc04c59f54f580a31c6c7c",
+    "patches/src/main/kotlin/com/feurstagram/patches/settings/BackHistoryPatch.kt": "69e448c8f0c597e45365c9b54202971e722da7dac1641cc35c2b1155a576f8ba",
+    "patches/src/main/kotlin/com/feurstagram/patches/settings/SettingsEntryPointPatch.kt": "50b94e87bb8699e34c64ce5e8a260243707393fd7003266a5b97f47516d57ae1",
+    "patches/src/main/kotlin/com/feurstagram/patches/shared/Constants.kt": "e60ec463d5c28ee164bb62cfc28a506af887fba1506d2b87c01bfd219203877d",
+    "patches/src/main/kotlin/com/feurstagram/patches/shared/InstructionReference.kt": "a4e04730a585386b0a429761c3beb2447b7d28871d664241aed0234f6b57180c",
+    "patches/src/main/kotlin/com/feurstagram/patches/shared/ReelModel.kt": "9de2936432eb2b1504f6d8b9165f8cfd45e65720cb39b433842351ff271b7643",
+    "patches/src/main/kotlin/com/feurstagram/patches/signature/SignatureCheckBypassPatch.kt": "a46e1895b6640ae18720f990f50340bc6687b3ad993c3d1d9ba91e3445defae0",
+    "patches/src/main/kotlin/com/feurstagram/patches/ui/CommentsPatch.kt": "5677fb88ba479c536dae855a4451e235099b387ee9cf62edd014751b355e1b2a",
+    "patches/src/main/kotlin/com/feurstagram/patches/ui/NotesTrayPatch.kt": "5f4971c6ea06b934678d404bf4ea0373e95df7262f3c77fd433f2d8e6365eb97",
+    "patches/src/main/kotlin/com/feurstagram/patches/ui/PermissionPromptPatch.kt": "3a20523c4db2aa53f3470416d3525157237425a81430016185646bb07c0f5fb8",
+    "patches/src/main/kotlin/com/feurstagram/patches/ui/PopupHidingPatch.kt": "d209d3ccaa07def93d01b839f16edd245b261c26db2e94b38eb3363107651281",
+    "patches/src/main/resources/cabessa-branding/drawable/cabessa_social_foreground.xml": "5609e5acb52bd0ffbd59ed7fb01ed7ebe13556d934730b7620ab8871bb952e5a",
+    "patches/src/main/resources/cabessa-branding/mipmap-anydpi/cabessa_social_launcher.xml": "42c08584ab592f84081f2772e149a190c99335496615236802cff8055b9025ee",
+    "patches/src/main/resources/cabessa-branding/mipmap-anydpi-v26/cabessa_social_launcher.xml": "3de2c96a88b5dda5e9091edc530b0de71f15c430cbf8e871766399797d2cd1c5",
+    "patches/src/main/resources/cabessa-branding/mipmap-anydpi-v33/cabessa_social_launcher.xml": "27a4d0e0e096b2d8d4a86e6c7466310ec5bd29d6efc62355a548eabdda29469c",
+    "patches/src/main/resources/cabessa-branding/values/cabessa_social_brand.xml": "5716864887aa52f17a37ee8050d0b3b8028f67baab33285697813f783806828e",
+    "scripts/build_bundle.py": "2d1bf114d5ed1f3393c701507209cc708836ecad69dcdc018ec99d08e1c0bd58",
+    "scripts/check_integration.py": "f0a9add583ef82b19a212ab24d157609029132dd169d0e455bf2d882b989164b",
+    "scripts/dex_control_flow.py": "ada3ddcc1e23f39446133e98aa3433f47c1bbdc7e1af9760471a6f2c933610f0",
+    "scripts/manual_toolchain.json": "7fc33f1b24072c1fb3b20187689977ecd82d422cea9fc40bb931ca8136c3fb11",
+    "scripts/original_base_456.json": "6ddf96ff35920129a4cf2341c0bcbd3b897dcf2d1451d1dc72622d7e803ad3b0",
+    "scripts/release_checks.py": "cca5d3102529291b9953fa5394c3f2239f25c58f9083096d7d3d3935d0b27842",
+    "scripts/sign_verified_integration.py": "8db2ea67a2c4fa24a3caa8c58b918f60be32c172ea972030450fa75fb3ac97bb",
+    "scripts/test_branding_checks.py": "14ca4ca361be5ba9fe9bc4da29bf0f884f1e7b9ee1a5440212c3be813e0266f8",
+    "scripts/test_dex_control_flow_checks.py": "1baedb41d01d57482d1306ebdc808855e3a2f111c066d5bbb8354a96d4a7e59f",
+    "scripts/test_integration_checks.py": "42e70eb074253ab58702781fbfed5544d56d96c9ee37c2d0a25359e7d0f386a8",
+    "scripts/test_permission_prompts_checks.py": "a4e90617143b03c458136d0519179f66c5118b60d1141a08c8f512536b99fb66",
+    "scripts/test_release_checks.py": "76387e917df38222547f4986b03ddf7038932d3ee368cde740b114ba7b15ac4e",
+    "scripts/test_required_bridges_checks.py": "09c9b0f7ed613d9c7adbf778cabee1413053bb48eabeba6d72399b5aeee9591b",
+    "scripts/test_signed_integration_checks.py": "f9377a57a91c6f7661f214deb6810d15885d73ea93ca13e6cac864c49f7e6a02",
+    "scripts/trusted_instagram_signers.json": "cab06f535318a8b86a4b3c21096fa094e7859f7d47a8c1d94898b54d9f7aec16",
+    "scripts/verify_branding.py": "d4defe356a8f6669567059b01c9f52a4e1ba44a829d298096369426da33ecdd4",
+    "scripts/verify_feed_cache_dex.py": "07208c9ee219882364ae8100ec5fd6213ba235001e48096f222b6e2ca918a351",
+    "scripts/verify_following_dex.py": "a31028371c01f34c2fa75d1ec7b77ca1182a0c0ca7c66d59c8c29592fd352920",
+    "scripts/verify_native_route_dex.py": "5e0efdf8b195221cd28af8f21c52a2122d36440405284fa124fe7bc00c017f56",
+    "scripts/verify_permission_prompts_dex.py": "d1d1dadca7bfea1ca469dd53fc49d438220feba756396d3716cacd9f20adf9f9",
+    "scripts/verify_reel_navigation_dex.py": "d888048fd4769b91771fce75efbe80e23c56eb09619aeb6953c50492821d0a3b",
+    "scripts/verify_required_bridges_dex.py": "a9c572ad2ba1d520cb0b8900b89bb6fd91ca6cf30799b5f70ebc0b1ceca51360",
+    "settings.gradle.kts": "83486043bea5ff504c7c96386864c9d2d7c3b3547aec8155ca3d11f2c4281eed"
+  },
+  "signed_release": false,
+  "art_execution": false,
+  "integration": {
+    "output_file": "integration-unsigned.apk",
+    "apk_sha256": "f0c6e1f0c3f7ea3fefa22c89ace6770ab48209b9da441896a7e928ed43677dd5",
+    "applied_patches": [
+      "Account-scoped Story exclusions",
+      "Account-scoped feed cache exclusions",
+      "Block native Reel navigation",
+      "Clone",
+      "Comments",
+      "Content response filtering",
+      "Feed item filtering",
+      "Force SDR display",
+      "Grayscale",
+      "Hidden Home in Back history",
+      "Isolated Reel comment actions",
+      "Isolated Reel native social sheets",
+      "Limit feed to following profiles",
+      "Notes tray",
+      "Popup hiding",
+      "Preserve post caption",
+      "Quiet automatic permission prompts",
+      "Quoicouview mode",
+      "Restart relay",
+      "Settings entry point",
+      "Single shared Reel player",
+      "Suggested accounts in the story tray",
+      "Verified following directory pagination"
+    ],
+    "patch_report_sha256": "dcbabdc45bf5fa31bc266fa2274bd91a1e64c7b3406ab16af0ad9fcd39e21402",
+    "bundle_build": {
+      "release_version": "0.2.0-beta.1",
+      "build_route": "public-tools-manual-source-build",
+      "bundle_sha256": "a6544d6dd539ea6aeb548fd91a9405a0b049511a002780b03ec788ea687a1829",
+      "patcher_version": "2.5.0",
+      "morphe_cli_sha256": "e0e49525e1fbe1108d6cfd7398d39e0cd489c58a753e63653c1e8f11a0099757",
+      "patches_library_sha256": "12f7b00617aa5a50297b2cab98fef0b1cd2f327885efcad6ea3ad9b58b3902d0",
+      "android_api_jar_sha256": "4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b",
+      "d8_jar_sha256": "305622ad00535684534eb8f742cbf5e628a9abc09d8ea4d39d1babb95bf0cee5",
+      "compiler_jars_sha256": {
+        "annotations-24.0.1.jar": "61666dbce7e42e6c85b43c04fcfb8293a21dcb55b3c80e869270ce42c01a6b35",
+        "kotlin-compiler-embeddable-2.3.20.jar": "976f989d0b5f5d80e8e8a8ad4b73da0bfc27fdd965b9fa38362b2be79ecc1337",
+        "kotlin-daemon-embeddable-2.3.20.jar": "8870bab840b8087c96c4ddc06088b4aedf5131c408af3674306304f1f96af3f4",
+        "kotlin-reflect-2.3.20.jar": "e346fa3c3ff4451f5f707a312887fd4c8555da48cc15fa9db2ba93c33f89f813",
+        "kotlin-script-runtime-2.3.20.jar": "6fcdb7da6e65cf8cc43e5aabab94bdcc48825e7933686f8a1bf694eb88f8e00e",
+        "kotlin-stdlib-2.3.20.jar": "0ae12504a5040ebaf37703908483420d1a5624dd1d93f357665f8c77c848a01e",
+        "kotlinx-coroutines-core-jvm-1.10.2.jar": "5ca175b38df331fd64155b35cd8cae1251fa9ee369709b36d42e0a288ccce3fd"
+      },
+      "java_sources": 74,
+      "kotlin_sources": 28,
+      "extension_dex_sha256": "516d60a53dc9551d911c7a1ec5e59fa9aa2f6ce740ba6d81fa504c116433ddd8",
+      "jvm_target": 17,
+      "extension_min_api": 28,
+      "local_logs": "build/manual/bundle-igcwpmsq"
+    },
+    "patch_bundle_sha256": "a6544d6dd539ea6aeb548fd91a9405a0b049511a002780b03ec788ea687a1829",
+    "patch_flags": [
+      "--bytecode-mode=FULL",
+      "--validate",
+      "--unsigned"
+    ],
+    "emitted_dex_checks": {
+      "verify_following_dex.py": {
+        "apk_sha256": "f0c6e1f0c3f7ea3fefa22c89ace6770ab48209b9da441896a7e928ed43677dd5",
+        "request_bridges": [
+          "session",
+          "owner",
+          "fetch",
+          "cancel",
+          "users",
+          "cursor",
+          "id",
+          "username"
+        ],
+        "request_bridge_count": 8,
+        "new_nullable_page_bridges": [
+          "acknowledged",
+          "rawUsers",
+          "hasMore"
+        ],
+        "new_page_bridge_count": 3,
+        "native_callback_overrides": [
+          "A0C(Object)",
+          "A0B(LX/05OB;)"
+        ],
+        "factory_signature": "LX/0Xbk;->A00(Lcom/instagram/common/session/UserSession;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)LX/02DN;",
+        "factory_argument_order": [
+          "session",
+          "own following path",
+          "null query",
+          "subscription_notification_management_page",
+          "continuation cursor"
+        ],
+        "wire_arguments": {
+          "query": "A05 p2 (v5)",
+          "max_id": "A05 p4 (v7)"
+        },
+        "nullable_model_fields": {
+          "users": "EA2/A0l",
+          "has_more": "CTs/A0C",
+          "next_max_id": "D1c/A0b"
+        },
+        "response_status_gated": true,
+        "loader_validation_before_conversion": true,
+        "callback_weak_reference": true,
+        "exact_native_class_count": 14,
+        "scope": "Static emitted-DEX verification only. No signature, ART, device or live Instagram behavior assertion."
+      },
+      "verify_feed_cache_dex.py": {
+        "apk_sha256": "f0c6e1f0c3f7ea3fefa22c89ace6770ab48209b9da441896a7e928ed43677dd5",
+        "isolated_diagnostic": false,
+        "eager_decoded_list_returns": 3,
+        "cold_join_lists": 2,
+        "optimized_candidate_guard": "skip to original iterator before the one-item selection limit",
+        "lazy_candidate_guard": "native rejected-ID set then original iterator continuation",
+        "owning_sessions": "final cache/datasource/pool fields, including coroutine resume",
+        "native_row_bridge": "LX/07qg.A08 only; non-media rows retain native behavior",
+        "branch_targets_and_register_frames_validated": 4,
+        "deferred_getLazy_filter_absent": true,
+        "cache_reads_mark_viewed": false,
+        "dependency_bridges_ready": {
+          "session_owner": true,
+          "media_id": true,
+          "author_id": true,
+          "reel_kind": true
+        },
+        "scope": "Static emitted DEX only; no signature, ART, device, immediate mounted-view refresh or live-service assertion."
+      },
+      "verify_native_route_dex.py": {
+        "apk_sha256": "f0c6e1f0c3f7ea3fefa22c89ace6770ab48209b9da441896a7e928ed43677dd5",
+        "native_selected_reel_direct_card": true,
+        "native_report_builder_and_dismiss_callback": true,
+        "no_native_viewer_fallback_in_bridges": true,
+        "nonce_host_interception_order": true,
+        "owned_direct_auxiliary_guard": true,
+        "owned_clips_entry_guards": [
+          "A08",
+          "A0D",
+          "A0E",
+          "A0G"
+        ],
+        "selected_creator_metadata": true,
+        "scope": "Static emitted-DEX inspection only; no signature or device-runtime assertion"
+      },
+      "verify_reel_navigation_dex.py": {
+        "apk_sha256": "f0c6e1f0c3f7ea3fefa22c89ace6770ab48209b9da441896a7e928ed43677dd5",
+        "baseline_apk_sha256": null,
+        "guarded_common_entries": [
+          "A08",
+          "A0D",
+          "A0E",
+          "A0G"
+        ],
+        "guarded_reel_deeplink_launcher": "LX/0XcO;->A02",
+        "integrated_guard_composition_verified": true,
+        "native_body_instruction_offsets": {
+          "A08": 11,
+          "A0D": 11,
+          "A0E": 11,
+          "A0G": 12,
+          "A02": 5
+        },
+        "inspected_native_branch_alignment": {
+          "A08": {
+            "instructions": 156,
+            "branch_targets": 16,
+            "switch_case_targets": 0
+          },
+          "A0D": {
+            "instructions": 178,
+            "branch_targets": 38,
+            "switch_case_targets": 0
+          },
+          "A0E": {
+            "instructions": 52,
+            "branch_targets": 6,
+            "switch_case_targets": 0
+          },
+          "A0G": {
+            "instructions": 46,
+            "branch_targets": 4,
+            "switch_case_targets": 0
+          },
+          "A02": {
+            "instructions": 20,
+            "branch_targets": 2,
+            "switch_case_targets": 0
+          }
+        },
+        "reel_fragment_factory_preserved": false,
+        "fixed_reels_blocked_policy": true,
+        "prefetch_has_no_ui_or_repeated_side_effect": true,
+        "native_viewer_bodies_preserved": false,
+        "inspected_handlers_preserved": [],
+        "direct_reel_urls_and_notifications": "Blocked at inspected common entries and the separate Reel URL fragment launcher; isolated playback and exhaustive route coverage not implemented by this guard.",
+        "scope": "Static emitted-DEX evidence only; no ART, device, all-route coverage or live account assertion."
+      },
+      "verify_required_bridges_dex.py": {
+        "apk_sha256": "f0c6e1f0c3f7ea3fefa22c89ace6770ab48209b9da441896a7e928ed43677dd5",
+        "required_bridge_count": 39,
+        "bridges": {
+          "Lcom/feurstagram/extension/ReelSocialNative;": {
+            "liked": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/Boolean;",
+              "instruction_count": 8,
+              "native_references": [
+                "Lcom/instagram/feed/media/Media;->A41()Ljava/lang/Boolean;"
+              ]
+            },
+            "saved": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/Boolean;",
+              "instruction_count": 8,
+              "native_references": [
+                "Lcom/instagram/feed/media/Media;->A4A()Ljava/lang/Boolean;"
+              ]
+            },
+            "likes": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/Integer;",
+              "instruction_count": 14,
+              "native_references": [
+                "Lcom/instagram/feed/media/Media;->A4G()Ljava/lang/Boolean;",
+                "Lcom/instagram/feed/media/Media;->A6L()Ljava/lang/Integer;"
+              ]
+            },
+            "comments": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/Integer;",
+              "instruction_count": 8,
+              "native_references": [
+                "Lcom/instagram/feed/media/Media;->A66()Ljava/lang/Integer;"
+              ]
+            },
+            "caption": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 11,
+              "native_references": [
+                "LX/0Ch0;->DwL()Ljava/lang/String;",
+                "Lcom/instagram/feed/media/Media;->A39()LX/0Ch0;"
+              ]
+            },
+            "likeRequest": {
+              "descriptor": "(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;",
+              "instruction_count": 29,
+              "native_references": [
+                "LX/02pi;->A01(Lcom/instagram/common/session/UserSession;)LX/02pi;",
+                "LX/02pi;->A0L(Ljava/lang/Object;)LX/02DN;",
+                "LX/03cs;->A00LX/03ct;",
+                "LX/03ct;->A05()Ljava/lang/String;",
+                "LX/09xu;-><init>()V",
+                "LX/09xu;->A01Ljava/lang/String;",
+                "LX/09xu;->A04Ljava/lang/String;",
+                "LX/09xu;->A05Ljava/lang/String;",
+                "LX/09xu;->A09Ljava/lang/String;",
+                "LX/09xu;->A0ELjava/util/List;",
+                "Lcom/instagram/feed/media/Media;->getId()Ljava/lang/String;"
+              ]
+            },
+            "saveRequest": {
+              "descriptor": "(Ljava/lang/Object;Ljava/lang/Object;Z)Ljava/lang/Object;",
+              "instruction_count": 22,
+              "native_references": [
+                "LX/0007;->A01Ljava/lang/Integer;",
+                "LX/00l6;->A03LX/00l6;",
+                "LX/00l6;->A04LX/00l6;",
+                "LX/06kw;->A00LX/06kw;",
+                "LX/0BUa;->A00(LX/0weE;Lcom/instagram/common/session/UserSession;LX/00l6;Ljava/lang/Integer;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/Map;)LX/03pB;",
+                "Lcom/instagram/feed/media/Media;->getId()Ljava/lang/String;"
+              ]
+            },
+            "commentsRequest": {
+              "descriptor": "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;",
+              "instruction_count": 29,
+              "native_references": [
+                "LX/0007;->A0NLjava/lang/Integer;",
+                "LX/03oM;->A01LX/03oN;",
+                "LX/03oN;->A03(LX/0weE;Lcom/instagram/common/session/UserSession;)LX/03oV;",
+                "LX/048G;->A00LX/048G;",
+                "LX/06t8;->A0P()LX/03pB;",
+                "LX/06t9;->A0C(Ljava/lang/Integer;)V",
+                "LX/06t9;->A0K(Ljava/lang/String;Ljava/lang/String;)V",
+                "LX/06t9;->A0N(Ljava/lang/String;[Ljava/lang/Object;)V",
+                "LX/06t9;->AQH(Ljava/lang/String;Ljava/lang/String;)V",
+                "Lcom/instagram/feed/media/Media;->getId()Ljava/lang/String;"
+              ]
+            },
+            "acknowledged": {
+              "descriptor": "(Ljava/lang/Object;)Z",
+              "instruction_count": 8,
+              "native_references": [
+                "LX/05hR;->EkW()Z"
+              ]
+            },
+            "commentItems": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/util/List;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/06J1;->A0MLjava/util/List;"
+              ]
+            },
+            "commentCursor": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/06J1;->A0HLjava/lang/String;"
+              ]
+            },
+            "commentId": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/05so;->A13Ljava/lang/String;"
+              ]
+            },
+            "commentText": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 8,
+              "native_references": [
+                "LX/05so;->DwL()Ljava/lang/String;"
+              ]
+            },
+            "commentAuthor": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 10,
+              "native_references": [
+                "LX/05so;->A0ELcom/instagram/user/model/User;",
+                "Lcom/instagram/user/model/User;->A8L()Ljava/lang/String;"
+              ]
+            },
+            "dispatch": {
+              "descriptor": "(Ljava/lang/Object;Lcom/feurstagram/extension/ReelActionCallback;)Z",
+              "instruction_count": 10,
+              "native_references": [
+                "LX/02yg;->A04(LX/0lmd;I)V",
+                "LX/03pB;->A0B(LX/06z8;)V"
+              ]
+            },
+            "cancel": {
+              "descriptor": "(Ljava/lang/Object;)V",
+              "instruction_count": 5,
+              "native_references": [
+                "LX/03pB;->cancel()V"
+              ]
+            }
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;": {
+            "createRequest": {
+              "descriptor": "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;JI)Ljava/lang/Object;",
+              "instruction_count": 81,
+              "native_references": [
+                "LX/0220;->A0o()Ljava/lang/String;",
+                "LX/0222;->A1Q(LX/06t9;Ljava/lang/String;[Ljava/lang/Object;)V",
+                "LX/023W;->A0E(LX/03oN;LX/0weE;Lcom/instagram/common/session/UserSession;)LX/03oV;",
+                "LX/03oM;->A01LX/03oN;",
+                "LX/03ti;->A01LX/03ti;",
+                "LX/03ti;->A0I()Ljava/lang/String;",
+                "LX/06t8;->A0P()LX/03pB;",
+                "LX/06t9;->A0K(Ljava/lang/String;Ljava/lang/String;)V",
+                "LX/06t9;->A0VZ",
+                "LX/06t9;->AQH(Ljava/lang/String;Ljava/lang/String;)V",
+                "LX/0N3o;->A00LX/0N3o;",
+                "LX/0qxJ;->A00(JII)Ljava/lang/String;",
+                "LX/0qxJ;->A00LX/0qxJ;",
+                "Lcom/instagram/common/session/UserSession;->hasEnded()Z",
+                "Lcom/instagram/feed/media/Media;->A7m()Ljava/lang/String;",
+                "Lcom/instagram/feed/media/Media;->A7u()Ljava/lang/String;",
+                "Lcom/instagram/feed/media/Media;->getId()Ljava/lang/String;"
+              ]
+            },
+            "likeRequest": {
+              "descriptor": "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Z)Ljava/lang/Object;",
+              "instruction_count": 42,
+              "native_references": [
+                "LX/0007;->A01Ljava/lang/Integer;",
+                "LX/03oM;->A01LX/03oN;",
+                "LX/03oN;->A02(LX/0weE;LX/0weE;Lcom/instagram/common/session/UserSession;)LX/03oV;",
+                "LX/06t8;->A0P()LX/03pB;",
+                "LX/06t9;->A0C(Ljava/lang/Integer;)V",
+                "LX/06t9;->A0K(Ljava/lang/String;Ljava/lang/String;)V",
+                "LX/06t9;->A0N(Ljava/lang/String;[Ljava/lang/Object;)V",
+                "LX/06t9;->A0VZ",
+                "LX/06t9;->AQH(Ljava/lang/String;Ljava/lang/String;)V",
+                "LX/0ErS;->A00LX/0ErS;",
+                "Lcom/instagram/common/session/UserSession;->hasEnded()Z",
+                "Lcom/instagram/feed/media/Media;->A7m()Ljava/lang/String;"
+              ]
+            },
+            "repliesRequest": {
+              "descriptor": "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;",
+              "instruction_count": 34,
+              "native_references": [
+                "LX/0007;->A0NLjava/lang/Integer;",
+                "LX/03oM;->A01LX/03oN;",
+                "LX/03oN;->A03(LX/0weE;Lcom/instagram/common/session/UserSession;)LX/03oV;",
+                "LX/06t8;->A0P()LX/03pB;",
+                "LX/06t9;->A0C(Ljava/lang/Integer;)V",
+                "LX/06t9;->A0K(Ljava/lang/String;Ljava/lang/String;)V",
+                "LX/06t9;->A0N(Ljava/lang/String;[Ljava/lang/Object;)V",
+                "LX/0N3U;->A00LX/0N3U;",
+                "Lcom/instagram/common/session/UserSession;->hasEnded()Z",
+                "Lcom/instagram/feed/media/Media;->getId()Ljava/lang/String;"
+              ]
+            },
+            "repliesTailRequest": {
+              "descriptor": "(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/Object;",
+              "instruction_count": 34,
+              "native_references": [
+                "LX/0007;->A0NLjava/lang/Integer;",
+                "LX/03oM;->A01LX/03oN;",
+                "LX/03oN;->A03(LX/0weE;Lcom/instagram/common/session/UserSession;)LX/03oV;",
+                "LX/06t8;->A0P()LX/03pB;",
+                "LX/06t9;->A0C(Ljava/lang/Integer;)V",
+                "LX/06t9;->A0K(Ljava/lang/String;Ljava/lang/String;)V",
+                "LX/06t9;->A0N(Ljava/lang/String;[Ljava/lang/Object;)V",
+                "LX/0N3U;->A00LX/0N3U;",
+                "Lcom/instagram/common/session/UserSession;->hasEnded()Z",
+                "Lcom/instagram/feed/media/Media;->getId()Ljava/lang/String;"
+              ]
+            },
+            "likeAcknowledged": {
+              "descriptor": "(Ljava/lang/Object;)Z",
+              "instruction_count": 14,
+              "native_references": [
+                "LX/05hR;->EkW()Z",
+                "LX/0ErY;->A00Ljava/lang/String;"
+              ]
+            },
+            "createdComment": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/Object;",
+              "instruction_count": 28,
+              "native_references": [
+                "LX/05hR;->EkW()Z",
+                "LX/0L5o;->A00LX/05so;",
+                "LX/0L5o;->A02Ljava/lang/String;",
+                "LX/0L5o;->A03Ljava/lang/String;",
+                "LX/0L5o;->A04Ljava/lang/String;",
+                "LX/0L5o;->A05Ljava/lang/String;",
+                "LX/0L5o;->A07Z"
+              ]
+            },
+            "createdToken": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/0L5o;->A01Ljava/lang/String;"
+              ]
+            },
+            "repliesPageValid": {
+              "descriptor": "(Ljava/lang/Object;)Z",
+              "instruction_count": 24,
+              "native_references": [
+                "LX/05hR;->EkW()Z",
+                "LX/0L5X;->A02Ljava/lang/String;",
+                "LX/0L5X;->A03Ljava/lang/String;",
+                "LX/0L5X;->A04Ljava/util/List;",
+                "LX/0L5X;->A05Z",
+                "LX/0L5X;->A06Z",
+                "LX/0L5X;->cabessaHeadFlagPresentZ",
+                "LX/0L5X;->cabessaReplyItemsPresentZ",
+                "LX/0L5X;->cabessaTailFlagPresentZ"
+              ]
+            },
+            "replyItems": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/util/List;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/0L5X;->A04Ljava/util/List;"
+              ]
+            },
+            "replyCursor": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 10,
+              "native_references": [
+                "LX/0L5X;->A02Ljava/lang/String;",
+                "LX/0L5X;->A05Z"
+              ]
+            },
+            "replyTailCursor": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 10,
+              "native_references": [
+                "LX/0L5X;->A03Ljava/lang/String;",
+                "LX/0L5X;->A06Z"
+              ]
+            },
+            "liked": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/Boolean;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/05so;->A0LLjava/lang/Boolean;"
+              ]
+            },
+            "likes": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/Integer;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/05so;->A0lLjava/lang/Integer;"
+              ]
+            },
+            "replyCount": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/Integer;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/05so;->A0iLjava/lang/Integer;"
+              ]
+            },
+            "parentId": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/05so;->A15Ljava/lang/String;"
+              ]
+            },
+            "authorId": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 10,
+              "native_references": [
+                "LX/05so;->A0ELcom/instagram/user/model/User;",
+                "Lcom/instagram/user/model/User;->A7M()Ljava/lang/String;"
+              ]
+            },
+            "mediaId": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/05so;->A0zLjava/lang/String;"
+              ]
+            },
+            "token": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/05so;->A0yLjava/lang/String;"
+              ]
+            }
+          },
+          "Lcom/feurstagram/extension/SharedReelLoader;": {
+            "nativeFetch": {
+              "descriptor": "(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Lcom/feurstagram/extension/NativeReelCallback;)Ljava/lang/Object;",
+              "instruction_count": 8,
+              "native_references": [
+                "LX/02yg;->A04(LX/0lmd;I)V",
+                "LX/03pB;->A0B(LX/06z8;)V",
+                "Lcom/instagram/clips/api/ClipsApiUtilHelper;->A03(Lcom/instagram/common/session/UserSession;LX/03oZ;Ljava/lang/String;Ljava/lang/String;)LX/03pB;"
+              ]
+            },
+            "nativeCancel": {
+              "descriptor": "(Ljava/lang/Object;)V",
+              "instruction_count": 5,
+              "native_references": [
+                "LX/03pB;->cancel()V"
+              ]
+            },
+            "nativeResponseMedia": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/util/List;",
+              "instruction_count": 17,
+              "native_references": [
+                "LX/08Fv;->Ctx()Ljava/util/List;",
+                "LX/08Fv;->Ctz()Ljava/util/List;",
+                "LX/08Fv;->EkW()Z"
+              ]
+            },
+            "nativeMediaId": {
+              "descriptor": "(Ljava/lang/Object;)Ljava/lang/String;",
+              "instruction_count": 8,
+              "native_references": [
+                "Lcom/instagram/feed/media/Media;->getId()Ljava/lang/String;"
+              ]
+            },
+            "nativeIdFromCode": {
+              "descriptor": "(Ljava/lang/String;)Ljava/lang/String;",
+              "instruction_count": 7,
+              "native_references": [
+                "LX/01om;->A01(I)Ljava/lang/Object;",
+                "LX/0I8d;->A00(Ljava/lang/String;)Ljava/lang/String;"
+              ]
+            }
+          }
+        },
+        "native_member_definitions_resolved": 86,
+        "native_callback_classes": [
+          "Lcom/feurstagram/extension/NativeReelCallback;",
+          "Lcom/feurstagram/extension/ReelActionCallback;"
+        ],
+        "reply_parser_presence_hooks": [
+          "cabessaHeadFlagPresent",
+          "cabessaReplyItemsPresent",
+          "cabessaTailFlagPresent"
+        ],
+        "reviewed_story_host_and_auxiliary_continuations": true,
+        "inspected_method_control_flow": {
+          "Lcom/feurstagram/extension/ReelSocialNative;->liked": {
+            "instructions": 8,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->saved": {
+            "instructions": 8,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->likes": {
+            "instructions": 14,
+            "branch_targets": 2,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->comments": {
+            "instructions": 8,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->caption": {
+            "instructions": 11,
+            "branch_targets": 2,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->likeRequest": {
+            "instructions": 29,
+            "branch_targets": 3,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->saveRequest": {
+            "instructions": 22,
+            "branch_targets": 3,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->commentsRequest": {
+            "instructions": 29,
+            "branch_targets": 2,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->acknowledged": {
+            "instructions": 8,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->commentItems": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->commentCursor": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->commentId": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->commentText": {
+            "instructions": 8,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->commentAuthor": {
+            "instructions": 10,
+            "branch_targets": 2,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->dispatch": {
+            "instructions": 10,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelSocialNative;->cancel": {
+            "instructions": 5,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->createRequest": {
+            "instructions": 81,
+            "branch_targets": 10,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->likeRequest": {
+            "instructions": 42,
+            "branch_targets": 6,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->repliesRequest": {
+            "instructions": 34,
+            "branch_targets": 7,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->repliesTailRequest": {
+            "instructions": 34,
+            "branch_targets": 7,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->likeAcknowledged": {
+            "instructions": 14,
+            "branch_targets": 3,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->createdComment": {
+            "instructions": 28,
+            "branch_targets": 7,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->createdToken": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->repliesPageValid": {
+            "instructions": 24,
+            "branch_targets": 5,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->replyItems": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->replyCursor": {
+            "instructions": 10,
+            "branch_targets": 2,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->replyTailCursor": {
+            "instructions": 10,
+            "branch_targets": 2,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->liked": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->likes": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->replyCount": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->parentId": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->authorId": {
+            "instructions": 10,
+            "branch_targets": 2,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->mediaId": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelCommentNative;->token": {
+            "instructions": 7,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/SharedReelLoader;->nativeFetch": {
+            "instructions": 8,
+            "branch_targets": 0,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/SharedReelLoader;->nativeCancel": {
+            "instructions": 5,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/SharedReelLoader;->nativeResponseMedia": {
+            "instructions": 17,
+            "branch_targets": 4,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/SharedReelLoader;->nativeMediaId": {
+            "instructions": 8,
+            "branch_targets": 1,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/SharedReelLoader;->nativeIdFromCode": {
+            "instructions": 7,
+            "branch_targets": 0,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/NativeReelCallback;->A0C": {
+            "instructions": 2,
+            "branch_targets": 0,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/NativeReelCallback;->A0B": {
+            "instructions": 2,
+            "branch_targets": 0,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelActionCallback;->A0C": {
+            "instructions": 2,
+            "branch_targets": 0,
+            "switch_case_targets": 0
+          },
+          "Lcom/feurstagram/extension/ReelActionCallback;->A0B": {
+            "instructions": 2,
+            "branch_targets": 0,
+            "switch_case_targets": 0
+          },
+          "LX/0N3U;->unsafeParseFromJson": {
+            "instructions": 105,
+            "branch_targets": 22,
+            "switch_case_targets": 7
+          },
+          "Lcom/instagram/urlhandlers/sharesheet/ShareSheetUrlHandlerActivity;->onCreate": {
+            "instructions": 74,
+            "branch_targets": 5,
+            "switch_case_targets": 0
+          },
+          "LX/0Fvp;->A01": {
+            "instructions": 2236,
+            "branch_targets": 355,
+            "switch_case_targets": 55
+          },
+          "LX/0DJq;->A02": {
+            "instructions": 2562,
+            "branch_targets": 314,
+            "switch_case_targets": 35
+          }
+        },
+        "scope": "Structural emitted-DEX integration evidence only; no ART, request dispatch, server acknowledgement or live account assertion."
+      },
+      "verify_permission_prompts_dex.py": {
+        "passed": true,
+        "apk_sha256": "f0c6e1f0c3f7ea3fefa22c89ace6770ab48209b9da441896a7e928ed43677dd5",
+        "original_xapk_sha256": "9258c4300623d8be1abf55e4f58061e9c622733ced66e162bd036a3a0302ee5c",
+        "recurring_contacts_offer": {
+          "entry": "unconditional return-void",
+          "retained_native_sha256": "dbbae3a4a1b8733c738dd69cd3589e1eaa2db18f63e9a5ffdae1d5d44df26afb",
+          "instructions": 68,
+          "branch_targets": 3,
+          "switch_case_targets": 0
+        },
+        "automatic_onboarding_queue": {
+          "skipped_steps": [
+            "CONTACT_INVITE",
+            "CONTACT_INVITE_NO_SKIP_BUTTON",
+            "CONTACT_INVITE_REDESIGN_C",
+            "CONTACT_INVITE_UPDATED_TEXT_NO_ILLUSTRATION",
+            "LOCATION_SERVICES"
+          ],
+          "null_candidate_preserved": true,
+          "loop_reloads_and_increments_index": true,
+          "retained_native_sha256": "ecb0c641c8d0719d9b63e1d63f2a3ca7bc1011e3a7cb65527992087eb284f7f4",
+          "instructions": 26,
+          "branch_targets": 7,
+          "switch_case_targets": 0
+        },
+        "automatic_friend_map_location_offers": {
+          "injected_jump_count": 3,
+          "retained_native_sha256": "073446899884ec1b0217d386e58f01e869032c6e0c9241d1dc7a043935e15768",
+          "automatic_weekly_intro_and_os_fallback_unreachable": true,
+          "observers_data_load_and_map_state_reachable": true,
+          "reachable_instructions": 72,
+          "jumps": [
+            {
+              "instruction": 7,
+              "continuation": 9
+            },
+            {
+              "instruction": 65,
+              "continuation": 77
+            },
+            {
+              "instruction": 81,
+              "continuation": 93
+            }
+          ],
+          "instructions": 95,
+          "branch_targets": 10,
+          "switch_case_targets": 0
+        },
+        "unchanged_native_methods": {
+          "LX/02wn;->A00(Landroid/app/Activity;Ljava/lang/String;)LX/04XB;": "31366e2261a58f00901abc8ee9b2b08c422ddc8f02a88bc628a17760e5c7a889",
+          "LX/02wn;->A01(Ljava/util/Map;[Ljava/lang/String;)LX/04XB;": "de51a9fec650a3f910c4d9b519ba0401fd76997574b7b4c6e920d642a986ecbf",
+          "LX/02wn;->A02(Landroid/app/Activity;[Ljava/lang/String;)Ljava/util/HashMap;": "22efb572f7cc5d8c541c041fdfffbed1f1e402ff17098672e39a6bb497c869c0",
+          "LX/02wn;->A03(Landroid/app/Activity;LX/0KU5;LX/0482;Ljava/lang/Runnable;Ljava/util/List;Ljava/util/Map;Z)V": "4aa6c7b7ca4d1f036d466d6f4fab9883210241259c6127f8096bb101ed7897e2",
+          "LX/02wn;->A04(Landroid/app/Activity;LX/0KU5;[Ljava/lang/String;)Z": "353ef3e4d1d1f876354b20d1f147d4abce307f4f4268d82151ae82bbabaea5a2",
+          "LX/02wn;->A05(Landroid/app/Activity;LX/0KU5;[Ljava/lang/String;Z)Z": "33e90c994992b9e2f682b49c5c8bb9e391cbaa9e125e0a1d51328e4b1eba6cdb",
+          "LX/02wn;->A06(Landroid/app/Activity;Ljava/lang/String;)Z": "01349b35b039f2f243679f84f92df5e399a2d5b327262ba256836918908afa96",
+          "LX/02wn;->A07(Landroid/content/Context;)Z": "2c0e242fe51337f38be793dcc7b884936728b578c6ef1c010b6331d07eccb5f6",
+          "LX/02wn;->A08(Landroid/content/Context;Ljava/lang/String;)Z": "619d01efb5a074dba5e70ebfe09d71aa7760f8206d98e4069c15d1e18f69af94",
+          "LX/02wn;->A09(Landroid/content/Context;[Ljava/lang/String;)Z": "5e5a3d631a6c0665b99b006ad3644a690b921347200a66311bd02374d6aacce4",
+          "LX/06dT;->A00(Landroid/content/Context;Lcom/instagram/common/session/UserSession;)Z": "fcce3edc0e6ead04e2eb537a8285fdba6b8dc3fdeec79ee59bdd272849867fc2",
+          "LX/0Wav;->A00(ZLjava/lang/String;Z)V": "54b96384e837673005c9d328b3fbe12dab08fc03f098a580d004e33ecb43256f",
+          "LX/0Xby;->A08(Ljava/lang/Integer;ZZZ)V": "daa6bed1092e78b6f57c904c4b7e2fbff5c969b563d51980f9d244edb6b7e031",
+          "Lcom/instagram/location/impl/LocationPluginImpl;->A03(Lcom/instagram/common/session/UserSession;Landroid/app/Activity;LX/0Put;LX/0mkv;LX/03ln;ZLX/0N6F;ZZ)V": "ffdc86acf6804f9c6725430a0064126add964cc50ced6b51e9e08a1fc926de1c",
+          "Lcom/instagram/location/impl/LocationPluginImpl;->requestLocationPermission(Landroid/app/Activity;Lcom/instagram/common/session/UserSession;LX/0mkv;ZLX/03ln;LX/0N6F;)V": "ebd9d164e41c3e5d3192205181c48652b9a84f60c704ba53ea1da5e823a158ca",
+          "Lcom/instagram/location/impl/LocationPluginImpl;->requestLocationUpdates(Lcom/instagram/common/session/UserSession;Landroid/app/Activity;LX/0Put;LX/0mkv;LX/03ln;ZLX/0N6F;)V": "e462b4f32df4cdff17c1d5c57ac8609abc3ddd0f64c5c30ed72dabbf544d5e52",
+          "LX/0di1;->A00(LX/0di1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V": "663bd99b2ccc54fbcbffc61cdf5c265d607279f5fdf998f7984a1dbf09faeb60",
+          "LX/0RL6;->A02(Landroid/app/Activity;LX/0RL6;LX/0SyT;[Ljava/lang/String;)V": "1d89d9d32298a1b33ca1ae82f2f7a2c95750f08a348f4ee468ad55da2967a51e",
+          "LX/0RL6;->A03(LX/0RL6;Z)V": "61dbb68932471100d0659c7225ba9ed783d828c5a40602b0ca61e253b301ed34",
+          "LX/0RL6;->onCreate(Landroid/os/Bundle;)V": "74fa7129b0b6fc44a728b3afe626b9090fdeefa12da6311f1ad2e7b52720cbfa",
+          "LX/0RL6;->onResume()V": "de20ca7bc0186279b4b16098fad9035865aa9c7017a8f25828af094eea6bc198",
+          "LX/0RL6;->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V": "22b4fadea2f3b0ddecb7513798543d535253fc4127aa228e30093449744b0fb4",
+          "LX/0RL9;->A02(Landroid/app/Activity;LX/0RL9;LX/0SyT;LX/1Gyl;[Ljava/lang/String;Z)V": "54cbcfbb2a587f1a33edf6d88fc72c81990ebe559502cb41ae740e6969ebba0f",
+          "LX/0RL9;->A07(LX/0RL9;)Z": "091e9340c32b23563486d3a9cd07730134d48fa619616f548f1f786e1d8aa1b9",
+          "LX/0RL9;->A08(LX/0RL9;)Z": "ceba47e554c416b7e4dc030cb448206df47624800d69ca0a6fc2a0d25d37639a",
+          "LX/0RL9;->A09(LX/0RL9;)Z": "18f5a280f20c2bd74f4858f88e31c6f6525d2cfb5974855a54bff22b3c2f28da",
+          "LX/0RL9;->onCreate(Landroid/os/Bundle;)V": "ad7a24496d4cff6dfc5925e150c9bf0639e933916a0c2ad1e9598e5a71f7a87a",
+          "LX/0RL9;->onResume()V": "54c6342f61952d394f05be666fde1fe5bebb8eacf449ace6c9013fc1e8f43e96",
+          "LX/0RL9;->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V": "3099bc9ef1addfe4e1d3ad18f31fc28ef1ba9b71ff595082556ee8ef97b2d066",
+          "LX/0Yen;->A03()V": "ddfc48425a30f1c94a6c6ce838adab12194e0b062a9be9eddeeecc97e14ae29a",
+          "LX/0Yen;->A05(LX/0Wc5;Z)V": "e43e091ceb9825384de36a208252c7e31d7c7a9fabc5d99994ce415ac459e818",
+          "LX/0Yen;->F6J(I)V": "fdedeee7117f0b42f49bd6c0bd163f459eead0dd3f895a4cb201904d51c5d63c",
+          "LX/0SPx;->A05(LX/0Wc5;Z)V": "4baad0ef8bca75a95d97ee3071d9dc3acf3c5e4feab4135773988e17db718b9c",
+          "LX/0SPx;->A06(LX/0axu;)V": "095b1fd98fb95649cfefd523b324dc978eab7b5de4f42fe857ff52a906a7e470",
+          "LX/0Wwb;->A00(LX/0Wwb;LX/0TMu;)LX/0WeM;": "61c222e4b152ad761ce2de14906bb3e5791ebb22e1f5f022d4edfe09f1f74c50",
+          "LX/0TMu;-><clinit>()V": "466acbe66c164c0b22975b80fb00c06243a18a670460cf665b161dec4969b381",
+          "LX/0I3D;->onResume()V": "84943df9e98c2da567551881cdfaba37438035b92974d35c3713577540ef8b09",
+          "LX/0RR4;->onResume()V": "3fdb8542f2a5f9e0fdd9853fb652ef2eefa1ff2bf4f68b8c0c7a6d6373bbbed3",
+          "LX/0RSO;->onResume()V": "5dd7395c7e7ea27ee751ce9a6904edc9f11f39c2c51c02bfd357460857890cce",
+          "LX/0WYc;->A07(LX/0YQg;LX/0WYc;)V": "70f87c7062e96b3d0f1a228581e93429c917ad892cb8d597676b951093c58a1b",
+          "LX/0WYc;->G0R(LX/0dcQ;)V": "0981339fd8d215e341a603b262c4f0ba4e7dcee6841f9b4765d6c249b48c076b",
+          "LX/0WYc;->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V": "045d6693628c6f059a14b9a7fe8f09617c01401dfeb0b31cb1c9461e6988af12",
+          "LX/0PC1;->A08(LX/0PC1;)V": "d0a7fb8ee8135312dc434cdd090c2b1ac772d830be74b447fe37b01560e4cb3b",
+          "LX/0PC1;->A0B(LX/0PC1;Ljava/lang/String;JZ)V": "23b6c49c1d3385c62df901cfbd5b67720c05792d093ac4d2832341b53d426f11",
+          "LX/0PC1;->A0C(LX/0PC1;)Z": "f4992079f621986a5f51180bd52a3cc85936ca04f108d7440294673f1e20e9fa",
+          "LX/0PC1;->A1b(ZZZZZZLjava/lang/String;)V": "ab8fe445adf954ff88b29743f9880843ea1af41ef9738166c8694d1fd850a700",
+          "LX/0WgE;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;": "1f29f2ba897839c01aa0a3a429dcea18fb4118a5c0e72131d30b25f25e98e576"
+        },
+        "mixed_quick_and_notification_steps_preserved": true,
+        "permission_grants_and_manual_requests_preserved": true,
+        "scope": "Static emitted-bytecode checks; no signed-in runtime or device permission test."
+      }
+    },
+    "signed_release": false,
+    "art_execution": false,
+    "launcher_branding": {
+      "passed": true,
+      "scope": "Actual compiled launcher resources and manifest; no installation or launcher rendering",
+      "resource_ids": {
+        "color/cabessa_social_background": "0x7f06050b",
+        "drawable/cabessa_social_foreground": "0x7f083422",
+        "mipmap/cabessa_social_launcher": "0x7f10003d"
+      },
+      "configurations": {
+        "color/cabessa_social_background": {
+          "": "#ff4a5df9"
+        },
+        "drawable/cabessa_social_foreground": {
+          "": "(file) res/drawable/cabessa_social_foreground.xml type=XML"
+        },
+        "mipmap/cabessa_social_launcher": {
+          "anydpi": "(file) res/mipmap-anydpi/cabessa_social_launcher.xml type=XML",
+          "anydpi-v26": "(file) res/mipmap-anydpi-v26/cabessa_social_launcher.xml type=XML",
+          "anydpi-v33": "(file) res/mipmap-anydpi-v33/cabessa_social_launcher.xml type=XML"
+        }
+      },
+      "min_sdk": 28,
+      "legacy_fallback_emitted": true,
+      "launcher_component_count": 16,
+      "components": [
+        {
+          "type": "application",
+          "name": "application",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.InternalLauncher",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.bipSplashSmokeTest",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.kpop",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.floral",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.flame",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.slime",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.neon",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.metal",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.haruko",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.felipe",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.humberto",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.zipeng",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.uzo",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.ricky",
+          "label": "Cabessa Social"
+        },
+        {
+          "type": "activity-alias",
+          "name": "com.instagram.android.activity.MainTabActivity.throwback",
+          "label": "Cabessa Social"
+        }
+      ],
+      "compiled_xml_files": [
+        "res/drawable/cabessa_social_foreground.xml",
+        "res/mipmap-anydpi/cabessa_social_launcher.xml",
+        "res/mipmap-anydpi-v26/cabessa_social_launcher.xml",
+        "res/mipmap-anydpi-v33/cabessa_social_launcher.xml"
+      ],
+      "compiled_xml_sha256": {
+        "res/drawable/cabessa_social_foreground.xml": "d3eb4942799d6bcc159971b501aa994c96dbd8ca26a40c9dd8f2de523b46c2b2",
+        "res/mipmap-anydpi/cabessa_social_launcher.xml": "6c874045de6a831b03fa4a113b221fc3a3764cc21ef315840bb9d05c3fd21604",
+        "res/mipmap-anydpi-v26/cabessa_social_launcher.xml": "697c2f0321a17b1eada88d50ed8cd99b6e533da794a7747a292f0270f3e47d3d",
+        "res/mipmap-anydpi-v33/cabessa_social_launcher.xml": "3660cbfc5e454dadfa19ecff6b1ad6cdf907e6e9f25c63209dfee591b0f3030a"
+      },
+      "apk_sha256": "f0c6e1f0c3f7ea3fefa22c89ace6770ab48209b9da441896a7e928ed43677dd5"
+    },
+    "device_installation": false,
+    "live_instagram_actions": false,
+    "scope": "All production patches on the frozen original base; static integration only."
+  }
+}

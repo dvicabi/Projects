@@ -1,0 +1,63 @@
+{
+  "passed": true,
+  "scope": "Read-only final source CI artifact and receipt audit; CI does not distribute or sign an APK.",
+  "repository": "dvicabi/Projects",
+  "commit": "fb094a1575161482aacc35ee717c770e620e0773",
+  "run_id": 46640604179,
+  "job_id": 142618436470,
+  "run_url": "https://github.com/dvicabi/Projects/actions/runs/46640604179",
+  "conclusion": "success",
+  "source_files_against_git_commit": 137,
+  "source_hashes_match_commit": true,
+  "tests": {
+    "source": 160,
+    "script_gates": 93,
+    "total": 253,
+    "log": "/workspace/scratch/c5785238e035/verification-020/ci-final-source/source-job.log"
+  },
+  "artifacts": [
+    {
+      "id": 15485602480,
+      "name": "cabessa-social-0.2.0-beta.1-compiled-patches",
+      "path": "/workspace/scratch/c5785238e035/verification-020/ci-final-source/cabessa-020-final-patches.zip",
+      "size_bytes": 582481,
+      "sha256": "d235e0284e05bdbcc8da07f86d5476ddca7868cb15b03937fbd65ca265c9d716",
+      "github_size_and_digest_match": true
+    },
+    {
+      "id": 15485237524,
+      "name": "cabessa-social-0.2.0-beta.1-original-integration-evidence",
+      "path": "/workspace/scratch/c5785238e035/verification-020/ci-final-source/cabessa-020-final-integration-evidence.zip",
+      "size_bytes": 117695,
+      "sha256": "bb667b23b29a121a52c785611f50ef1a29d7d3d46eb64ccfabe49990853ff828",
+      "github_size_and_digest_match": true
+    }
+  ],
+  "production_patch_count": 23,
+  "emitted_dex_verifier_count": 6,
+  "emitted_dex_verifiers": [
+    "verify_following_dex.py",
+    "verify_feed_cache_dex.py",
+    "verify_native_route_dex.py",
+    "verify_reel_navigation_dex.py",
+    "verify_required_bridges_dex.py",
+    "verify_permission_prompts_dex.py"
+  ],
+  "launcher_branding_passed": true,
+  "launcher_components_verified": 16,
+  "permission_protected_native_methods": 47,
+  "friend_map_reachable_instructions": 72,
+  "ci_unsigned_apk_sha256": "301c9074da995d98b95ad0bb51d7c6615d1618419f7e77ed203f99d640060a79",
+  "local_unsigned_apk_sha256": "f0c6e1f0c3f7ea3fefa22c89ace6770ab48209b9da441896a7e928ed43677dd5",
+  "ci_unsigned_matches_local": false,
+  "unsigned_comparison_note": "CI and local unsigned APK hashes differ. No byte-for-byte reproducibility claim or inferred cause; CI APK is not in the downloaded artifacts.",
+  "patch_bundle_sha256": "a6544d6dd539ea6aeb548fd91a9405a0b049511a002780b03ec788ea687a1829",
+  "patch_bundle_matches_local": true,
+  "ci_integration_receipt": "/workspace/scratch/c5785238e035/verification-020/ci-final-source/integration-evidence/integration-ci/integration-receipt.json",
+  "ci_integration_receipt_sha256": "69470ece1d72a11900293849f32b2cb2a9927dcaae7fbed1b95ed1535d4ce6d1",
+  "local_integration_receipt": "/workspace/scratch/c5785238e035/cabessa-work/Cabessa-Social/build/integration-020-beta1-r3/integration-receipt.json",
+  "source_manifest": "/workspace/scratch/c5785238e035/verification-020/ci-final-source/expected-source-fb094a1.json",
+  "signed_release": false,
+  "device_installation": false,
+  "live_instagram_actions": false
+}

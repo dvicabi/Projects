@@ -1,8 +1,8 @@
 # Cabessa Social development roadmap
 
-The last signed installation is 0.1.6. Intermediate milestones are source
-development, not installable releases. The owner requested more critical quality
-iterations before a new APK. No external updater or temporary unlock mode.
+The current signed owner beta is **0.2.0-beta.1**. The source milestones since
+0.1.6 are now included in an installable owner update. Live account and device
+acceptance are still open. No external updater or temporary unlock mode.
 
 | Version | Scope | Gate |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ iterations before a new APK. No external updater or temporary unlock mode.
 | 0.1.8.3 | Feed reliability and navigation: all-following pagination/account switch, empty filtered pages, cached content, post/deep-link entry points | Source/JVM gates, ten synthetic Android cases, 60 UI renders and separate native diagnostics passed; exact-base/device acceptance remains open |
 | 0.1.8.4 | Stability/security/privacy audit: login/2FA, notification paths, storage, lifecycle, resource limits, network and update identity | 165 source/gate tests, all 22-patch original integration and five DEX verifiers, 14 synthetic Android cases and 72 UI renders passed; native account/device acceptance remains |
 | 0.1.9 | Onboarding, independent launcher branding, voluntary redacted diagnostics, reviewed account-bound content backups | 214 source/gate tests, 22-patch integration, five same-output DEX checks and branding passed; 23 synthetic Android cases and 146 UI renders passed with visual review; native acceptance remains |
-| 0.2.0 | Owner-only signed beta, only after preceding source milestones and exact-base patch application pass | Full install, live-account/device acceptance by owner |
+| 0.2.0-beta.1 | Signed owner beta with scoped automatic permission-offer suppression and all preceding source milestones | 253 source/gate tests, 23-patch integration, six signed-output DEX gates and 23 synthetic Android cases passed; owner installation/live acceptance open |
 | 1.0.0 | Stable release after owner/pilot defects and distribution review | Actual device evidence, safety/privacy and distribution rights |
 
 The 0.1.8.2 milestone does not mean every Instagram social feature is complete.
@@ -36,25 +36,21 @@ proprietary APK, review the distribution rights and account risks.
 
 ## Completed now and next steps
 
-0.1.9 implements the short first-use guide, independent launcher identity,
-reviewed Feed/Story preference portability and voluntary local diagnostics.
-The import confirms both the exact original session and the reviewed storage
-baseline. The file UI and provider work have explicit lifecycle and resource
-bounds. See [the implementation and next steps](docs/LOCAL_TOOLS_019.md) and
-[the critical local-data review](docs/LOCAL_DATA_REVIEW_019.md).
+The owner beta is signed with the existing certificate and a higher versionCode.
+It suppresses the identified recurring contact offer, five standalone permission
+onboarding nodes and the automatic FriendMap offer/fallback blocks. Mixed quick
+screens include notifications and remain unchanged; the exact screen reported
+by the owner still needs identification if it recurs.
 
-The mandatory original-base route passed on final 0.1.9 source: all 22 default
-patches, five same-output DEX gates, the non-exported local-data Activity and
-compiled launcher branding. Local and CI suites passed 214 tests; Android passed
-23 framework cases and 146 UI renders. The
-[publication record](release/0.1.9-PUBLICATION.md) retains source hashes, actual
-failures and reviewed captures. These remain distinct from native Instagram
-and owner-device acceptance.
+The [publication record](release/0.2.0-beta.1-PUBLICATION.md) records the final
+source, all-patch integration, same-signed-output checks, CI evidence and two
+actual stopped attempts. The [permission review](docs/PERMISSION_REVIEW_020.md)
+keeps the scope and mixed-screen limitation explicit.
 
-Next: prepare the owner-only 0.2.0 beta with the existing package/signing identity,
-then complete real login/2FA, account switching, Story/audio handoff, native
-share/report return paths, Following pagination, notifications, upload, external
-document providers, traffic and update compatibility on the owner's device.
-No signed release or completed live-account acceptance is implied by source
-or synthetic Android verification. The remaining social-feature gaps above
-stay explicit until their native contracts and safe routes are implemented.
+Next: install over the existing app without clearing data and complete the
+[owner checklist](docs/OWNER_BETA_020.md). Prioritize recurring prompts, real
+Story/audio handoff, selected-Reel actions and native-sheet return, Feed/Story
+persistence, notifications and normal uploads. Login/2FA, account switching,
+external document providers, traffic and update compatibility remain live checks.
+The remaining social-feature gaps above stay open until their native contracts
+and safe routes are implemented and verified.

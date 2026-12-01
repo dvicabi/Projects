@@ -1,0 +1,103 @@
+{
+  "passed": true,
+  "apk_sha256": "ffca3a85c335db0d44c703458af43fa19955e45c90dc80b7e4d26da1b47d6e6f",
+  "original_xapk_sha256": "9258c4300623d8be1abf55e4f58061e9c622733ced66e162bd036a3a0302ee5c",
+  "recurring_contacts_offer": {
+    "entry": "unconditional return-void",
+    "retained_native_sha256": "dbbae3a4a1b8733c738dd69cd3589e1eaa2db18f63e9a5ffdae1d5d44df26afb",
+    "instructions": 68,
+    "branch_targets": 3,
+    "switch_case_targets": 0
+  },
+  "automatic_onboarding_queue": {
+    "skipped_steps": [
+      "CONTACT_INVITE",
+      "CONTACT_INVITE_NO_SKIP_BUTTON",
+      "CONTACT_INVITE_REDESIGN_C",
+      "CONTACT_INVITE_UPDATED_TEXT_NO_ILLUSTRATION",
+      "LOCATION_SERVICES"
+    ],
+    "null_candidate_preserved": true,
+    "loop_reloads_and_increments_index": true,
+    "retained_native_sha256": "ecb0c641c8d0719d9b63e1d63f2a3ca7bc1011e3a7cb65527992087eb284f7f4",
+    "instructions": 26,
+    "branch_targets": 7,
+    "switch_case_targets": 0
+  },
+  "automatic_friend_map_location_offers": {
+    "injected_jump_count": 3,
+    "retained_native_sha256": "073446899884ec1b0217d386e58f01e869032c6e0c9241d1dc7a043935e15768",
+    "automatic_weekly_intro_and_os_fallback_unreachable": true,
+    "observers_data_load_and_map_state_reachable": true,
+    "reachable_instructions": 72,
+    "jumps": [
+      {
+        "instruction": 7,
+        "continuation": 9
+      },
+      {
+        "instruction": 65,
+        "continuation": 77
+      },
+      {
+        "instruction": 81,
+        "continuation": 93
+      }
+    ],
+    "instructions": 95,
+    "branch_targets": 10,
+    "switch_case_targets": 0
+  },
+  "unchanged_native_methods": {
+    "LX/02wn;->A00(Landroid/app/Activity;Ljava/lang/String;)LX/04XB;": "31366e2261a58f00901abc8ee9b2b08c422ddc8f02a88bc628a17760e5c7a889",
+    "LX/02wn;->A01(Ljava/util/Map;[Ljava/lang/String;)LX/04XB;": "de51a9fec650a3f910c4d9b519ba0401fd76997574b7b4c6e920d642a986ecbf",
+    "LX/02wn;->A02(Landroid/app/Activity;[Ljava/lang/String;)Ljava/util/HashMap;": "22efb572f7cc5d8c541c041fdfffbed1f1e402ff17098672e39a6bb497c869c0",
+    "LX/02wn;->A03(Landroid/app/Activity;LX/0KU5;LX/0482;Ljava/lang/Runnable;Ljava/util/List;Ljava/util/Map;Z)V": "4aa6c7b7ca4d1f036d466d6f4fab9883210241259c6127f8096bb101ed7897e2",
+    "LX/02wn;->A04(Landroid/app/Activity;LX/0KU5;[Ljava/lang/String;)Z": "353ef3e4d1d1f876354b20d1f147d4abce307f4f4268d82151ae82bbabaea5a2",
+    "LX/02wn;->A05(Landroid/app/Activity;LX/0KU5;[Ljava/lang/String;Z)Z": "33e90c994992b9e2f682b49c5c8bb9e391cbaa9e125e0a1d51328e4b1eba6cdb",
+    "LX/02wn;->A06(Landroid/app/Activity;Ljava/lang/String;)Z": "01349b35b039f2f243679f84f92df5e399a2d5b327262ba256836918908afa96",
+    "LX/02wn;->A07(Landroid/content/Context;)Z": "2c0e242fe51337f38be793dcc7b884936728b578c6ef1c010b6331d07eccb5f6",
+    "LX/02wn;->A08(Landroid/content/Context;Ljava/lang/String;)Z": "619d01efb5a074dba5e70ebfe09d71aa7760f8206d98e4069c15d1e18f69af94",
+    "LX/02wn;->A09(Landroid/content/Context;[Ljava/lang/String;)Z": "5e5a3d631a6c0665b99b006ad3644a690b921347200a66311bd02374d6aacce4",
+    "LX/06dT;->A00(Landroid/content/Context;Lcom/instagram/common/session/UserSession;)Z": "fcce3edc0e6ead04e2eb537a8285fdba6b8dc3fdeec79ee59bdd272849867fc2",
+    "LX/0Wav;->A00(ZLjava/lang/String;Z)V": "54b96384e837673005c9d328b3fbe12dab08fc03f098a580d004e33ecb43256f",
+    "LX/0Xby;->A08(Ljava/lang/Integer;ZZZ)V": "daa6bed1092e78b6f57c904c4b7e2fbff5c969b563d51980f9d244edb6b7e031",
+    "Lcom/instagram/location/impl/LocationPluginImpl;->A03(Lcom/instagram/common/session/UserSession;Landroid/app/Activity;LX/0Put;LX/0mkv;LX/03ln;ZLX/0N6F;ZZ)V": "ffdc86acf6804f9c6725430a0064126add964cc50ced6b51e9e08a1fc926de1c",
+    "Lcom/instagram/location/impl/LocationPluginImpl;->requestLocationPermission(Landroid/app/Activity;Lcom/instagram/common/session/UserSession;LX/0mkv;ZLX/03ln;LX/0N6F;)V": "ebd9d164e41c3e5d3192205181c48652b9a84f60c704ba53ea1da5e823a158ca",
+    "Lcom/instagram/location/impl/LocationPluginImpl;->requestLocationUpdates(Lcom/instagram/common/session/UserSession;Landroid/app/Activity;LX/0Put;LX/0mkv;LX/03ln;ZLX/0N6F;)V": "e462b4f32df4cdff17c1d5c57ac8609abc3ddd0f64c5c30ed72dabbf544d5e52",
+    "LX/0di1;->A00(LX/0di1;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V": "663bd99b2ccc54fbcbffc61cdf5c265d607279f5fdf998f7984a1dbf09faeb60",
+    "LX/0RL6;->A02(Landroid/app/Activity;LX/0RL6;LX/0SyT;[Ljava/lang/String;)V": "1d89d9d32298a1b33ca1ae82f2f7a2c95750f08a348f4ee468ad55da2967a51e",
+    "LX/0RL6;->A03(LX/0RL6;Z)V": "61dbb68932471100d0659c7225ba9ed783d828c5a40602b0ca61e253b301ed34",
+    "LX/0RL6;->onCreate(Landroid/os/Bundle;)V": "74fa7129b0b6fc44a728b3afe626b9090fdeefa12da6311f1ad2e7b52720cbfa",
+    "LX/0RL6;->onResume()V": "de20ca7bc0186279b4b16098fad9035865aa9c7017a8f25828af094eea6bc198",
+    "LX/0RL6;->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V": "22b4fadea2f3b0ddecb7513798543d535253fc4127aa228e30093449744b0fb4",
+    "LX/0RL9;->A02(Landroid/app/Activity;LX/0RL9;LX/0SyT;LX/1Gyl;[Ljava/lang/String;Z)V": "54cbcfbb2a587f1a33edf6d88fc72c81990ebe559502cb41ae740e6969ebba0f",
+    "LX/0RL9;->A07(LX/0RL9;)Z": "091e9340c32b23563486d3a9cd07730134d48fa619616f548f1f786e1d8aa1b9",
+    "LX/0RL9;->A08(LX/0RL9;)Z": "ceba47e554c416b7e4dc030cb448206df47624800d69ca0a6fc2a0d25d37639a",
+    "LX/0RL9;->A09(LX/0RL9;)Z": "18f5a280f20c2bd74f4858f88e31c6f6525d2cfb5974855a54bff22b3c2f28da",
+    "LX/0RL9;->onCreate(Landroid/os/Bundle;)V": "ad7a24496d4cff6dfc5925e150c9bf0639e933916a0c2ad1e9598e5a71f7a87a",
+    "LX/0RL9;->onResume()V": "54c6342f61952d394f05be666fde1fe5bebb8eacf449ace6c9013fc1e8f43e96",
+    "LX/0RL9;->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V": "3099bc9ef1addfe4e1d3ad18f31fc28ef1ba9b71ff595082556ee8ef97b2d066",
+    "LX/0Yen;->A03()V": "ddfc48425a30f1c94a6c6ce838adab12194e0b062a9be9eddeeecc97e14ae29a",
+    "LX/0Yen;->A05(LX/0Wc5;Z)V": "e43e091ceb9825384de36a208252c7e31d7c7a9fabc5d99994ce415ac459e818",
+    "LX/0Yen;->F6J(I)V": "fdedeee7117f0b42f49bd6c0bd163f459eead0dd3f895a4cb201904d51c5d63c",
+    "LX/0SPx;->A05(LX/0Wc5;Z)V": "4baad0ef8bca75a95d97ee3071d9dc3acf3c5e4feab4135773988e17db718b9c",
+    "LX/0SPx;->A06(LX/0axu;)V": "095b1fd98fb95649cfefd523b324dc978eab7b5de4f42fe857ff52a906a7e470",
+    "LX/0Wwb;->A00(LX/0Wwb;LX/0TMu;)LX/0WeM;": "61c222e4b152ad761ce2de14906bb3e5791ebb22e1f5f022d4edfe09f1f74c50",
+    "LX/0TMu;-><clinit>()V": "466acbe66c164c0b22975b80fb00c06243a18a670460cf665b161dec4969b381",
+    "LX/0I3D;->onResume()V": "84943df9e98c2da567551881cdfaba37438035b92974d35c3713577540ef8b09",
+    "LX/0RR4;->onResume()V": "3fdb8542f2a5f9e0fdd9853fb652ef2eefa1ff2bf4f68b8c0c7a6d6373bbbed3",
+    "LX/0RSO;->onResume()V": "5dd7395c7e7ea27ee751ce9a6904edc9f11f39c2c51c02bfd357460857890cce",
+    "LX/0WYc;->A07(LX/0YQg;LX/0WYc;)V": "70f87c7062e96b3d0f1a228581e93429c917ad892cb8d597676b951093c58a1b",
+    "LX/0WYc;->G0R(LX/0dcQ;)V": "0981339fd8d215e341a603b262c4f0ba4e7dcee6841f9b4765d6c249b48c076b",
+    "LX/0WYc;->onViewCreated(Landroid/view/View;Landroid/os/Bundle;)V": "045d6693628c6f059a14b9a7fe8f09617c01401dfeb0b31cb1c9461e6988af12",
+    "LX/0PC1;->A08(LX/0PC1;)V": "d0a7fb8ee8135312dc434cdd090c2b1ac772d830be74b447fe37b01560e4cb3b",
+    "LX/0PC1;->A0B(LX/0PC1;Ljava/lang/String;JZ)V": "23b6c49c1d3385c62df901cfbd5b67720c05792d093ac4d2832341b53d426f11",
+    "LX/0PC1;->A0C(LX/0PC1;)Z": "f4992079f621986a5f51180bd52a3cc85936ca04f108d7440294673f1e20e9fa",
+    "LX/0PC1;->A1b(ZZZZZZLjava/lang/String;)V": "ab8fe445adf954ff88b29743f9880843ea1af41ef9738166c8694d1fd850a700",
+    "LX/0WgE;->invokeSuspend(Ljava/lang/Object;)Ljava/lang/Object;": "1f29f2ba897839c01aa0a3a429dcea18fb4118a5c0e72131d30b25f25e98e576"
+  },
+  "mixed_quick_and_notification_steps_preserved": true,
+  "permission_grants_and_manual_requests_preserved": true,
+  "scope": "Static emitted-bytecode checks; no signed-in runtime or device permission test."
+}

@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "scope": "Independent first successful Android synthetic artifact audit; not production native permission or owner-device acceptance",
+  "repository": "dvicabi/Projects",
+  "workflow_run_id": 46638209656,
+  "job_id": 142610201684,
+  "observed_job_conclusion": "success",
+  "artifact": {
+    "id": 15484675414,
+    "name": "cabessa-social-0.2.0-beta.1-android-evidence",
+    "file": "android-020-first.zip",
+    "bytes": 14860483,
+    "sha256": "0fb08bf9ede472140e1afb2ac64edfd7f3e9b08423c6e70eb7866f6ae8e010c2",
+    "github_size_and_sha256_match": true
+  },
+  "artifact_source_commit": "402e7ca15505aeb3960849b5732aaa180ea1638a",
+  "current_production_commit": "b5510d2ef8169dc394aa4a4e3953767a4026125e",
+  "source_receipt_sha256": "58c7f778854da0f809f11f1d7544a940a23c5f532e9fad7ada290cb9a813f6e5",
+  "source_verification": {
+    "production_sources": {
+      "count": 73,
+      "matching_current_commit": true
+    },
+    "production_branding_resources": {
+      "count": 5,
+      "matching_current_commit": true
+    }
+  },
+  "results": {
+    "main_status": "passed",
+    "main_framework_checks": 23,
+    "narrow_status": "passed",
+    "narrow_additional_framework_checks": 0,
+    "ui_captures": 146,
+    "player_captures": 3,
+    "named_captures": 149,
+    "all_named_pngs_decoded": true,
+    "distinct_capture_sha256": 124,
+    "main_result_sha256": "670f397b588f659911ea07f6b2cda6df83d48e1814b98e6b03a3157214d15394",
+    "narrow_result_sha256": "484b1d57ffddd9d306c1a78103eb3ef38c02bc00f0e3849767c79996d14b1910",
+    "inherited_main_evidence_unchanged_in_narrow": true,
+    "instrumentation_text_matches_json": true,
+    "android_crash_log_empty": true
+  },
+  "transport": {
+    "device-results": {
+      "receipt_sha256": "4a45d51df05d7db400fd231e6e78a3f3542789fec47890dc08de165dc1080400",
+      "status": "verified",
+      "attempts": 1,
+      "exported_tar_bytes": 4538880,
+      "recorded_snapshot_sha256": "4dfc90a5bf6efec35770d81fdbcc5a5be1b3aea100e35969a76a95c1c7885d72",
+      "extracted_files": 77,
+      "instrumentation_retried": false,
+      "instrumentation_result_modified": false,
+      "private_snapshot_removed": true,
+      "original_tar_in_artifact": false
+    },
+    "narrow-results": {
+      "receipt_sha256": "e9b513d3e1dea7085e3011f3a90d1363cffa08f9e14f2a7e094dfa7377625a63",
+      "status": "verified",
+      "attempts": 1,
+      "exported_tar_bytes": 11997184,
+      "recorded_snapshot_sha256": "8bdc8d7aa1420e4ae9fd1ef01259bb39b1514a0512062f9dd06caae442f0fb0f",
+      "extracted_files": 151,
+      "instrumentation_retried": false,
+      "instrumentation_result_modified": false,
+      "private_snapshot_removed": true,
+      "original_tar_in_artifact": false
+    }
+  },
+  "transport_audit_limit": "Receipt status, attempt SHA/size, no retry/result mutation and extracted-file count verified. Original tar files are absent from artifact; their recorded SHA256 values cannot be independently recomputed locally. Artifact ZIP SHA256 is independently verified.",
+  "targeted_visual_review": {
+    "contact_sheet": "android-first-version-panels.png",
+    "panels": [
+      {
+        "name": "diagnostics-data-en-light.png",
+        "source": "android-020-first/Projects/Projects/Cabessa-Social/build/android-smoke/device-results/diagnostics-data-en-light.png",
+        "crop_pixels": [
+          0,
+          250,
+          720,
+          860
+        ]
+      },
+      {
+        "name": "diagnostics-data-he-light.png",
+        "source": "android-020-first/Projects/Projects/Cabessa-Social/build/android-smoke/device-results/diagnostics-data-he-light.png",
+        "crop_pixels": [
+          0,
+          250,
+          720,
+          860
+        ]
+      },
+      {
+        "name": "diagnostics-data-en-dark.png",
+        "source": "android-020-first/Projects/Projects/Cabessa-Social/build/android-smoke/device-results/diagnostics-data-en-dark.png",
+        "crop_pixels": [
+          0,
+          250,
+          720,
+          860
+        ]
+      },
+      {
+        "name": "diagnostics-data-he-dark.png",
+        "source": "android-020-first/Projects/Projects/Cabessa-Social/build/android-smoke/device-results/diagnostics-data-he-dark.png",
+        "crop_pixels": [
+          0,
+          250,
+          720,
+          860
+        ]
+      },
+      {
+        "name": "diagnostics-data-en-light-narrow.png",
+        "source": "android-020-first/Projects/Projects/Cabessa-Social/build/android-smoke/narrow-results/diagnostics-data-en-light-narrow.png",
+        "crop_pixels": [
+          0,
+          260,
+          960,
+          1070
+        ]
+      },
+      {
+        "name": "diagnostics-data-he-light-narrow.png",
+        "source": "android-020-first/Projects/Projects/Cabessa-Social/build/android-smoke/narrow-results/diagnostics-data-he-light-narrow.png",
+        "crop_pixels": [
+          0,
+          260,
+          960,
+          1070
+        ]
+      }
+    ],
+    "status": "passed for the six listed diagnostics release fields only",
+    "settings_about_version": "Existing settings screenshots show upper scroll region; About/version footer not visually verified from this artifact.",
+    "full_149_capture_review_performed": false,
+    "observed_release": "0.2.0-beta.1",
+    "release_text_complete_without_horizontal_clipping_in_all_six_panels": true,
+    "contact_sheet_sha256": "49d6fbf600de6569b0c59e0365eca83b9d6d5815786eb758f038008e3f813cec"
+  },
+  "limitations": [
+    "Synthetic accounts and local media; no signed-in Instagram account",
+    "Native permission patch correction is not exercised by this Android harness",
+    "Same-UID picker/provider does not establish external-provider compatibility",
+    "Owner screenshot and device acceptance remain required for the reported recurring prompt"
+  ],
+  "root_targeted_visual_review": "Six diagnostic release fields independently reviewed; full beta version visible in all panels. Settings footer not captured."
+}

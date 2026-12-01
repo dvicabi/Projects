@@ -33,7 +33,8 @@ The integration applies **all 23 production patches** using `FULL`, `validate`
 and unsigned output. It checks original provenance, the compiled package,
 manifest, classes, six same-output DEX verifiers and launcher branding. The
 signer requires that exact source/output receipt, verifies the existing owner
-identity, checks every application ZIP entry remained unchanged, and repeats
+identity, checks every application ZIP entry remained unchanged, separately records the
+removal of the exact old 32-byte SourceStamp signing metadata, and repeats
 the DEX, branding, manifest, package, alignment and signature checks on the
 **final signed APK**. Public verifier subprocesses do not receive signing inputs.
 

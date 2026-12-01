@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "status": "passed",
+  "scope": "Final Android synthetic framework artifact audit; not production native permission or owner-device acceptance",
+  "repository": "dvicabi/Projects",
+  "workflow_run_id": 46640604386,
+  "job_id": 142618436731,
+  "observed_job_conclusion": "success",
+  "artifact": {
+    "id": 15485392638,
+    "name": "cabessa-social-0.2.0-beta.1-android-evidence",
+    "file": "android-020-final.zip",
+    "bytes": 14910300,
+    "sha256": "ed51f60b09cbb0a360933d1aadc6ae7c5a725b0c1f34a9cdb642640984d3231b",
+    "github_size_and_sha256_match": true
+  },
+  "artifact_source_commit": "fb094a1575161482aacc35ee717c770e620e0773",
+  "current_production_commit": "fb094a1575161482aacc35ee717c770e620e0773",
+  "source_receipt_sha256": "58c7f778854da0f809f11f1d7544a940a23c5f532e9fad7ada290cb9a813f6e5",
+  "source_verification": {
+    "production_sources": {
+      "count": 73,
+      "matching_current_commit": true
+    },
+    "production_branding_resources": {
+      "count": 5,
+      "matching_current_commit": true
+    }
+  },
+  "results": {
+    "main_status": "passed",
+    "main_framework_checks": 23,
+    "narrow_status": "passed",
+    "narrow_additional_framework_checks": 0,
+    "ui_captures": 146,
+    "player_captures": 3,
+    "named_captures": 149,
+    "all_named_pngs_decoded": true,
+    "distinct_capture_sha256": 133,
+    "main_result_sha256": "670f397b588f659911ea07f6b2cda6df83d48e1814b98e6b03a3157214d15394",
+    "narrow_result_sha256": "484b1d57ffddd9d306c1a78103eb3ef38c02bc00f0e3849767c79996d14b1910",
+    "inherited_main_evidence_unchanged_in_narrow": true,
+    "instrumentation_text_matches_json": true,
+    "android_crash_log_empty": true
+  },
+  "transport": {
+    "device-results": {
+      "receipt_sha256": "3c3788d70909aef4b59a3fbc1c6aca9c71e58f97eeacd301a63f072723f5d461",
+      "status": "verified",
+      "attempts": 1,
+      "exported_tar_bytes": 4532736,
+      "recorded_snapshot_sha256": "214d5bba142dfb71fbd1be9f432fd3208c23550a64446dfb5efc37887561c6b9",
+      "extracted_files": 77,
+      "instrumentation_retried": false,
+      "instrumentation_result_modified": false,
+      "private_snapshot_removed": true,
+      "original_tar_in_artifact": false
+    },
+    "narrow-results": {
+      "receipt_sha256": "2f4407c51b3f5ea5ff4ede703171c596a2c3705de612b9dee0c07eadc3d4b965",
+      "status": "verified",
+      "attempts": 1,
+      "exported_tar_bytes": 12040704,
+      "recorded_snapshot_sha256": "3064daa31f23153f165761b9909b158619440a26e6f94768bb7f3aab4152e4e5",
+      "extracted_files": 151,
+      "instrumentation_retried": false,
+      "instrumentation_result_modified": false,
+      "private_snapshot_removed": true,
+      "original_tar_in_artifact": false
+    }
+  },
+  "transport_audit_limit": "Receipt status, attempt SHA/size, no retry/result mutation and extracted-file count verified. Original tar files are absent from artifact; their recorded SHA256 values cannot be independently recomputed locally. Artifact ZIP SHA256 is independently verified.",
+  "targeted_release_visual_comparison": {
+    "scope": "Compare six diagnostics release-field crops with already reviewed first Android screenshots, excluding status-clock region; no full new visual review",
+    "first_audit_file": "android-first-audit.json",
+    "comparisons": [
+      {
+        "capture": "diagnostics-data-en-light.png",
+        "compared_crop_pixels": [
+          0,
+          250,
+          720,
+          860
+        ],
+        "identical_to_first_reviewed_crop": true
+      },
+      {
+        "capture": "diagnostics-data-he-light.png",
+        "compared_crop_pixels": [
+          0,
+          250,
+          720,
+          860
+        ],
+        "identical_to_first_reviewed_crop": true
+      },
+      {
+        "capture": "diagnostics-data-en-dark.png",
+        "compared_crop_pixels": [
+          0,
+          250,
+          720,
+          860
+        ],
+        "identical_to_first_reviewed_crop": true
+      },
+      {
+        "capture": "diagnostics-data-he-dark.png",
+        "compared_crop_pixels": [
+          0,
+          250,
+          720,
+          860
+        ],
+        "identical_to_first_reviewed_crop": true
+      },
+      {
+        "capture": "diagnostics-data-en-light-narrow.png",
+        "compared_crop_pixels": [
+          0,
+          260,
+          960,
+          1070
+        ],
+        "identical_to_first_reviewed_crop": true
+      },
+      {
+        "capture": "diagnostics-data-he-light-narrow.png",
+        "compared_crop_pixels": [
+          0,
+          260,
+          960,
+          1070
+        ],
+        "identical_to_first_reviewed_crop": true
+      }
+    ],
+    "all_six_crops_identical": true,
+    "settings_about_version": "Existing screenshots show upper scroll region; About/version footer was not visually verified.",
+    "full_149_capture_visual_review_performed": false
+  },
+  "limitations": [
+    "Synthetic accounts and local media; no signed-in Instagram account",
+    "Native permission patch is not exercised by this Android harness",
+    "Same-UID picker/provider does not establish external-provider compatibility",
+    "Mixed quick-permission screen recurrence and owner-device acceptance remain pending"
+  ]
+}
