@@ -29,6 +29,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 /** No AndroidX, simulated lifecycle calls or private-account traffic. */
@@ -279,15 +281,17 @@ public final class SmokeInstrumentation extends Instrumentation {
                     checkAccessibleTargets(ui.getResources().getDisplayMetrics().density);
                     screenshot(scene + "-" + variant + "-" + (dark ? "dark" : "light"));
                     if ("feed".equals(scene)) {
-                        main(()->{
+                        View card=main(()->{
                             View content=ui.contentDialog.findViewById(android.R.id.content);
                             View first=firstContentChoice(content);
                             require(first!=null,"No actual content choice available for scrolled render");
-                            View card=(View)first.getParent().getParent();
-                            card.requestRectangleOnScreen(new Rect(0,0,card.getWidth(),card.getHeight()),true);
-                            return null;
+                            View accountCard=(View)first.getParent().getParent();
+                            accountCard.requestRectangleOnScreen(new Rect(0,0,accountCard.getWidth(),accountCard.getHeight()),true);
+                            return accountCard;
                         });
-                        waitForIdleSync();
+                        await("all three content choices visible after scroll",3000,
+                                ()->fullyVisibleContentChoices(card)==3);
+                        awaitRenderedFrames(card);
                         checkAccessibleTargets(ui.getResources().getDisplayMetrics().density);
                         screenshot("feed-choices-"+variant+"-"+(dark?"dark":"light"));
                     }
@@ -335,6 +339,27 @@ public final class SmokeInstrumentation extends Instrumentation {
             if(found!=null)return found;
         }
         return null;
+    }
+
+    private int fullyVisibleContentChoices(View view) {
+        int count=0;
+        if(view instanceof android.widget.CheckBox) {
+            Rect visible=new Rect();
+            if(view.getGlobalVisibleRect(visible)&&visible.width()>=view.getWidth()
+                    &&visible.height()>=view.getHeight())count++;
+        }
+        if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++)
+            count+=fullyVisibleContentChoices(((ViewGroup)view).getChildAt(i));
+        return count;
+    }
+
+    private void awaitRenderedFrames(View view) throws Exception {
+        // A main-thread idle queue can precede the frame that commits a scroll.
+        // Wait across drawing opportunities before capturing the compositor.
+        CountDownLatch frames=new CountDownLatch(1);
+        main(()->{view.postOnAnimation(()->view.postOnAnimation(frames::countDown));return null;});
+        require(frames.await(scaled(3000),TimeUnit.MILLISECONDS),"Scrolled content did not render in time");
+        waitForIdleSync();
     }
 
     private void checkAccessibleTargets(float density) {
