@@ -86,13 +86,16 @@ public final class LocalDataActivity extends Activity {
         if (access == null) { finish(); return; }
         access.onExpired(this::expire);
         if (expired) return;
-        styleWindow();
         if (getIntent().getIntExtra(EXTRA_MODE, CONTENT) == DIAGNOSTICS) showDiagnostics();
         else showHome(null);
+        if (!expired && !isFinishing()) styleWindow();
     }
 
     private void styleWindow() {
         Window window = getWindow();
+        // getInsetsController() dereferences PhoneWindow's decor on API 35.
+        // Install the content/decor before asking Android for that controller.
+        View decor = window.getDecorView();
         if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false);
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         window.setStatusBarColor(Color.TRANSPARENT);
@@ -107,7 +110,7 @@ public final class LocalDataActivity extends Activity {
             }
         } else {
             int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-            window.getDecorView().setSystemUiVisibility(light ? flags : 0);
+            decor.setSystemUiVisibility(light ? flags : 0);
         }
     }
 
