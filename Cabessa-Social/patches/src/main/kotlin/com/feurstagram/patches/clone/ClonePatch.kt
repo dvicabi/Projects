@@ -43,6 +43,7 @@ val clonePatch = resourcePatch(
 
     execute {
         val newPackageName = SOCIAL_PACKAGE_NAME
+        CabessaBranding.install(this)
 
         // Pairs of (original authority, renamed authority).
         val providerReplacements = mutableListOf<Pair<String, String>>()
@@ -54,7 +55,7 @@ val clonePatch = resourcePatch(
 
             manifest.setAttribute("package", newPackageName)
             // Cabessa release sequence, separate from the stock base's wire version.
-            manifest.setAttribute("android:versionCode", "386214580")
+            manifest.setAttribute("android:versionCode", "386214581")
 
             // Relative component names still refer to classes in the original
             // APK; changing the package must not redirect them into our namespace.
@@ -77,13 +78,26 @@ val clonePatch = resourcePatch(
                                 component.getAttribute("android:label") == originalLabel)) {
                         component.setAttribute("android:label", SOCIAL_APP_NAME)
                     }
+                    if (launcher) CabessaBranding.applyIcon(component)
                 }
             }
 
             manifest.getElementsByTagName("application").asSequence().map { it as Element }.forEach {
                 it.setAttribute("android:label", SOCIAL_APP_NAME)
+                CabessaBranding.applyIcon(it)
                 it.setAttribute("android:debuggable", "false")
                 it.setAttribute("android:testOnly", "false")
+                // Local file results belong to one in-process authenticated
+                // settings handoff. No exported entry or independent task.
+                val localDataName = "com.feurstagram.extension.LocalDataActivity"
+                val existing = it.getElementsByTagName("activity").asSequence().map { node -> node as Element }
+                    .filter { activity -> activity.getAttribute("android:name") == localDataName }.toList()
+                if (existing.size > 1) throw IllegalStateException("Duplicate local data Activity")
+                val localData = existing.singleOrNull() ?: document.createElement("activity").also(it::appendChild)
+                localData.setAttribute("android:name", localDataName)
+                localData.setAttribute("android:exported", "false")
+                localData.setAttribute("android:theme", "@android:style/Theme.Material.NoActionBar")
+                localData.setAttribute("android:hardwareAccelerated", "true")
             }
             for (tag in listOf("uses-permission", "uses-permission-sdk-23")) {
                 manifest.getElementsByTagName(tag).asSequence().map { it as Element }

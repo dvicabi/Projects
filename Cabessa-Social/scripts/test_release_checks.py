@@ -18,7 +18,7 @@ def good_report():
             "stepResults": [{"step": "PATCHING", "success": True}, {"step": "REBUILDING", "success": True}]}
 
 
-GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214580'\napplication-label:'Cabessa Social'\n"
+GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214581'\napplication-label:'Cabessa Social'\n"
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -46,13 +46,14 @@ class ReleaseGateTests(unittest.TestCase):
         native_host = ('  E: activity (line=2)\n'
                        '    A: android:name(0x01010003)="com.instagram.urlhandlers.sharesheet.ShareSheetUrlHandlerActivity"\n'
                        '    A: android:exported(0x01010010)=(type 0x12)0x0\n')
+        local_data = activity.replace('SingleReelActivity', 'LocalDataActivity')
         for host in ('', native_host.replace('(type 0x12)0x0', '(type 0x12)0xffffffff'),
                      native_host + native_host,
                      native_host + '    A: android:process(0x01010011)=":social"\n'):
             with self.subTest(host=host), self.assertRaises(ValueError):
-                check_player_manifest(activity + host)
+                check_player_manifest(local_data + activity + host)
         # Put the player last so player-specific appended attributes stay on that Activity.
-        activity = native_host + activity
+        activity = local_data + native_host + activity
         check_player_manifest(activity)
         # SDK 35 aapt2 prints expanded namespaces and decoded booleans; older
         # aapt dumps use the namespace prefix and a typed hexadecimal value.
@@ -65,6 +66,27 @@ class ReleaseGateTests(unittest.TestCase):
                      activity + '    A: android:noHistory(0x0101022d)=(type 0x12)0xffffffff\n'):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 check_player_manifest(text)
+
+    def test_local_file_activity_cannot_be_exported_replayed_or_moved_to_another_process(self):
+        template = ('  E: activity (line=1)\n'
+                    '    A: android:name="com.feurstagram.extension.LocalDataActivity"\n'
+                    '    A: android:exported=false\n'
+                    f'    A: android:theme=@0x{16974382:08x}\n')
+        player = template.replace('LocalDataActivity', 'SingleReelActivity')
+        host = ('  E: activity (line=2)\n'
+                '    A: android:name="com.instagram.urlhandlers.sharesheet.ShareSheetUrlHandlerActivity"\n'
+                '    A: android:exported=false\n')
+        check_player_manifest(player + host + template)
+        for local in ('', template + template, template.replace('=false', '=true'),
+                      template.replace('    A: android:exported=false\n', ''),
+                      template.replace(f'@0x{16974382:08x}', '@0x01030010'),
+                      template + '    A: android:process=":files"\n',
+                      template + '    A: android:taskAffinity="other"\n',
+                      template + '    A: android:noHistory=true\n',
+                      template + '    A: android:launchMode=2\n',
+                      template + '    A: android:documentLaunchMode=1\n'):
+            with self.subTest(local=local), self.assertRaises(ValueError):
+                check_player_manifest(player + host + local)
 
     def test_complete_report_passes(self):
         self.assertEqual(set(check_report(good_report(), False)), REQUIRED_PATCHES)
@@ -169,7 +191,7 @@ class ReleaseGateTests(unittest.TestCase):
         rejected = (
             GOOD_BADGING.replace("com.dvircab.social", "com.instagram.android"),
             GOOD_BADGING.replace("Cabessa Social", "Instagram"),
-            GOOD_BADGING.replace("386214580", "386214574"),
+            GOOD_BADGING.replace("386214581", "386214574"),
             GOOD_BADGING + "application-debuggable\n",
             GOOD_BADGING + "uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'\n",
         )

@@ -62,7 +62,10 @@ public final class SmokeInstrumentation extends Instrumentation {
             boolean screenshotsFirst = timeoutScale > 1 && !screenshotsOnly;
             result.put("screenshots_first", screenshotsFirst);
             if (screenshotsFirst) renderUi();
-            if (!screenshotsOnly) exercisePlayback();
+            if (!screenshotsOnly) {
+                exercisePlayback();
+                try (LocalDataSmoke local = new LocalDataSmoke(this, checks)) { local.exercise(); }
+            }
             if (!screenshotsFirst) renderUi();
             result.put("status", "passed");
             exit = Activity.RESULT_OK;
@@ -76,8 +79,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             result.put("result_storage", "test-app-private-files/smoke-results");
             result.put("fixture_duration_seconds", 60);
             result.put("screenshots", new JSONArray(screenshots));
-            result.put("scope", "Actual Android Activity/MediaPlayer with synthetic caller and local fixtures; not real Instagram Story integration");
-            result.put("test_doubles", "Local fixture URL resolver, empty nativeFetch/nativeCancel bridges, and synthetic FollowingNative session/owner bridges; actual handoff and playback ownership logic are production code");
+            result.put("scope", "Actual Android Activity/MediaPlayer, local preference tools, document Activity results and ContentResolver IO with synthetic fixtures; not real Instagram account integration");
+            result.put("test_doubles", "Local video resolver, empty nativeFetch/nativeCancel bridges, synthetic FollowingNative session/owner bridges, and an instrumented private two-file picker/provider; actual handoff, playback, onboarding, local ownership, codec and IO are production code. Same-UID URI grants do not prove cross-app or vendor-picker compatibility");
             Files.write(new File(output, "smoke-result" + (suffix.isEmpty() ? "" : "-" + suffix) + ".json").toPath(), result.toString(2).getBytes(StandardCharsets.UTF_8));
         } catch (Exception error) { exit = Activity.RESULT_CANCELED; }
         Bundle report = new Bundle();
@@ -390,6 +393,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                 }
             }
         }
+        try (LocalDataSmoke local = new LocalDataSmoke(this, checks)) { local.renderUi(large); }
         } finally {
             main(() -> {
                 LocaleList.setDefault(savedLocales);
@@ -478,7 +482,7 @@ public final class SmokeInstrumentation extends Instrumentation {
         return count;
     }
 
-    private void awaitCommittedFrame(View view) throws Exception {
+    void awaitCommittedFrame(View view) throws Exception {
         // The test runtime is API 35. Frame submission is stronger than main
         // queue idleness, but actual screenshot pixels must still be verified.
         CountDownLatch frame=new CountDownLatch(1);
@@ -539,7 +543,7 @@ public final class SmokeInstrumentation extends Instrumentation {
         return matches>=Math.max(4,box.width()*box.height()/5);
     }
 
-    private void checkAccessibleTargets(float density) {
+    void checkAccessibleTargets(float density) {
         android.app.UiAutomation automation = getUiAutomation();
         AccessibilityNodeInfo root = null;
         long deadline = SystemClock.uptimeMillis() + scaled(3000);
@@ -575,7 +579,7 @@ public final class SmokeInstrumentation extends Instrumentation {
         return found;
     }
 
-    private void screenshot(String name) throws Exception {
+    void screenshot(String name) throws Exception {
         waitForIdleSync();
         Bitmap bitmap = getUiAutomation().takeScreenshot();
         require(bitmap != null, "Framework screenshot unavailable");
@@ -591,7 +595,7 @@ public final class SmokeInstrumentation extends Instrumentation {
     }
 
     private Intent intent(Class<? extends Activity> type) { return new Intent(getTargetContext(), type).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); }
-    private static Object field(Object instance, String name) throws Exception { Field field = instance.getClass().getDeclaredField(name); field.setAccessible(true); return field.get(instance); }
+    static Object field(Object instance, String name) throws Exception { Field field = instance.getClass().getDeclaredField(name); field.setAccessible(true); return field.get(instance); }
     private static boolean playing(SingleReelActivity activity) throws Exception { MediaPlayer mp = (MediaPlayer) field(activity, "player"); return mp != null && (Boolean) field(activity, "prepared") && mp.isPlaying(); }
     private static boolean hasFixtureFrame(SingleReelActivity activity) throws Exception {
         android.view.TextureView texture = (android.view.TextureView) field(activity,"texture");
@@ -642,20 +646,20 @@ public final class SmokeInstrumentation extends Instrumentation {
         }
         return diagnostic.toString();
     }
-    private interface Condition { boolean ready() throws Exception; }
-    private void await(String label, long timeout, Condition condition) throws Exception {
+    interface Condition { boolean ready() throws Exception; }
+    void await(String label, long timeout, Condition condition) throws Exception {
         long deadline = SystemClock.uptimeMillis() + scaled(timeout);
         while (SystemClock.uptimeMillis() < deadline) { if (main(condition::ready)) return; SystemClock.sleep(35); }
         throw new AssertionError("Timed out: " + label + "; viewer=" + main(this::viewerSnapshot));
     }
-    private long scaled(long milliseconds) { return milliseconds * timeoutScale; }
-    private <T> T main(Callable<T> action) throws Exception {
+    long scaled(long milliseconds) { return milliseconds * timeoutScale; }
+    <T> T main(Callable<T> action) throws Exception {
         AtomicReference<T> result = new AtomicReference<>();
         AtomicReference<Throwable> error = new AtomicReference<>();
         runOnMainSync(() -> { try { result.set(action.call()); } catch (Throwable caught) { error.set(caught); } });
         if (error.get() != null) throw new Exception("Main-thread test assertion", error.get());
         return result.get();
     }
-    private static void require(boolean value, String message) { if (!value) throw new AssertionError(message); }
+    static void require(boolean value, String message) { if (!value) throw new AssertionError(message); }
     private static String trace(Throwable error) { StringWriter writer = new StringWriter(); error.printStackTrace(new PrintWriter(writer)); return writer.toString(); }
 }

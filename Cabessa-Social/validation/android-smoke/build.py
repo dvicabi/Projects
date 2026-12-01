@@ -32,7 +32,16 @@ def main():
         "color=c=0x32425a:s=360x640:r=24", "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=44100",
         "-t", "60", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "64k",
         "-movflags", "+faststart", OUT / "assets/fixture.mp4")
-    run(TOOLS / "aapt2", "compile", "--dir", HERE / "res", "-o", OUT / "resources.zip")
+    resources = OUT / "resources"
+    shutil.copytree(HERE / "res", resources)
+    branding = sorted((ROOT / "patches/src/main/resources/cabessa-branding").rglob("*.xml"))
+    for asset in branding:
+        destination = resources / asset.relative_to(ROOT / "patches/src/main/resources/cabessa-branding")
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            raise SystemExit("Test resource collides with the production branding asset")
+        shutil.copyfile(asset, destination)
+    run(TOOLS / "aapt2", "compile", "--dir", resources, "-o", OUT / "resources.zip")
     run(TOOLS / "aapt2", "link", "-o", OUT / "resources.apk", "-I", ANDROID,
         "--manifest", HERE / "AndroidManifest.xml", "--min-sdk-version", "28", "--target-sdk-version", "37",
         "-A", OUT / "assets", "--java", OUT / "generated", OUT / "resources.zip")
@@ -85,9 +94,12 @@ def main():
     (OUT / "source-receipt.json").write_text(json.dumps({
         "production_sources": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                                for p in production if p.name != "SingleReelSource.java"},
+        "production_branding_resources": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+                                         for p in branding},
         "test_doubles": ["SingleReelSource allows only local file/loopback fixtures; production CDN gate excluded from this APK",
                          "Only nativeFetch/nativeCancel placeholder bridge bodies in SharedReelLoader are replaced; its lifecycle and request gate remain production code",
-                         "FollowingNative session/owner placeholder bridges resolve only synthetic SmokeHostActivity/SmokeUiActivity sessions; actual identity, handoff, invalidation and Activity playback logic remain production code"],
+                         "FollowingNative session/owner placeholder bridges resolve only synthetic SmokeHostActivity/SmokeUiActivity sessions; actual identity, handoff, invalidation and Activity playback logic remain production code",
+                         "Local file intents are redirected to a private synthetic picker/provider; real Activity results, content descriptors and production IO run under one UID, not a vendor picker or cross-UID grant test"],
         "scope": "Android framework and synthetic caller; no Instagram account or real Story integration",
     }, indent=2) + "\n")
     print(OUT / "cabessa-framework-smoke.apk")

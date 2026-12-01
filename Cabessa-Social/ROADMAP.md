@@ -13,7 +13,7 @@ iterations before a new APK. No external updater or temporary unlock mode.
 | 0.1.8.2 | Text comment creation, replies to root comments, comment likes, dual reply pagination, native Direct share/report sheets and a read-only creator card | Source implementation and separate native-patch diagnostics passed; full original-base integration, keyboard/UI and live-account acceptance open |
 | 0.1.8.3 | Feed reliability and navigation: all-following pagination/account switch, empty filtered pages, cached content, post/deep-link entry points | Source/JVM gates, ten synthetic Android cases, 60 UI renders and separate native diagnostics passed; exact-base/device acceptance remains open |
 | 0.1.8.4 | Stability/security/privacy audit: login/2FA, notification paths, storage, lifecycle, resource limits, network and update identity | 165 source/gate tests, all 22-patch original integration and five DEX verifiers, 14 synthetic Android cases and 72 UI renders passed; native account/device acceptance remains |
-| 0.1.9 | Onboarding, independent branding, voluntary redacted diagnostics, preference export/import | No credentials in export; source checks |
+| 0.1.9 | Onboarding, independent launcher branding, voluntary redacted diagnostics, reviewed account-bound content backups | Implemented in source; exact verification outcomes recorded in the 0.1.9 publication |
 | 0.2.0 | Owner-only signed beta, only after preceding source milestones and exact-base patch application pass | Full install, live-account/device acceptance by owner |
 | 1.0.0 | Stable release after owner/pilot defects and distribution review | Actual device evidence, safety/privacy and distribution rights |
 
@@ -36,22 +36,23 @@ proprietary APK, review the distribution rights and account risks.
 
 ## Completed now and next steps
 
-0.1.8.4 simplifies the content screen while preserving Feed/Story/Both storage
-and account ownership. Secondary player windows and pending native routes now
-lose authority when their owning player or session changes. Source/release gates
-reject partial success reports and require all 22 default patches. See
-[the current audit](docs/STABILITY_0184.md) and
-[the original integration route](docs/ORIGINAL_BASE_INTEGRATION_0184.md).
+0.1.9 implements the short first-use guide, independent launcher identity,
+reviewed Feed/Story preference portability and voluntary local diagnostics.
+The import confirms both the exact original session and the reviewed storage
+baseline. The file UI and provider work have explicit lifecycle and resource
+bounds. See [the implementation and next steps](docs/LOCAL_TOOLS_019.md) and
+[the critical local-data review](docs/LOCAL_DATA_REVIEW_019.md).
 
-The exact original input was recovered and fully verified. All 22 default
-patches passed FULL/validate application locally and in CI, with five same-output
-DEX gates; the source snapshots and output hashes match. Fourteen synthetic
-Android scenarios and 72 UI renders passed, including complete exports and
-visual review. Receipts and actual negative controls are retained. Live login,
-2FA, real Story/native-sheet Back paths, traffic and update compatibility remain
-owner-device acceptance gates even after static integration succeeds.
+The 0.1.8.4 original-base integration route remains mandatory. All 22 default
+patches, five same-output DEX gates, the new non-exported local-data Activity,
+and compiled launcher branding must pass on the exact original input. Actual
+Android guide/file lifecycle and UI captures remain distinct from live native
+Instagram acceptance.
 
-Next: implement 0.1.9 onboarding and bounded preference portability/diagnostics.
-Keep native device/account acceptance separate from those source milestones.
-The signed 0.2.0 owner beta remains deferred. The remaining social-feature gaps
-from 0.1.8.2 are still explicit; no unimplemented control is presented as working.
+Next: prepare the owner-only 0.2.0 beta with the existing package/signing identity,
+then complete real login/2FA, account switching, Story/audio handoff, native
+share/report return paths, Following pagination, notifications, upload, external
+document providers, traffic and update compatibility on the owner's device.
+No signed release or completed live-account acceptance is implied by source
+or synthetic Android verification. The remaining social-feature gaps above
+stay explicit until their native contracts and safe routes are implemented.

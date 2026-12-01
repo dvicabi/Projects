@@ -246,6 +246,13 @@ def integrate(original: Path, work: Path, tools: dict) -> dict:
         result = json.loads(path.read_text())
         same_digest(result["apk_sha256"], apk_hash)
         checks[verifier] = result
+    branding_path = work / "branding-verification.json"
+    run([sys.executable, ROOT / "scripts/verify_branding.py", aligned,
+         "--aapt2", tools["aapt2"], "--output", branding_path], work / "branding-verification.log")
+    branding = json.loads(branding_path.read_text())
+    same_digest(branding["apk_sha256"], apk_hash)
+    if branding.get("passed") is not True:
+        raise ValueError("Independent launcher branding was not verified on the integration output.")
     same_digest(sha256(bundle), bundle_hash)
     same_digest(sha256(aligned), apk_hash)
     raw.unlink()
@@ -253,6 +260,7 @@ def integrate(original: Path, work: Path, tools: dict) -> dict:
             "patch_report_sha256": sha256(report_path), "bundle_build": bundle_receipt,
             "patch_bundle_sha256": bundle_hash, "patch_flags": ["--bytecode-mode=FULL", "--validate", "--unsigned"],
             "emitted_dex_checks": checks, "signed_release": False, "art_execution": False,
+            "launcher_branding": branding,
             "device_installation": False, "live_instagram_actions": False,
             "scope": "All production patches on the frozen original base; static integration only."}
 

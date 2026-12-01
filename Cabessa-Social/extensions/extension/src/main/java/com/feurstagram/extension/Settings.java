@@ -67,6 +67,7 @@ public final class Settings {
         tabBar.getViewTreeObserver().addOnGlobalLayoutListener(new HomeTabWatcher(tabBar));
         ProfileSettingsButton.install(tabBar);
         Hiders.installAll(tabBar);
+        Onboarding.install(tabBar);
     }
 
     public static Context getActivityContext(View view) {
@@ -131,8 +132,26 @@ public final class Settings {
             addChevron(mutes);
             sealGroup(activity, feed);
 
+            LinearLayout local = addSection(activity, page.content, label(activity, "Local tools", "כלים מקומיים"));
+            LinearLayout backup = makeRow(activity, local, label(activity, "Content backup", "גיבוי בחירות התוכן"),
+                    label(activity, "Export or review a backup of this account's Feed and Story choices.",
+                            "ייצוא או סקירת גיבוי של בחירות הפיד והסטורי בחשבון הזה."));
+            backup.setOnClickListener(v -> LocalDataActivity.start(activity, v, LocalDataActivity.CONTENT));
+            addChevron(backup);
+            LinearLayout diagnostics = makeRow(activity, local, label(activity, "Local diagnostics", "אבחון מקומי"),
+                    label(activity, "Preview a report with version details, storage status and counts.",
+                            "סקירת דוח עם פרטי גרסה, מצב אחסון וספירות."));
+            diagnostics.setOnClickListener(v -> LocalDataActivity.start(activity, v, LocalDataActivity.DIAGNOSTICS));
+            addChevron(diagnostics);
+            sealGroup(activity, local);
+
             LinearLayout about = addSection(activity, page.content, label(activity, "About", "אודות"));
             makeRow(activity, about, appName(activity), appVersion(activity));
+            LinearLayout guide = makeRow(activity, about, label(activity, "Getting started", "מדריך התחלה"),
+                    label(activity, "People, one selected Reel, and your content choices.",
+                            "האנשים שלך, רילס נבחר אחד ובחירות התוכן שלך."));
+            guide.setOnClickListener(v -> Onboarding.show(activity, v));
+            addChevron(guide);
             makeRow(activity, about, label(activity, "Content settings", "הגדרות תוכן"),
                     label(activity, "Content restrictions are part of this version and cannot be changed here.",
                             "החסימות הן חלק מהגרסה ואינן ניתנות לשינוי כאן."));
@@ -484,7 +503,7 @@ public final class Settings {
         return row;
     }
 
-    private static void addChevron(LinearLayout row) {
+    static void addChevron(LinearLayout row) {
         Context context = row.getContext();
         ImageView arrow = new ImageView(context);
         arrow.setImageDrawable(new CabessaUi.LineIcon(CabessaUi.Icon.CHEVRON, CabessaUi.colors(context).secondary));

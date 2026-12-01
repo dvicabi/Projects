@@ -2,11 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.dvircab.social.smoke">
     <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Cabessa Social UI test" android:theme="@style/SmokeTheme"
+        android:icon="@mipmap/cabessa_social_launcher" android:roundIcon="@mipmap/cabessa_social_launcher"
         android:debuggable="true" android:usesCleartextTraffic="true" android:allowBackup="false"
         android:supportsRtl="true">
         <activity android:name="com.feurstagram.extension.SmokeHostActivity" android:exported="false" />
         <activity android:name="com.feurstagram.extension.SmokeCoverActivity" android:exported="false" />
         <activity android:name="com.feurstagram.extension.SmokeUiActivity" android:exported="false" />
+        <activity android:name="com.feurstagram.extension.SmokeDocumentPickerActivity" android:exported="false" />
+        <provider android:name="com.feurstagram.extension.SmokeDocumentProvider"
+            android:authorities="com.dvircab.social.smoke.documents" android:exported="false" android:grantUriPermissions="true" />
+        <activity android:name="com.feurstagram.extension.LocalDataActivity" android:exported="false"
+            android:theme="@android:style/Theme.Material.NoActionBar" android:hardwareAccelerated="true" />
         <activity android:name="com.feurstagram.extension.SingleReelActivity" android:exported="false"
             android:theme="@android:style/Theme.Material.NoActionBar" android:hardwareAccelerated="true" />
     </application>

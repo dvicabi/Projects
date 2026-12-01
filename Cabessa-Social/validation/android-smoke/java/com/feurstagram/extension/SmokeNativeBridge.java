@@ -11,10 +11,9 @@ final class SmokeNativeBridge {
         boolean ended;
         Session(String owner){this.owner=owner;}
     }
-    private static final Session UI_SESSION=new Session("100");
     static Object session(android.app.Activity activity){
         if(activity instanceof SmokeHostActivity)return ((SmokeHostActivity)activity).session;
-        return activity instanceof SmokeUiActivity?UI_SESSION:null;
+        return activity instanceof SmokeUiActivity?((SmokeUiActivity)activity).session:null;
     }
     static String owner(Object session){return session instanceof Session&&!((Session)session).ended?((Session)session).owner:null;}
     static volatile Pending last;

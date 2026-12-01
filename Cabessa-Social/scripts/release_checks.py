@@ -39,11 +39,14 @@ FORBIDDEN_CLASSES = tuple(
     for name in ("DebugBridge", "UpdateChecker", "Ghost", "Timer", "TimerPill", "TimerSettings")
 )
 PLAYER_ACTIVITY = "com.feurstagram.extension.SingleReelActivity"
+LOCAL_DATA_ACTIVITY = "com.feurstagram.extension.LocalDataActivity"
 NATIVE_SHEET_ACTIVITY = "com.instagram.urlhandlers.sharesheet.ShareSheetUrlHandlerActivity"
 FOLLOWING_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
                      ("FollowingNative", "FollowingPageNative", "FeedCacheAccess", "FeedCacheNative", "ReelNavigationGate", "FollowingCallback", "FollowingAccountLoader", "FollowingDirectory", "ScopedFeedMutes", "ScopedContentMutes", "StoryMuteFilter", "StoryAccess", "FeedMuteSettings", "FeedPostActions", "FeedPostState", "FeedDeliveryLedger", "NativePostInfo", "ReelDetails", "ReelSocialNative", "ReelSocialState", "ReelSocialController", "ReelActionCallback", "ReelCommentPages", "ReelCommentComposer", "ReelCommentIndex", "ReelCommentNative", "ReelNativeRoutes", "ReelRouteNative", "ReelRoutePermit")}
 PLAYER_CLASSES = {"Lcom/feurstagram/extension/" + name + ";" for name in
-                  ("SingleReelActivity", "SingleReelHandoff", "SingleReelPlaybackState", "CabessaUi")}
+                  ("SingleReelActivity", "SingleReelHandoff", "SingleReelPlaybackState", "CabessaUi",
+                   "LocalDataActivity", "LocalDataSession", "LocalDocumentIO", "ContentPreferencesBackup",
+                   "LocalDiagnostics", "Onboarding", "OnboardingProgress")}
 
 
 def check_application_manifest(text: str) -> None:
@@ -78,6 +81,7 @@ def check_application_manifest(text: str) -> None:
 def check_player_manifest(text: str) -> None:
     """Check the final compiled manifest, not only the resource-patch source."""
     activities = []
+    local_activities = []
     native_hosts = []
     lines = text.splitlines()
     for index, line in enumerate(lines):
@@ -96,6 +100,8 @@ def check_player_manifest(text: str) -> None:
                 attrs[attr[1]] = attr[2]
         if attrs.get("name", "").startswith('"' + PLAYER_ACTIVITY + '"'):
             activities.append(attrs)
+        if attrs.get("name", "").startswith('"' + LOCAL_DATA_ACTIVITY + '"'):
+            local_activities.append(attrs)
         if attrs.get("name", "").startswith('"' + NATIVE_SHEET_ACTIVITY + '"'):
             native_hosts.append(attrs)
     if len(activities) != 1:
@@ -117,6 +123,20 @@ def check_player_manifest(text: str) -> None:
         fail("The existing native social sheet host must be present once and explicitly non-exported.")
     if "process" in native_hosts[0]:
         fail("The native social sheet must share the player's in-memory authority.")
+    if len(local_activities) != 1:
+        fail("Exactly one local data Activity must be present in the APK manifest.")
+    local = local_activities[0]
+    if not re.match(r"(?:false|\(type 0x12\)0x0)(?:\s|$)", local.get("exported", "")):
+        fail("The local data Activity must be explicitly non-exported.")
+    theme = re.match(r"@0x([0-9a-fA-F]+)(?:\s|$)", local.get("theme", ""))
+    if not theme or int(theme[1], 16) != 16974382:
+        fail("The local data Activity must use the reviewed opaque platform theme.")
+    for name in ("process", "taskAffinity"):
+        if name in local:
+            fail("Local data operations must keep their in-memory account authority in the caller's process/task.")
+    for name in ("noHistory", "launchMode", "documentLaunchMode"):
+        if name in local and not re.match(r"(?:false|0|\(type 0x[0-9a-fA-F]+\)0x0)(?:\s|$)", local[name]):
+            fail("Unexpected local data task or history configuration.")
 
 
 def dex_class_descriptors(data: bytes) -> set[str]:
@@ -274,7 +294,7 @@ def check_badging(text: str) -> None:
     package = re.search(r"^package: name='([^']+)'", text, re.M)
     if not package or package[1] != PACKAGE:
         fail("Unexpected application package.")
-    if not re.search(r"^package: .*versionCode='386214580'(?: |$)", text, re.M):
+    if not re.search(r"^package: .*versionCode='386214581'(?: |$)", text, re.M):
         fail("Unexpected Cabessa Social versionCode.")
     label = re.search(r"^application-label:'([^']*)'", text, re.M)
     if not label or label[1] != LABEL:
@@ -343,6 +363,10 @@ def receipt(args: list[str]) -> None:
         fail("Source files changed during the build, or the source snapshot is missing.")
     patch_report = json.loads((work / "patch-report.json").read_text())
     patches = check_report(patch_report, own_key == "1")
+    branding = json.loads((work / "branding-verification.json").read_text())
+    same_digest(branding["apk_sha256"], sha256(work / "cabessa-social.apk"))
+    if branding.get("passed") is not True:
+        fail("Independent launcher branding must be verified on the signed artifact.")
     result = {
         "schema_version": 1,
         "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -361,6 +385,7 @@ def receipt(args: list[str]) -> None:
         "patch_report_sha256": sha256(work / "patch-report.json"),
         "applied_patches": patches,
         "source_files_sha256": current_source,
+        "launcher_branding": branding,
         "validation": {
             "apk_signature": "passed",
             "expected_signer": "passed",
@@ -378,7 +403,7 @@ def receipt(args: list[str]) -> None:
     else:
         result["input_signer_sha256"] = sorted(signer_digests((work / "base-signature.txt").read_text()))
     (work / "build-receipt.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
-    public_files = ("cabessa-social.apk", "patch-report.json", "release-signature.txt", "release-certificate.der", "build-receipt.json")
+    public_files = ("cabessa-social.apk", "patch-report.json", "release-signature.txt", "release-certificate.der", "build-receipt.json", "branding-verification.json")
     (work / "SHA256SUMS.txt").write_text("".join(f"{sha256(work / name)}  {name}\n" for name in public_files))
 
 

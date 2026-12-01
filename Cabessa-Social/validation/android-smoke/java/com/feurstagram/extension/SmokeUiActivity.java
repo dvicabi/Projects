@@ -18,8 +18,10 @@ public final class SmokeUiActivity extends Activity {
     static Locale processLocale = Locale.ENGLISH;
     static boolean dark;
     static float fontScale = 1f;
+    SmokeNativeBridge.Session session = new SmokeNativeBridge.Session("100");
     android.app.Dialog contentDialog;
     Object contentScreen;
+    android.graphics.drawable.Drawable brandingIcon;
 
     @Override protected void attachBaseContext(Context base) {
         Configuration config = new Configuration(base.getResources().getConfiguration());
@@ -64,6 +66,26 @@ public final class SmokeUiActivity extends Activity {
             root.addView(control,params);
         } else if ("inbox".equals(scene)) {
             root.addView(new StoriesTrayRow.Host(this));
+        } else if ("branding".equals(scene)) {
+            try {
+                brandingIcon = getPackageManager().getApplicationIcon(getPackageName());
+            } catch (android.content.pm.PackageManager.NameNotFoundException error) { throw new IllegalStateException(error); }
+            android.widget.ImageView icon = new android.widget.ImageView(this);
+            icon.setImageDrawable(brandingIcon);
+            icon.setContentDescription("Cabessa Social app icon");
+            LinearLayout.LayoutParams iconParams = new LinearLayout.LayoutParams(Settings.dp(this,96), Settings.dp(this,96));
+            iconParams.gravity = Gravity.CENTER_HORIZONTAL;
+            iconParams.topMargin = Settings.dp(this,48);
+            root.addView(icon,iconParams);
+            TextView name = new TextView(this);
+            name.setText("Cabessa Social");
+            name.setGravity(Gravity.CENTER);
+            name.setTextColor(dark ? Color.WHITE : Color.BLACK);
+            name.setTextSize(18);
+            name.setPadding(0,Settings.dp(this,16),0,0);
+            root.addView(name);
+        } else if ("local-source".equals(scene)) {
+            // The new production tools are launched explicitly only after real focus.
         } else if ("feed".equals(scene)) {
             getWindow().getDecorView().post(this::showContentFixture);
         } else {

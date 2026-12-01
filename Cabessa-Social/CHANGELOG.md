@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.9: guide, independent identity and reviewed local data tools (source only)
+
+- Add a three-page Hebrew/English first-use guide and a reusable Settings entry. Capture actual foreground native ownership; separate Later/Complete durable decisions with failed-commit rollback.
+- Add a Cabessa C launcher mark with adaptive and monochrome variants. Assign application and every launcher alias explicit Cabessa icons; verify compiled references and emitted geometry.
+- Export only the current account's Feed/Story hide choices in a strict versioned JSON schema. Bound input to 2 MiB and 10,000 rules per channel; reject unknown, duplicate, malformed or noncanonical data.
+- Review the union of previous and incoming account IDs, including restored visibility, renames and differing channel labels. Replace both maps only after explicit confirmation and exact account/session/baseline checks; preserve rollback and quarantine.
+- Add voluntary local diagnostic previews and saves with an allowlist of version, storage states and counts. Exclude personal identifiers, credentials, content, URLs and raw logs; no automatic upload.
+- Handle file picking/results in one non-exported Activity with an in-memory one-use handoff. Bind clicks to their current page, revoke stale sessions/results, keep provider I/O bounded and off-main, and disclose partial saves after interruption.
+- Add source regressions, strict manifest/branding gates and synthetic Android guide/document/UI scenarios. Runtime and exact-base outcomes are recorded separately after verification.
+- Android versionCode 386214581. Signed beta and live owner-device acceptance remain separate; latest signed APK is 0.1.6.
+
 ## 0.1.8.4: compact content controls and owned secondary dialogs (source only)
 
 - Put search, Following/Hidden tabs and account choices before optional content explanations; keep partial/error/storage/filter notices visible outside the collapsed options panel. Preserve all three Feed/Story/Both controls,48dp targets and account-local persistence.

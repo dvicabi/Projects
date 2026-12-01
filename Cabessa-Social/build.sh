@@ -212,6 +212,7 @@ printf 'Signing with the configured release key.\n'
 "$AAPT2" dump badging "$WORK/cabessa-social.apk" > "$WORK/release-badging.txt"
 "$AAPT2" dump xmltree --file AndroidManifest.xml "$WORK/cabessa-social.apk" > "$WORK/release-manifest.txt"
 python3 "$CHECKER" check-player "$WORK/cabessa-social.apk" "$WORK/release-manifest.txt"
+python3 "$DIR/scripts/verify_branding.py" "$WORK/cabessa-social.apk" --aapt2 "$AAPT2" --output "$WORK/branding-verification.json"
 python3 "$CHECKER" verify-release "$WORK/cabessa-social.apk" \
     "$WORK/release-signature.txt" "$WORK/release-badging.txt" "$SIGNER_SHA"
 python3 "$CHECKER" receipt "$DIR" "$WORK" "$INPUT_APK" "$INPUT_SHA" "$BASE_SHA" \
@@ -222,6 +223,7 @@ cp "$WORK/patch-report.json" "$DIR/dist/patch-report.json"
 cp "$WORK/release-signature.txt" "$DIR/dist/release-signature.txt"
 cp "$WORK/release-certificate.der" "$DIR/dist/release-certificate.der"
 cp "$WORK/build-receipt.json" "$DIR/dist/build-receipt.json"
+cp "$WORK/branding-verification.json" "$DIR/dist/branding-verification.json"
 cp "$WORK/SHA256SUMS.txt" "$DIR/dist/SHA256SUMS.txt"
 mv "$WORK/cabessa-social.apk" "$DIR/dist/cabessa-social.apk"
 printf 'Verified build: %s\n' "$DIR/dist/cabessa-social.apk"

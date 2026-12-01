@@ -45,7 +45,7 @@ if result.get('status') != 'passed' or len(result.get('framework_checks', [])) <
 PY
 }
 MAIN_PASSED=0
-if [ "$MAIN_COLLECTED" -eq 1 ] && validate_result "$OUT/device-results/smoke-result.json" 14 && [ "$RUN_STATUS" -eq 0 ]; then
+if [ "$MAIN_COLLECTED" -eq 1 ] && validate_result "$OUT/device-results/smoke-result.json" 23 && [ "$RUN_STATUS" -eq 0 ]; then
     MAIN_PASSED=1
 else
     RUN_STATUS=1

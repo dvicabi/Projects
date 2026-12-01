@@ -12,6 +12,7 @@ import java.util.Set;
 /** Explicit local choices, keyed by authenticated account and stable author ID. */
 final class ScopedContentMutes {
     enum Target { FEED, STORY, BOTH }
+    enum ReplaceResult { APPLIED, UNCHANGED, STALE, INVALID, STORAGE_FAILED, RESTART_REQUIRED }
     // Retain the exact existing feed store/key. Upgrading never hides Stories by implication.
     private static final String PREFS = "cabessa_feed_exclusions_v2";
     private static final int MAX_RULES = 10000;
@@ -30,9 +31,11 @@ final class ScopedContentMutes {
 
     static final class Snapshot {
         final boolean valid;
+        final String owner;
         final Map<String,String> feed, stories;
-        Snapshot(boolean valid, Map<String,String> feed, Map<String,String> stories) {
+        private Snapshot(boolean valid, String owner, Map<String,String> feed, Map<String,String> stories) {
             this.valid = valid;
+            this.owner = owner;
             this.feed = Collections.unmodifiableMap(new LinkedHashMap<>(feed));
             this.stories = Collections.unmodifiableMap(new LinkedHashMap<>(stories));
         }
@@ -46,7 +49,7 @@ final class ScopedContentMutes {
 
     private ScopedContentMutes() {}
     private static Snapshot invalid() {
-        return new Snapshot(false, Collections.emptyMap(), Collections.emptyMap());
+        return new Snapshot(false, null, Collections.emptyMap(), Collections.emptyMap());
     }
     private static SharedPreferences prefs(Context supplied) {
         Context context = supplied != null ? supplied : Config.getAppContext();
@@ -78,7 +81,7 @@ final class ScopedContentMutes {
         try {
             SharedPreferences p = prefs(context);
             return p == null ? invalid()
-                : new Snapshot(true, read(p, "hidden_" + owner), read(p, "story_hidden_" + owner));
+                : new Snapshot(true, owner, read(p, "hidden_" + owner), read(p, "story_hidden_" + owner));
         } catch (RuntimeException ignored) { storyPolicies.remove(owner); feedPolicies.remove(owner); return invalid(); }
     }
     static synchronized boolean restartRequired(String owner) { return uncertainOwners.contains(owner); }
@@ -154,39 +157,80 @@ final class ScopedContentMutes {
         String normalizedName = FeedMuteRules.name(name);
         if (FeedMuteRules.id(owner) == null || FeedMuteRules.id(id) == null || target == null
                 || (hide && normalizedName == null) || uncertainOwners.contains(owner)) return false;
-        SharedPreferences p = null;
-        Map<String,String> previousFeed = null, previousStories = null;
-        boolean attempted = false;
         try {
-            p = prefs(context);
+            SharedPreferences p = prefs(context);
             if (p == null) return false;
             // Read both before making an editor. A failed read must never overwrite saved choices.
-            previousFeed = read(p, "hidden_" + owner);
-            previousStories = read(p, "story_hidden_" + owner);
+            Map<String,String> previousFeed = read(p, "hidden_" + owner);
+            Map<String,String> previousStories = read(p, "story_hidden_" + owner);
             Map<String,String> feed = new LinkedHashMap<>(previousFeed);
             Map<String,String> stories = new LinkedHashMap<>(previousStories);
             if (target != Target.STORY && !change(feed, id, normalizedName, hide)) return false;
             if (target != Target.FEED && !change(stories, id, normalizedName, hide)) return false;
-            if (feed.equals(previousFeed) && stories.equals(previousStories)) return true;
-            // BOTH is derived, never a third stored flag. Both maps share one transaction.
-            attempted = true;
-            storyPolicies.remove(owner);
-            feedPolicies.remove(owner);
-            if (write(p, owner, feed, stories)) return true;
-        } catch (RuntimeException ignored) { /* rollback below if commit may have changed memory */ }
-        if (attempted) {
-            // Android commit(false) can still update the in-process preference map.
-            // Restore both prior maps; if that cannot be confirmed, require a process restart.
-            uncertainOwners.add(owner);
-            confirmedFeedBeforeFailure.put(owner, Collections.unmodifiableMap(new LinkedHashMap<>(previousFeed)));
-            try {
-                if (write(p, owner, previousFeed, previousStories)) {
-                    uncertainOwners.remove(owner);
-                    confirmedFeedBeforeFailure.remove(owner);
-                }
-            } catch (RuntimeException ignored) { /* keep this owner's selections unavailable */ }
+            ReplaceResult result = commitMaps(p, owner, previousFeed, previousStories, feed, stories);
+            return result == ReplaceResult.APPLIED || result == ReplaceResult.UNCHANGED;
+        } catch (RuntimeException ignored) { return false; }
+    }
+
+    /**
+     * Replace only this owner's two maps after a reviewed snapshot. The session
+     * is checked by the owning UI immediately before this synchronous operation.
+     * Comparison and both-key commit share this store's lock with individual edits.
+     */
+    static synchronized ReplaceResult replace(Context context, String owner, Snapshot expected,
+                                              Map<String,String> feed, Map<String,String> stories) {
+        if (FeedMuteRules.id(owner) == null || expected == null || !expected.valid
+                || !owner.equals(expected.owner) || !validReplacement(feed) || !validReplacement(stories))
+            return ReplaceResult.INVALID;
+        if (uncertainOwners.contains(owner)) return ReplaceResult.RESTART_REQUIRED;
+        try {
+            SharedPreferences p = prefs(context);
+            if (p == null) return ReplaceResult.STORAGE_FAILED;
+            Map<String,String> previousFeed = read(p, "hidden_" + owner);
+            Map<String,String> previousStories = read(p, "story_hidden_" + owner);
+            if (!previousFeed.equals(expected.feed) || !previousStories.equals(expected.stories))
+                return ReplaceResult.STALE;
+            // Copy before the editor exists; a caller cannot mutate a map while
+            // the transaction is committing or its rollback is being verified.
+            Map<String,String> nextFeed = new LinkedHashMap<>(feed);
+            Map<String,String> nextStories = new LinkedHashMap<>(stories);
+            if (!validReplacement(nextFeed) || !validReplacement(nextStories)) return ReplaceResult.INVALID;
+            return commitMaps(p, owner, previousFeed, previousStories, nextFeed, nextStories);
+        } catch (RuntimeException ignored) { return ReplaceResult.STORAGE_FAILED; }
+    }
+
+    private static boolean validReplacement(Map<String,String> values) {
+        if (values == null || values.size() > MAX_RULES) return false;
+        for (Map.Entry<String,String> entry : values.entrySet()) {
+            String id = entry.getKey(), name = entry.getValue();
+            if (FeedMuteRules.id(id) == null || name == null || !name.equals(FeedMuteRules.name(name)))
+                return false;
         }
-        return false;
+        return true;
+    }
+
+    private static ReplaceResult commitMaps(SharedPreferences p, String owner,
+                                            Map<String,String> previousFeed, Map<String,String> previousStories,
+                                            Map<String,String> feed, Map<String,String> stories) {
+        if (feed.equals(previousFeed) && stories.equals(previousStories)) return ReplaceResult.UNCHANGED;
+        // BOTH is derived, never a third stored flag. Both maps share one transaction.
+        storyPolicies.remove(owner);
+        feedPolicies.remove(owner);
+        try {
+            if (write(p, owner, feed, stories)) return ReplaceResult.APPLIED;
+        } catch (RuntimeException ignored) { /* a thrown commit can also have changed memory */ }
+        // Android commit(false) can still update the in-process preference map.
+        // Restore both prior maps; if that cannot be confirmed, require a process restart.
+        uncertainOwners.add(owner);
+        confirmedFeedBeforeFailure.put(owner, Collections.unmodifiableMap(new LinkedHashMap<>(previousFeed)));
+        try {
+            if (write(p, owner, previousFeed, previousStories)) {
+                uncertainOwners.remove(owner);
+                confirmedFeedBeforeFailure.remove(owner);
+                return ReplaceResult.STORAGE_FAILED;
+            }
+        } catch (RuntimeException ignored) { /* keep this owner's selections unavailable */ }
+        return ReplaceResult.RESTART_REQUIRED;
     }
     private static boolean change(Map<String,String> values, String id, String name, boolean hide) {
         if (hide) {
