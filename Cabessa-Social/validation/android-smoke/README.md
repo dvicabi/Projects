@@ -106,6 +106,14 @@ on the user's device.
 
 ## Outputs
 
+Results are written to the test app's private `files/smoke-results` directory
+and extracted with `adb exec-out run-as com.dvircab.social.smoke`. This package
+alone is debuggable; production release flags are unchanged. An unavailable
+emulated external storage volume cannot prevent result creation. Installation
+uses `--no-incremental` to avoid the optional incremental-install transport.
+The extractor limits tar members with Python's `data` filter. No private data
+from another application is read.
+
 - `build/android-smoke/device-results/smoke-result.json`: framework results.
 - `build/android-smoke/device-results/*.png`: production Views rendered inside
   the explicitly labeled test shell, plus player and error screens.

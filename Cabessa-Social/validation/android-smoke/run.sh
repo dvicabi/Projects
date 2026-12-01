@@ -5,6 +5,18 @@ SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Set ANDROID_HOME}}"
 ADB="$SDK_ROOT/platform-tools/adb"
 OUT="$TASK_ROOT/build/android-smoke"
 TIMEOUT_SCALE="${CABESSA_SMOKE_TIMEOUT_SCALE:-1}"
+collect_results() {
+    local destination="$1"
+    mkdir -p "$destination"
+    # Only the disposable debuggable test package is accessible to run-as.
+    # This does not read or change any real Instagram/Cabessa installation.
+    "$ADB" exec-out run-as com.dvircab.social.smoke tar -C files/smoke-results -cf - . > "$destination.tar" || return 1
+    python3 - "$destination.tar" "$destination" <<'PY'
+import sys, tarfile
+with tarfile.open(sys.argv[1]) as archive:
+    archive.extractall(sys.argv[2], filter="data")
+PY
+}
 python3 "$TASK_ROOT/validation/android-smoke/build.py"
 "$ADB" wait-for-device
 "$ADB" shell settings put global window_animation_scale 0
@@ -14,7 +26,7 @@ python3 "$TASK_ROOT/validation/android-smoke/build.py"
 "$ADB" shell wm dismiss-keyguard
 # Each build uses a disposable test key; remove only the isolated test package.
 "$ADB" uninstall com.dvircab.social.smoke >/dev/null 2>&1 || true
-"$ADB" install -r "$OUT/cabessa-framework-smoke.apk"
+"$ADB" install --no-incremental -r "$OUT/cabessa-framework-smoke.apk"
 "$ADB" shell pm clear com.dvircab.social.smoke
 set +e
 "$ADB" shell am instrument -w -e timeoutScale "$TIMEOUT_SCALE" \
@@ -22,7 +34,7 @@ set +e
 RUN_STATUS=$?
 set -e
 cat "$OUT/instrumentation.txt"
-"$ADB" pull /sdcard/Android/data/com.dvircab.social.smoke/files "$OUT/device-results" || true
+collect_results "$OUT/device-results" || true
 "$ADB" logcat -d -s AndroidRuntime:E > "$OUT/android-crashes.txt"
 "$ADB" logcat -d -v threadtime -s MediaPlayer:V MediaPlayerNative:V NuPlayer:V GenericSource:V CCodec:V Codec2Client:V AndroidRuntime:E > "$OUT/media-logcat.txt"
 validate_result() {
@@ -53,7 +65,7 @@ if [ "$MAIN_PASSED" -eq 0 ]; then
         RUN_STATUS=1
     fi
     cat "$OUT/ui-recovery.txt"
-    "$ADB" pull /sdcard/Android/data/com.dvircab.social.smoke/files "$OUT/recovery-results" || true
+    collect_results "$OUT/recovery-results" || true
     if ! validate_result "$OUT/recovery-results/smoke-result-ui.json" 0; then RUN_STATUS=1; fi
 fi
 
@@ -66,6 +78,6 @@ if ! "$ADB" shell am instrument -w -e screenshotsOnly true -e suffix narrow -e l
     RUN_STATUS=1
 fi
 cat "$OUT/narrow-render.txt"
-"$ADB" pull /sdcard/Android/data/com.dvircab.social.smoke/files "$OUT/narrow-results" || true
+collect_results "$OUT/narrow-results" || true
 if ! validate_result "$OUT/narrow-results/smoke-result-narrow.json" 0; then RUN_STATUS=1; fi
 exit "$RUN_STATUS"

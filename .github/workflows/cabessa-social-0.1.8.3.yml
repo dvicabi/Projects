@@ -69,6 +69,10 @@ jobs:
           unzip -q tools/gradle-9.5.0-bin.zip -d tools
           python3 scripts/build_bundle.py --check
           python3 scripts/build_bundle.py
+      - name: Compile the synthetic Android harness (no installation)
+        run: |
+          set -euo pipefail
+          python3 validation/android-smoke/build.py
       - name: Preserve verified compiled patch bundle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

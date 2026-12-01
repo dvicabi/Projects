@@ -46,11 +46,13 @@ public final class SmokeInstrumentation extends Instrumentation {
         JSONObject result = new JSONObject();
         int exit = Activity.RESULT_CANCELED;
         try {
-            output = getTargetContext().getExternalFilesDir(null);
-            if (output == null || (!output.isDirectory() && !output.mkdirs())) throw new IllegalStateException("No test output directory");
             suffix = options.getString("suffix", "");
             timeoutScale = Integer.parseInt(options.getString("timeoutScale", "1"));
             require(timeoutScale >= 1 && timeoutScale <= 8, "timeoutScale must be1..8");
+            // An unavailable emulated external volume must not prevent tests.
+            // The runner extracts only this debuggable synthetic app's results.
+            output = new File(getTargetContext().getFilesDir(),"smoke-results");
+            if (!output.isDirectory() && !output.mkdirs()) throw new IllegalStateException("No private test output directory");
             boolean screenshotsOnly = "true".equals(options.getString("screenshotsOnly"));
             // Secure actual UI evidence before timing-sensitive media checks on
             // software-only emulators. The same assertions still determine pass/fail.
@@ -68,6 +70,7 @@ public final class SmokeInstrumentation extends Instrumentation {
         try {
             result.put("framework_checks", new JSONArray(checks));
             result.put("timeout_scale", timeoutScale);
+            result.put("result_storage", "test-app-private-files/smoke-results");
             result.put("fixture_duration_seconds", 60);
             result.put("screenshots", new JSONArray(screenshots));
             result.put("scope", "Actual Android Activity/MediaPlayer with synthetic caller and local fixtures; not real Instagram Story integration");
