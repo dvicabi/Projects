@@ -130,6 +130,10 @@ public final class Settings {
                     label(activity, "Hide feed posts, Stories, or both for each account you follow.", "בחר ממי להסתיר פוסטים בפיד, סטורי או את שניהם."));
             mutes.setOnClickListener(v -> FeedMuteSettings.show(activity));
             addChevron(mutes);
+            LinearLayout relationships = makeRow(activity, feed, label(activity, "Manage followers", "ניהול עוקבים"),
+                    label(activity, "Compare followers and following; recheck and open an account.", "השוואת עוקבים ונעקבים, בדיקה חוזרת ומעבר לפרופיל."));
+            relationships.setOnClickListener(v -> {dialog.dismiss(); FollowerManagement.show(activity);});
+            addChevron(relationships);
             sealGroup(activity, feed);
 
             LinearLayout local = addSection(activity, page.content, label(activity, "Local tools", "כלים מקומיים"));

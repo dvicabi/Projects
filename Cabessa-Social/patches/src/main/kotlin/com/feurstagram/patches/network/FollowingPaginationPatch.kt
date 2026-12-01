@@ -35,7 +35,7 @@ private const val STRING="Ljava/lang/String;"
 private const val BOOLEAN="Ljava/lang/Boolean;"
 private const val LIST="Ljava/util/List;"
 
-/** Unfiltered own-following requests and explicit nullable native page metadata. */
+/** Unfiltered own following/follower requests and explicit nullable native page metadata. */
 @Suppress("unused")
 val followingPaginationPatch=bytecodePatch(
     name="Verified following directory pagination",
@@ -69,6 +69,16 @@ val followingPaginationPatch=bytecodePatch(
         val route=method("Lcom/instagram/profile/notificationsettings/SubscriptionManagementRepository;","B6y",listOf(STRING,STRING),"LX/02DN;")
         anchors(route,"friendships/%s/following/","subscription_notification_management_page")
         if(!calls(route,API,"A00",apiArgs,"LX/02DN;"))throw PatchException("Following own-account route changed")
+        // Both native list surfaces use the same request serializer. The follower
+        // route is independently anchored in the frozen native APK. This is not
+        // a guarantee of live server availability or a complete account snapshot.
+        val followersRoute=mutableClassDefBy("LX/0INI;").methods.singleOrNull {
+            it.name=="B6y" && it.params==listOf(STRING,STRING) && it.returnType=="LX/02DN;"
+        } ?: throw PatchException("Native followers route changed")
+        anchors(followersRoute,"friendships/%s/followers/","reel_viewer_settings_page")
+        val followerFactory=method(API,"A04",listOf(SESSION,STRING,STRING,STRING),REQUEST)
+        if(!calls(followersRoute,API,"A04",followerFactory.params,REQUEST)||
+            !calls(followerFactory,API,"A05",serialized.params,REQUEST))throw PatchException("Native followers request factory changed")
         // Verify that the native wire writes query from A05 p2 and max_id from p4.
         fun serializedArgument(wire:String,parameterRegister:Int) {
             val code=serialized.instructions.toList()
@@ -188,7 +198,15 @@ val followingPaginationPatch=bytecodePatch(
                 move-object v0, p0
                 move-object v1, p1
                 const/4 v2, 0x0
+                const-string v3, "/followers/"
+                invoke-virtual { p1, v3 }, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+                move-result v3
+                if-eqz v3, :following_source
+                const-string v3, "reel_viewer_settings_page"
+                goto :source_ready
+                :following_source
                 const-string v3, "subscription_notification_management_page"
+                :source_ready
                 move-object v4, p2
                 invoke-static/range { v0 .. v4 }, $API->A00($SESSION$STRING$STRING$STRING$STRING)LX/02DN;
                 move-result-object v0

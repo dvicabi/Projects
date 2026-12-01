@@ -11,6 +11,7 @@ import java.util.*;
 final class FollowingAccountLoader implements Application.ActivityLifecycleCallbacks {
     private final Activity activity;
     private final Object session;
+    private final boolean followers;
     final String owner;
     final FollowingDirectory directory=new FollowingDirectory();
     private final Handler main=new Handler(Looper.getMainLooper());
@@ -22,8 +23,9 @@ final class FollowingAccountLoader implements Application.ActivityLifecycleCallb
     private long ticket;
     private final Runnable nextPage=this::request;
     private Runnable timeout;
-    FollowingAccountLoader(Activity activity,Runnable changed){
-        this.activity=activity;this.changed=changed;
+    FollowingAccountLoader(Activity activity,Runnable changed){this(activity,changed,false);}
+    FollowingAccountLoader(Activity activity,Runnable changed,boolean followers){
+        this.activity=activity;this.changed=changed;this.followers=followers;
         Object nativeSession=null; String id=null;
         try{nativeSession=FollowingNative.session(activity);id=FeedMuteRules.id(FollowingNative.owner(nativeSession));}
         catch(RuntimeException|LinkageError ignored){}
@@ -68,7 +70,7 @@ final class FollowingAccountLoader implements Application.ActivityLifecycleCallb
         main.postDelayed(timeout,20000);
         try {
             // Only the current authenticated account, no search query, no mutation.
-            pending=FollowingNative.fetch(session,"friendships/"+owner+"/following/",requestedCursor,new FollowingCallback(this,id));
+            pending=FollowingNative.fetch(session,"friendships/"+owner+(followers?"/followers/":"/following/"),requestedCursor,new FollowingCallback(this,id));
             if(pending==null)fail("native_unavailable");
         } catch(RuntimeException|LinkageError error){fail("native_unavailable");}
     }

@@ -31,7 +31,7 @@ public final class FollowingPageNative {
     /** The bridge may only request the signed-in owner's unfiltered directory. */
     public static boolean requestAllowed(String owner,String path,String cursor){
         String id=FeedMuteRules.id(owner);
-        return id!=null&&("friendships/"+id+"/following/").equals(path)
+        return id!=null&&(("friendships/"+id+"/following/").equals(path)||("friendships/"+id+"/followers/").equals(path))
                 &&(cursor==null||validCursor(cursor));
     }
 }
