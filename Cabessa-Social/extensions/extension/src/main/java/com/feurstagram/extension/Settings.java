@@ -143,6 +143,10 @@ public final class Settings {
                             "סקירת דוח עם פרטי גרסה, מצב אחסון וספירות."));
             diagnostics.setOnClickListener(v -> LocalDataActivity.start(activity, v, LocalDataActivity.DIAGNOSTICS));
             addChevron(diagnostics);
+            LinearLayout exits = makeRow(activity, local, label(activity, "Recent process exits", "קריסות אחרונות"),
+                    label(activity, "Review Android exit reasons locally. No data is sent.", "בדיקת סיבות יציאה של Android בטלפון. לא נשלח מידע."));
+            exits.setOnClickListener(v -> CrashExitReport.show(activity, dialog));
+            addChevron(exits);
             sealGroup(activity, local);
 
             LinearLayout about = addSection(activity, page.content, label(activity, "About", "אודות"));
