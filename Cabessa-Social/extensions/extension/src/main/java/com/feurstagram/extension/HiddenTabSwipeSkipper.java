@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 
 import java.lang.reflect.Method;
+import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -79,16 +80,16 @@ public final class HiddenTabSwipeSkipper {
     /** Global-layout listener that locates the pager, hooks it, and detaches. */
     private static final class InstallWatcher
             implements ViewTreeObserver.OnGlobalLayoutListener {
-        private ViewGroup root;
+        private WeakReference<ViewGroup> root;
 
         InstallWatcher(ViewGroup root) {
-            this.root = root;
+            this.root = new WeakReference<>(root);
         }
 
         @Override
         public void onGlobalLayout() {
-            ViewGroup r = root;
-            if (r == null) return;
+            ViewGroup r = root.get();
+            if (r == null||!r.isAttachedToWindow()) return;
             Context context = r.getContext();
             if (context == null) return;
 
@@ -101,17 +102,14 @@ public final class HiddenTabSwipeSkipper {
             ViewGroup tabBar = Hiders.tabBar(r);
             if (tabBar == null || tabBar.getChildCount() == 0) return; // keep waiting for the bar
 
-            if (attach(pager, tabBar)) {
-                detach();
-            }
+            attach(pager, tabBar);
         }
 
         private void detach() {
-            ViewGroup r = root;
-            if (r != null) {
+            ViewGroup r = root.get();
+            if (r != null&&r.getViewTreeObserver().isAlive())
                 r.getViewTreeObserver().removeOnGlobalLayoutListener(this);
-                root = null;
-            }
+            root.clear();
         }
     }
 
@@ -143,182 +141,133 @@ public final class HiddenTabSwipeSkipper {
      * Fires on every scroll in the pager's window. When a swipe settles on a tab
      * that is hidden, jumps to the nearest visible one.
      */
-    private static final class Skipper implements ViewTreeObserver.OnScrollChangedListener {
+    private static final class Skipper implements ViewTreeObserver.OnScrollChangedListener, View.OnAttachStateChangeListener {
         private final View pager;
-        private final ViewGroup tabBar;
+        private final WeakReference<ViewGroup> tabBar;
         private final Method getScrollState;
         private final Method setCurrentItem;
-
-        /** Index of the last reachable tab we settled on, to infer swipe direction. */
-        private int previous = -1;
-        /** Set while a jump is in flight, so it is only issued once. */
-        private boolean jumping;
-
-        Skipper(View pager, ViewGroup tabBar, Method getScrollState, Method setCurrentItem) {
-            this.pager = pager;
-            this.tabBar = tabBar;
-            this.getScrollState = getScrollState;
-            this.setCurrentItem = setCurrentItem;
+        private final ViewTreeObserver observer;
+        private int previous=-1;
+        private boolean closed;
+        private Jump jump;
+        private final Runnable recheck=this::evaluate;
+        private Runnable scheduled;
+        private static final class Jump {
+            final ViewGroup bar;
+            final View from,to;
+            final int index;
+            Jump(ViewGroup bar,View from,View to,int index){this.bar=bar;this.from=from;this.to=to;this.index=index;}
         }
 
-        /**
-         * Since Instagram 456 the bar marks the new tab only after the pager's last
-         * scroll callback, so a swipe onto a hidden page fires no event that sees
-         * it. The same check runs once more when the scrolling has gone quiet.
-         */
-        private final Runnable recheck = this::evaluate;
-
-        /**
-         * The bar on screen now. Instagram 456 swaps the tab bar for a new instance
-         * after the first one is laid out, so the one seen at install time can be
-         * stale: it would never mark the live tab.
-         */
-        private ViewGroup bar() {
-            ViewGroup live = Hiders.tabBar(pager);
-            return live != null && live.getChildCount() > 0 ? live : tabBar;
+        Skipper(View pager,ViewGroup tabBar,Method getScrollState,Method setCurrentItem){
+            this.pager=pager;this.tabBar=new WeakReference<>(tabBar);
+            this.getScrollState=getScrollState;this.setCurrentItem=setCurrentItem;
+            observer=pager.getViewTreeObserver();pager.addOnAttachStateChangeListener(this);
         }
-
-        @Override
-        public void onScrollChanged() {
+        private ViewGroup bar(){
+            if(closed||!pager.isAttachedToWindow())return null;
+            ViewGroup live=Hiders.tabBar(pager),candidate=live!=null&&live.getChildCount()>0?live:tabBar.get();
+            return candidate!=null&&candidate.isAttachedToWindow()&&candidate.getRootView()==pager.getRootView()
+                    ?candidate:null;
+        }
+        @Override public void onScrollChanged(){
+            if(closed||!pager.isAttachedToWindow()){cancelJump();return;}
             pager.removeCallbacks(recheck);
-            pager.postDelayed(recheck, QUIET_RECHECK_MS);
+            pager.postDelayed(recheck,QUIET_RECHECK_MS);
             evaluate();
         }
-
-        private void evaluate() {
-            int current = selectedIndex();
-            if (current < 0) return; // no tab marked live: nothing to reason about
-
-            if (isReachable(bar().getChildAt(current))) {
-                // On a tab that is really on the bar: remember it and stand down.
-                previous = current;
-                jumping = false;
-                return;
-            }
-
-            if (jumping) return; // already re-aimed
-            // While the finger is down the page still follows it; re-aiming now
-            // would fight the drag. The release fires another scroll event.
-            if (scrollState() == STATE_DRAGGING) return;
-
-            int direction = previous <= current ? 1 : -1;
-            int target = nearestReachable(current, direction);
-            if (target < 0) target = nearestReachable(current, -direction);
-            if (target < 0) return;
-
-            jumping = true;
-            retarget(target);
+        private void evaluate(){
+            try{
+                ViewGroup live=bar();if(live==null){cancelJump();return;}
+                int current=selectedIndex(live);
+                if(current<0){cancelJump();return;}
+                View from=live.getChildAt(current);
+                if(isReachable(from)){previous=current;cancelJump();return;}
+                if(jump!=null){if(!valid(jump))cancelJump();else return;}
+                int state=scrollState();if(state<0||state==STATE_DRAGGING)return;
+                int direction=previous<=current?1:-1;
+                int target=nearestReachable(live,current,direction);
+                if(target<0)target=nearestReachable(live,current,-direction);
+                if(target<0)return;
+                Jump next=new Jump(live,from,live.getChildAt(target),target);
+                jump=next;schedule(next,0,()->retarget(next));
+            }catch(RuntimeException|LinkageError ignored){cancelJump();}
         }
-
-        /**
-         * Extend the in-flight swipe to {@code target} instead of letting it land
-         * on the hidden page. Posted rather than called inline so the pager isn't
-         * re-entered from inside its own scroll dispatch — one frame later is still
-         * inside the settle animation, which is what makes the motion continuous.
-         */
-        private void retarget(final int target) {
-            pager.post(new Runnable() {
-                @Override
-                public void run() {
-                    if (setCurrentItem == null) {
-                        clickWhenSettled(target, 0);
-                        return;
-                    }
-                    try {
-                        setCurrentItem.invoke(pager, target);
-                    } catch (Throwable ignored) {
-                        clickWhenSettled(target, 0);
-                        return;
-                    }
-                    verify(target);
+        private boolean valid(Jump expected){
+            if(closed||jump!=expected||bar()!=expected.bar)return false;
+            if(expected.index<0||expected.index>=expected.bar.getChildCount()
+                    ||expected.bar.getChildAt(expected.index)!=expected.to||!isReachable(expected.to))return false;
+            int selected=selectedIndex(expected.bar);
+            return selected>=0&&expected.bar.getChildAt(selected)==expected.from&&!isReachable(expected.from);
+        }
+        private void cancelJump(){
+            jump=null;
+            if(scheduled!=null)pager.removeCallbacks(scheduled);
+            scheduled=null;
+        }
+        private void schedule(Jump expected,long delay,Runnable operation){
+            if(scheduled!=null)pager.removeCallbacks(scheduled);
+            scheduled=()->{
+                scheduled=null;
+                try{
+                    if(!valid(expected)){if(jump==expected)cancelJump();return;}
+                    operation.run();
+                }catch(RuntimeException|LinkageError ignored){if(jump==expected)cancelJump();}
+            };
+            if(!pager.postDelayed(scheduled,delay))cancelJump();
+        }
+        private void retarget(Jump expected){
+            if(scrollState()==STATE_DRAGGING){cancelJump();return;}
+            if(setCurrentItem==null){clickWhenSettled(expected,0);return;}
+            try{setCurrentItem.invoke(pager,expected.index);}
+            catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){clickWhenSettled(expected,0);return;}
+            schedule(expected,VERIFY_DELAY_MS,()->clickWhenSettled(expected,0));
+        }
+        private void clickWhenSettled(Jump expected,int attempt){
+            schedule(expected,SETTLE_POLL_MS,()->{
+                int state=scrollState();
+                if(state<0||state==STATE_DRAGGING){cancelJump();return;}
+                if(state!=STATE_IDLE){
+                    if(attempt>=MAX_SETTLE_POLLS)cancelJump();
+                    else clickWhenSettled(expected,attempt+1);
+                    return;
                 }
+                // Validate again after any delayed work. Click the exact same view,
+                // never whichever item happens to occupy the previous index.
+                if(!valid(expected)){cancelJump();return;}
+                cancelJump();expected.to.performClick();
             });
         }
-
-        /**
-         * If re-aiming didn't take (an Instagram build whose pager ignores it), fall
-         * back to the blunt route: wait for rest, then click the destination tab.
-         */
-        private void verify(final int target) {
-            pager.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    // Landed somewhere reachable in the meantime (here, or because
-                    // the user swiped again): this jump is no longer ours to force.
-                    if (!jumping) return;
-                    if (selectedIndex() == target) return;
-                    clickWhenSettled(target, 0);
-                }
-            }, VERIFY_DELAY_MS);
-        }
-
-        /**
-         * Click the destination tab once the pager stops moving. Waiting matters:
-         * a tab clicked mid-flight is undone when the animation lands on its
-         * original destination.
-         */
-        private void clickWhenSettled(final int target, final int attempt) {
-            pager.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if (!jumping) return; // stood down; see verify()
-                    if (scrollState() != STATE_IDLE && attempt < MAX_SETTLE_POLLS) {
-                        clickWhenSettled(target, attempt + 1);
-                        return;
-                    }
-                    if (selectedIndex() == target) return; // got there on its own
-                    View destination = bar().getChildAt(target);
-                    if (destination == null) {
-                        jumping = false;
-                        return;
-                    }
-                    destination.performClick();
-                }
-            }, SETTLE_POLL_MS);
-        }
-
-        /** Index of the tab the bar marks as live, or -1. */
-        private int selectedIndex() {
-            for (int i = 0; i < bar().getChildCount(); i++) {
-                if (bar().getChildAt(i).isSelected()) return i;
+        private int selectedIndex(ViewGroup bar){
+            for(int i=0;i<bar.getChildCount();i++){
+                View child=bar.getChildAt(i);
+                if(child!=null&&child.isSelected())return i;
             }
             return -1;
         }
-
-        /** Index of the first reachable tab from {@code from} walking in {@code direction}. */
-        private int nearestReachable(int from, int direction) {
-            for (int i = from + direction; i >= 0 && i < bar().getChildCount(); i += direction) {
-                if (isReachable(bar().getChildAt(i))) return i;
-            }
+        private int nearestReachable(ViewGroup bar,int from,int direction){
+            for(int i=from+direction;i>=0&&i<bar.getChildCount();i+=direction)
+                if(isReachable(bar.getChildAt(i)))return i;
             return -1;
         }
-
-        /**
-         * Whether a tab is somewhere the user may land. Hidden tabs are out, and
-         * so is Create: it opens the camera rather than a page, so jumping onto it
-         * would swap a hidden surface for a full-screen composer.
-         */
-        private boolean isReachable(View tab) {
-            if (tab == null || tab.getVisibility() != View.VISIBLE) return false;
-            return !"creation_tab".equals(entryName(tab));
+        private boolean isReachable(View tab){
+            if(tab==null||tab.getVisibility()!=View.VISIBLE||!tab.isEnabled())return false;
+            int id=tab.getId();
+            try{return id!=View.NO_ID&&!"creation_tab".equals(tab.getResources().getResourceEntryName(id));}
+            catch(RuntimeException|LinkageError ignored){return false;}
         }
-
-        private String entryName(View view) {
-            int id = view.getId();
-            if (id == View.NO_ID) return null;
-            try {
-                return view.getResources().getResourceEntryName(id);
-            } catch (Throwable ignored) {
-                return null;
-            }
+        private int scrollState(){
+            try{
+                Object result=getScrollState.invoke(pager);
+                return result instanceof Integer?(Integer)result:-1;
+            }catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){return -1;}
         }
-
-        private int scrollState() {
-            try {
-                return (Integer) getScrollState.invoke(pager);
-            } catch (Throwable ignored) {
-                return STATE_IDLE;
-            }
+        @Override public void onViewAttachedToWindow(View view){}
+        @Override public void onViewDetachedFromWindow(View view){
+            if(closed)return;
+            closed=true;cancelJump();pager.removeCallbacks(recheck);
+            if(observer.isAlive())observer.removeOnScrollChangedListener(this);
+            pager.removeOnAttachStateChangeListener(this);INSTALLED.remove(pager);
         }
     }
 }
