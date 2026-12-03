@@ -4,8 +4,11 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.content.Intent;
+import android.content.Context;
 import android.net.Uri;
 import android.os.SystemClock;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
@@ -19,6 +22,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.text.DateFormat;
+import java.util.Date;
 
 /** A user-initiated, account-local read-only comparison. All account mutations remain native. */
 final class FollowerManagement {
@@ -47,6 +52,12 @@ final class FollowerManagement {
         final TextView state, summary, verification, results;
         final EditText search;
         final Button scan, mode, previous, next, protectedFilter, protectedList;
+        final Button historyOpen,historySave,historyFilter,historyClear,verifiedProfile;
+        final Handler historyMain=new Handler(Looper.getMainLooper());
+        RelationshipComparison.Index comparison;
+        RelationshipHistory.Record history;
+        boolean historyMode,historyGained=true,historyBusy;
+        long historyGeneration,completedWallTime,lastSavedScan;
         final LinearLayout rows;
         RelationshipComparison.Mode selected = RelationshipComparison.Mode.NOT_FOLLOWING_BACK;
         int stage, offset;
@@ -65,6 +76,13 @@ final class FollowerManagement {
             state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
             summary = body();
             verification = body();
+            verifiedProfile=CabessaUi.secondaryButton(activity,tr("Open verified profile","פתח פרופיל שאומת להסרת מעקב"));
+            page.content.addView(verifiedProfile);
+            verifiedProfile.setOnClickListener(v->{
+                if(!individualRecent(checkedId)||!individualResult.following||individualResult.followedBy)return;
+                FollowingDirectory.Account account=following.directory.find(checkedId);
+                if(account!=null)openProfile(account,true);
+            });
             scan = CabessaUi.primaryButton(activity, tr("Scan lists", "בדוק רשימות"));
             page.content.addView(scan);
             scan.setOnClickListener(v -> {
@@ -89,6 +107,37 @@ final class FollowerManagement {
             protectedList=CabessaUi.secondaryButton(activity,tr("Always keep following","אנשים שארצה להמשיך לעקוב אחריהם"));
             page.content.addView(protectedList);
             protectedList.setOnClickListener(v->manageProtected());
+            historyOpen=CabessaUi.secondaryButton(activity,tr("Follower history","היסטוריית עוקבים"));
+            page.content.addView(historyOpen);
+            historyOpen.setOnClickListener(v->{
+                if(historyBusy||!current()||stage!=0||individual.running())return;
+                historyMode=!historyMode;offset=0;history=null;
+                if(historyMode)historyOperation(0);else render();
+            });
+            historySave=CabessaUi.secondaryButton(activity,tr("Save scan and compare history","שמור בדיקה והשווה להיסטוריה"));
+            page.content.addView(historySave);
+            historySave.setOnClickListener(v->{
+                if(!ready()||individual.running()||historyBusy||lastSavedScan==completedAt)return;
+                new AlertDialog.Builder(activity)
+                    .setTitle(tr("Save on this phone?","לשמור בטלפון?"))
+                    .setMessage(tr("Only the last two explicitly saved complete follower lists are stored for this account.",
+                        "רק שתי רשימות העוקבים המלאות האחרונות שבחרת לשמור יישמרו עבור חשבון זה."))
+                    .setPositiveButton(android.R.string.ok,(d,w)->historyOperation(1))
+                    .setNegativeButton(android.R.string.cancel,null).show();
+            });
+            historyFilter=CabessaUi.secondaryButton(activity,tr("New followers","עוקבים חדשים"));
+            page.content.addView(historyFilter);
+            historyFilter.setOnClickListener(v->{historyGained=!historyGained;offset=0;render();});
+            historyClear=CabessaUi.secondaryButton(activity,tr("Clear saved history","מחק היסטוריה מקומית"));
+            page.content.addView(historyClear);
+            historyClear.setOnClickListener(v->{
+                if(!current()||historyBusy||!historyMode)return;
+                new AlertDialog.Builder(activity)
+                    .setMessage(tr("Clear the saved follower snapshots on this phone? No Instagram account is changed.",
+                        "למחוק את רשימות העוקבים שנשמרו בטלפון? אין שינוי בחשבון האינסטגרם."))
+                    .setPositiveButton(android.R.string.ok,(d,w)->historyOperation(2))
+                    .setNegativeButton(android.R.string.cancel,null).show();
+            });
             results = body();
             rows = new LinearLayout(activity);
             rows.setOrientation(LinearLayout.VERTICAL);
@@ -107,7 +156,8 @@ final class FollowerManagement {
             individual=new RelationshipStatusCheck(activity,following.owner);
             dialog.setOnDismissListener(d -> {
                 closed = true; stage = 0; individual.close(); following.close(); followers.close();
-                following.directory.reset(); followers.directory.reset();
+                clearHistoryView();historyMain.removeCallbacksAndMessages(null);
+                comparison=null;following.directory.reset(); followers.directory.reset();
             });
             search.addTextChangedListener(new TextWatcher() {
                 public void beforeTextChanged(CharSequence s,int start,int count,int after) {}
@@ -149,12 +199,13 @@ final class FollowerManagement {
         void begin(String id,String name) {
             if(!current() || stage!=0) return;
             individual.cancel();clearIndividual();
+            comparison=null;completedWallTime=0;lastSavedScan=0;
             completedAt=0; targetId=id; targetName=name; offset=0;
             following.directory.reset(); followers.directory.reset();
             stage=1; following.start(); render();
         }
         void stop() {
-            stage=0; completedAt=0; following.stop(); followers.stop(); render();
+            stage=0; completedAt=0;completedWallTime=0;comparison=null; following.stop(); followers.stop(); render();
         }
         void changed() {
             if(closed) return;
@@ -162,7 +213,8 @@ final class FollowerManagement {
                 // Leaving the account screen invalidates even a completed snapshot.
                 // Clear directories before callbacks so old owner data is not rendered.
                 boolean active=stage!=0;
-                individual.cancel();clearIndividual();
+                individual.cancel();clearIndividual();clearHistoryView();
+                comparison=null;completedWallTime=0;lastSavedScan=0;
                 stage=0; completedAt=0; targetId=null; targetName=null; offset=0;
                 following.directory.reset(); followers.directory.reset();
                 if(active){following.stop(); followers.stop();}
@@ -172,13 +224,16 @@ final class FollowerManagement {
                 } else stage=0;
             } else if(stage==2 && !followers.running()) {
                 stage=0;
-                if(RelationshipComparison.ready(following.directory, followers.directory))
+                comparison=RelationshipComparison.index(following.directory,followers.directory);
+                if(comparison!=null){
                     completedAt=SystemClock.elapsedRealtime();
+                    completedWallTime=System.currentTimeMillis();
+                }
             }
             render();
         }
         boolean ready() {
-            return current() && stage==0 && completedAt>0
+            return current() && stage==0 && completedAt>0 && comparison!=null
                     && RelationshipComparison.ready(following.directory,followers.directory);
         }
         boolean recent() { return ready() && SystemClock.elapsedRealtime()-completedAt<=300000; }
@@ -210,9 +265,88 @@ final class FollowerManagement {
             if(!started)checkedUnknown=true;
             render();
         }
+        void clearHistoryView(){
+            historyGeneration++;historyMode=false;historyBusy=false;history=null;
+        }
+        // operation 0=read, 1=save completed scan, 2=clear. Disk I/O never blocks the UI.
+        void historyOperation(int operation){
+            if(closed||historyBusy||!current()||stage!=0||individual.running())return;
+            if(operation==1&&(!ready()||lastSavedScan==completedAt))return;
+            if(operation==2&&!historyMode)return;
+            Map<String,String> scanData=operation==1?RelationshipHistory.capture(followers.directory):null;
+            if(operation==1&&scanData==null)return;
+            final long generation=++historyGeneration,scanStamp=completedAt,wallTime=completedWallTime;
+            final String owner=following.owner;
+            final Context context=activity.getApplicationContext();
+            historyMode=true;historyBusy=true;history=null;offset=0;render();
+            RelationshipHistory.IO.execute(()->{
+                boolean ok=operation==0||(operation==1?RelationshipHistory.save(context,owner,scanData,wallTime):
+                        RelationshipHistory.clear(context,owner));
+                RelationshipHistory.Record record=RelationshipHistory.snapshot(context,owner);
+                historyMain.post(()->{
+                    if(closed||generation!=historyGeneration)return;
+                    historyBusy=false;
+                    if(!current()||!owner.equals(following.owner)){clearHistoryView();render();return;}
+                    history=record;
+                    if(operation==1&&ok)lastSavedScan=scanStamp;
+                    if(operation==2&&ok)lastSavedScan=0;
+                    if(operation!=0)Toast.makeText(activity,ok?tr("Saved locally","הפעולה נשמרה בטלפון"):
+                        tr("Could not confirm the history change","לא ניתן לאשר את השינוי בהיסטוריה"),Toast.LENGTH_SHORT).show();
+                    render();
+                });
+            });
+        }
+        void renderHistory(boolean active){
+            rows.removeAllViews();verification.setText("");summary.setText("");results.setText("");
+            previous.setEnabled(false);next.setEnabled(false);
+            historyFilter.setEnabled(active&&!historyBusy&&history!=null&&history.valid&&history.previousTime>0);
+            historyFilter.setText(historyGained?tr("New followers · show missing","עוקבים חדשים · הצג חסרים"):
+                    tr("Missing followers · show new","עוקבים חסרים · הצג חדשים"));
+            historyClear.setEnabled(active&&!historyBusy&&history!=null&&history.valid&&history.latestTime>0);
+            if(!active){state.setText(tr("Account unavailable","החשבון אינו זמין"));return;}
+            if(historyBusy){state.setText(tr("Reading local history…","טוען היסטוריה מקומית…"));return;}
+            if(history==null||!history.valid){
+                state.setText(tr("Saved history unavailable. It was not overwritten.","ההיסטוריה אינה זמינה. היא לא נדרסה."));return;
+            }
+            if(history.latestTime==0){
+                state.setText(tr("No saved scans. Save a completed scan to start.","אין בדיקות שמורות. שמור בדיקה מלאה כדי להתחיל."));return;
+            }
+            DateFormat format=DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT);
+            summary.setText(tr("Last saved: ","בדיקה אחרונה: ")+format.format(new Date(history.latestTime)));
+            if(history.previousTime==0){
+                state.setText(tr("First saved scan. Save another complete scan to see changes.",
+                        "בדיקה ראשונה נשמרה. שמור בדיקה מלאה נוספת כדי לראות שינויים."));return;
+            }
+            state.setText(tr("Compared with: ","בהשוואה לבדיקה מ: ")+format.format(new Date(history.previousTime)));
+            verification.setText(tr("New: ","חדשים: ")+history.gained.size()+" · "+tr("Missing: ","חסרים: ")+history.missing.size());
+            List<RelationshipHistory.Change> list=history.search(historyGained,search.getText().toString());
+            if(offset>=list.size())offset=Math.max(0,((list.size()-1)/PAGE_SIZE)*PAGE_SIZE);
+            int end=Math.min(list.size(),offset+PAGE_SIZE);
+            results.setText(tr("Matches: ","תוצאות: ")+list.size());
+            String note=historyGained?tr("New in last saved list","נוסף לרשימה האחרונה"):
+                    tr("Not in last saved list; reason unknown","לא מופיע ברשימה האחרונה; הסיבה אינה ידועה");
+            for(int i=offset;i<end;i++)Settings.makeRow(activity,rows,"@"+list.get(i).name,note);
+            Settings.sealGroup(activity,rows);previous.setEnabled(offset>0);next.setEnabled(end<list.size());
+        }
         void render() {
             if(closed) return;
             boolean active=current(), ready=ready();
+            historyOpen.setEnabled(active&&stage==0&&!individual.running()&&!historyBusy);
+            historyOpen.setText(historyMode?tr("Back to scan results","חזור לתוצאות הבדיקה"):tr("Follower history","היסטוריית עוקבים"));
+            historySave.setVisibility(historyMode?View.GONE:View.VISIBLE);
+            historySave.setEnabled(ready&&!historyBusy&&!individual.running()&&lastSavedScan!=completedAt);
+            historyFilter.setVisibility(historyMode?View.VISIBLE:View.GONE);
+            historyClear.setVisibility(historyMode?View.VISIBLE:View.GONE);
+            scan.setVisibility(historyMode?View.GONE:View.VISIBLE);
+            mode.setVisibility(historyMode?View.GONE:View.VISIBLE);
+            protectedList.setVisibility(historyMode?View.GONE:View.VISIBLE);
+            if(historyMode){
+                protectedFilter.setVisibility(View.GONE);verifiedProfile.setVisibility(View.GONE);
+                renderHistory(active);return;
+            }
+            boolean verified=individualRecent(checkedId)&&individualResult.following&&!individualResult.followedBy;
+            verifiedProfile.setVisibility(verified?View.VISIBLE:View.GONE);
+            verifiedProfile.setEnabled(verified&&!individual.running());
             RelationshipExclusions.Snapshot kept=active?RelationshipExclusions.snapshot(activity,following.owner):null;
             boolean exclusionsValid=kept!=null&&kept.valid;
             protectedList.setEnabled(exclusionsValid&&stage==0&&!individual.running());
@@ -241,11 +375,9 @@ final class FollowerManagement {
             rows.removeAllViews();
             previous.setEnabled(false); next.setEnabled(false);
             if(!ready) { results.setText(""); return; }
-            int nonreciprocal=RelationshipComparison.select(following.directory,followers.directory,
-                    RelationshipComparison.Mode.NOT_FOLLOWING_BACK,"").size();
-            int fans=RelationshipComparison.select(following.directory,followers.directory,
-                    RelationshipComparison.Mode.NOT_FOLLOWED_BACK,"").size();
-            int mutual=following.directory.size()-nonreciprocal;
+            int nonreciprocal=comparison.count(RelationshipComparison.Mode.NOT_FOLLOWING_BACK);
+            int fans=comparison.count(RelationshipComparison.Mode.NOT_FOLLOWED_BACK);
+            int mutual=comparison.count(RelationshipComparison.Mode.MUTUAL);
             summary.setText(tr("Following: ","נעקבים: ")+following.directory.size()
                     +"   "+tr("Followers: ","עוקבים: ")+followers.directory.size()
                     +"\n"+tr("Not following back: ","לא עוקבים בחזרה: ")+nonreciprocal
@@ -258,7 +390,7 @@ final class FollowerManagement {
                 if(checkedId==null)verification.setText(tr("Recheck: ","בדיקה חוזרת: ")+"@"+(now==null?targetName:now.name)+" — "+
                         (found==null?tr("Not present in either completed list","לא נמצא באף אחת מהרשימות המלאות"):modeLabel(found)));
             }
-            List<FollowingDirectory.Account> matches=new ArrayList<>(RelationshipComparison.select(following.directory,followers.directory,selected,search.getText().toString()));
+            List<FollowingDirectory.Account> matches=new ArrayList<>(comparison.search(selected,search.getText().toString()));
             if(exclusionsValid&&!showProtected&&selected==RelationshipComparison.Mode.NOT_FOLLOWING_BACK)
                 matches.removeIf(account->kept.contains(account.id));
             if(offset>=matches.size()) offset=Math.max(0, ((matches.size()-1)/PAGE_SIZE)*PAGE_SIZE);
@@ -267,7 +399,7 @@ final class FollowerManagement {
             for(int i=offset;i<end;i++){
                 FollowingDirectory.Account account=matches.get(i);
                 boolean isProtected=exclusionsValid&&kept.contains(account.id);
-                String note=modeLabel(selected)+(isProtected?" · "+tr("Protected","מוחרג מרשימת הבדיקה"):"");
+                String note=tr("Scan: ","לפי הסריקה: ")+modeLabel(selected)+(isProtected?" · "+tr("Protected","מוחרג מרשימת הבדיקה"):"");
                 if(individualRecent(account.id))note+="\n"+individualLabel();
                 else if(account.id.equals(checkedId)&&checkedUnknown)note+="\n"+tr("Direct check unavailable","לא ניתן לאמת ישירות");
                 LinearLayout row=Settings.makeRow(activity,rows,"@"+account.name,note);
@@ -297,7 +429,7 @@ final class FollowerManagement {
                 RelationshipExclusions.Snapshot now=RelationshipExclusions.snapshot(activity,following.owner);
                 if(!now.valid||now.contains(account.id)!=protectedNow)return;
                 if(which==0)checkAccount(account);
-                else if(which==1)openProfile(account);
+                else if(which==1)openProfile(account,false);
                 else if(which==2)begin(account.id,account.name);
                 else if(canKeep&&recent())saveProtection(account.id,account.name,!protectedNow);
                 else Toast.makeText(activity,tr("Refresh first","רענן את הרשימות תחילה"),Toast.LENGTH_SHORT).show();
@@ -341,17 +473,20 @@ final class FollowerManagement {
             });
             builder.show();
         }
-        void openProfile(FollowingDirectory.Account account) {
-            if(!recent()){
+        void openProfile(FollowingDirectory.Account account,boolean verified){
+            if(!(verified?individualRecent(account.id):recent())){
                 Toast.makeText(activity,tr("Refresh before opening this result.","רענן את הרשימות לפני פתיחת התוצאה."),Toast.LENGTH_LONG).show();
                 return;
             }
             FollowingDirectory.Account now=following.directory.find(account.id);
             if(now==null)now=followers.directory.find(account.id);
-            if(now==null||!account.name.equals(now.name))return;
+            if(now==null||FeedMuteRules.id(now.id)==null)return;
             try{
+                // The frozen native ViewProfileUrlHandler supports id + id_type=igid.
+                // Do not navigate by a potentially reassigned username.
                 Intent intent=new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("instagram://user").buildUpon().appendQueryParameter("username",now.name).build());
+                        Uri.parse("instagram://user").buildUpon().appendQueryParameter("id",now.id)
+                                .appendQueryParameter("id_type","igid").build());
                 intent.setPackage(activity.getPackageName());
                 activity.startActivity(intent);
                 dialog.dismiss();

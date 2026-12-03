@@ -45,16 +45,19 @@ final class FollowingDirectory {
         if(next!=null&&next.isEmpty())next=null;
         if(next!=null&&(next.equals(requested)||cursors.contains(next))){fail("cursor_loop");return false;}
         if(pages>=MAX_PAGES){fail("page_limit");return false;}
-        // Validate every item before committing the page.
-        Map<String,Account> merged=new LinkedHashMap<>(accounts);
+        // Validate a bounded page delta before touching committed rows.
+        // Avoid copying the entire accumulated directory on each continuation.
+        Map<String,Account> delta=new LinkedHashMap<>();
+        int added=0;
         for(Account a:page){
             if(a==null){fail("invalid_account");return false;}
-            merged.put(a.id,a);
-            if(merged.size()>MAX_ACCOUNTS){fail("account_limit");return false;}
+            if(!accounts.containsKey(a.id)&&!delta.containsKey(a.id))added++;
+            delta.put(a.id,a);
+            if(accounts.size()+added>MAX_ACCOUNTS){fail("account_limit");return false;}
         }
-        int stalled=merged.size()==accounts.size()&&Boolean.TRUE.equals(hasMore)?noProgress+1:0;
+        int stalled=added==0&&Boolean.TRUE.equals(hasMore)?noProgress+1:0;
         if(stalled>=MAX_NO_PROGRESS_PAGES){fail("no_progress");return false;}
-        accounts.clear();accounts.putAll(merged);pages++;
+        accounts.putAll(delta);pages++;
         noProgress=stalled;
         cursor=next;
         if(Boolean.FALSE.equals(hasMore))complete=true;

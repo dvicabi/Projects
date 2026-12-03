@@ -26,6 +26,12 @@ public class RelationshipHarness {
   check(RelationshipComparison.relationship(outgoing,incoming,"2")==RelationshipComparison.Mode.NOT_FOLLOWING_BACK,"outgoing recheck");
   check(RelationshipComparison.relationship(outgoing,incoming,"4")==RelationshipComparison.Mode.NOT_FOLLOWED_BACK,"incoming recheck");
   check(RelationshipComparison.relationship(outgoing,incoming,"999")==null,"unknown ID");
+  RelationshipComparison.Index index=RelationshipComparison.index(outgoing,incoming);
+  check(index!=null&&index.count(RelationshipComparison.Mode.MUTUAL)==1,"indexed mutual");
+  check(index.count(RelationshipComparison.Mode.NOT_FOLLOWING_BACK)==2,"indexed nonreciprocal");
+  check(index.search(RelationshipComparison.Mode.NOT_FOLLOWING_BACK,"@SAME").get(0).id.equals("2"),"indexed search");
+  check(index.search(RelationshipComparison.Mode.NOT_FOLLOWED_BACK,"").size()==2,"indexed incoming");
+  try{index.search(RelationshipComparison.Mode.MUTUAL,"").clear();throw new AssertionError("mutable index");}catch(UnsupportedOperationException expected){}
   FollowingDirectory partial=new FollowingDirectory();
   check(partial.append(null,List.of(a("5","incoming")),"more",true),"partial fixture");
   for(RelationshipComparison.Mode mode:RelationshipComparison.Mode.values()){
@@ -35,6 +41,7 @@ public class RelationshipHarness {
   check(RelationshipComparison.relationship(outgoing,partial,"1")==null,"no partial recheck");
   partial.fail("timeout");
   check(!RelationshipComparison.ready(outgoing,partial),"failure cannot become complete");
+  check(RelationshipComparison.index(outgoing,partial)==null,"no partial index");
   check(RelationshipComparison.select(outgoing,complete(),RelationshipComparison.Mode.NOT_FOLLOWING_BACK,"").size()==3,"explicit empty");
   check(RelationshipComparison.select(complete(),incoming,RelationshipComparison.Mode.NOT_FOLLOWED_BACK,"").size()==3,"explicit no outgoing");
   outgoing.reset();check(!RelationshipComparison.ready(outgoing,incoming),"refresh invalidates");

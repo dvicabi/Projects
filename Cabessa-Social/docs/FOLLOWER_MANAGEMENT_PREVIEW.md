@@ -34,8 +34,7 @@ These are static findings, not a successful authenticated server request.
 - Test the package-scoped profile deep link and manually confirm follow/unfollow UI.
 - Android visual testing in Hebrew and English, light/dark, narrow screens.
 - Run source/integration tests; sign a new APK using the existing owner key only after gates.
-- Individual direct friendship-status verification, direct one-tap unfollow, historical
-  changes are not implemented by this preview.
+- Direct one-tap unfollow is not implemented. The new status/history source requires the gates below.
 
 The base APK, launcher icon, home/navigation, feed, player, privacy settings and main branch
 are not replaced. No APK is produced by this source commit.
@@ -44,3 +43,10 @@ are not replaced. No APK is produced by this source commit.
 Users can mark followed accounts as always keep following. Stable IDs and the last selected username are stored in private app preferences scoped to the authenticated owner. The default nonreciprocal review hides these rows; a toggle reveals them, without altering true totals or relationship labels. The separate protected list can remove old exclusions even when the user no longer appears in either scanned directory. No actual follow or unfollow is performed. A failed/corrupt preference read disables review actions rather than silently treating protected accounts as unprotected. Failed writes roll back; an uncertain rollback disables the affected owner's store until restart.
 
 The previous CI run passed 254 source/tool tests and Android compilation but failed the old following-only emitted-DEX verifier. The verifier has been updated to validate both exact routes, modules, cursor guards, native anchors and denial branches. The new CI run remains the release gate; do not treat the updated source as verified Android behavior until it passes.
+
+## Direct status, verified profile navigation, history and performance (next preview)
+The frozen beta.1 APK contains a single-target native profile relationship request and dedicated parser. This source adds an explicitly initiated one-target request, reusing the authenticated native session with an owner/target guard, cancellation, a 15 second timeout and no retries. A parser hook observes actual Boolean JSON tokens for both directions, rather than trusting a primitive false default. The response must be acknowledged and both tokens must be present exactly once on the exact response object. Temporary evidence is bounded, weak, and discarded on completion or cancellation. The emitted DEX verifier now checks the direct factory, guards, callback, parser hook, and native status contract. A missing, malformed, duplicate or stale response is unknown, never a negative result.
+
+The UI distinguishes list snapshots from a direct check. An explicitly verified nonreciprocal target has a shortcut to the existing Instagram profile, where the owner can manually unfollow. Native inspection of the frozen ViewProfileUrlHandler confirms the numeric id and id_type=igid route; no username-only mutation route, no automated account changes. Real Android navigation and server behavior still require a signed-in device test. No direct unfollow request is implemented.
+
+History is opt-in per save: only the last two explicitly saved complete follower scans are retained in app-private preferences for the authenticated owner. Compare new and missing IDs, search and clear history locally; no missing ID is labelled as a confirmed unfollow. Rechecks do not replace history. Disk work is off the UI thread. Failed or corrupt writes do not silently replace old history. Each completed comparison builds a sorted category index once. Directory pagination validates a bounded page delta before merging rather than copying the entire accumulated directory per page. Existing directory tests and new history/index/status tests cover these paths. The previous commit e0fa123 passed 257 source/tool tests and original-base integration; the new code awaits its own CI and signed-in runtime validation.

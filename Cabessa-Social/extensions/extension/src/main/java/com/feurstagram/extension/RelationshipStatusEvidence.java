@@ -57,6 +57,7 @@ public final class RelationshipStatusEvidence {
     }
     static synchronized Result take(long ticket,Object model){
         if(ticket==0||active!=ticket)return null;
+        if(model==null){cancel(ticket);return null;}
         Result result=null;
         for(Entry e:entries){
             if(e.model.get()==model&&!e.invalid&&e.followingSeen&&e.followedBySeen

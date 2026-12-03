@@ -49,6 +49,11 @@ public class DirectoryHarness {
   check(d.append("a",rows(2,1),"b",true),"second");
   check(!d.append("b",rows(3,1),"a",true)&&d.size()==2&&d.cursor().equals("b")&&d.problem().equals("cursor_loop"),"cycle atomic");
   d.retry();check(d.append("b",rows(3,1),null,false)&&d.complete(),"explicit retry");
+  FollowingDirectory duplicate=new FollowingDirectory();
+  check(duplicate.append(null,Arrays.asList(a("1","first"),a("1","last"),a("2","second")),"x",true),"duplicate page IDs");
+  check(duplicate.size()==2&&duplicate.find("1").name.equals("last"),"delta deduplicates and retains last name");
+  check(!duplicate.append("x",Arrays.asList(a("1","changed"),a("3","new"),null),null,false),"atomic mixed delta");
+  check(duplicate.size()==2&&duplicate.find("1").name.equals("last")&&!duplicate.contains("3"),"invalid delta never mutates old names");
   FollowingDirectory malformed=new FollowingDirectory();
   check(!malformed.append(null,Arrays.asList(a("1","alice"),null),null,false)&&malformed.size()==0&&!malformed.complete(),"malformed atomic");
   List<FollowingDirectory.Account> oversized=new AbstractList<>(){
