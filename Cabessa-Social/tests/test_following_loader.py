@@ -64,7 +64,7 @@ public class FollowingNative {
  public static Object session(android.app.Activity a){return active;}
  public static String owner(Object s){return s!=null&&s==active?owner:null;}
  public static Object fetch(Object s,String p,String c,FollowingCallback cb){
-  if(s!=active||!p.equals("friendships/"+owner+"/following/"))throw new AssertionError("wrong account request");
+  if(s!=active||(!p.equals("friendships/"+owner+"/following/")&&!p.equals("friendships/"+owner+"/followers/")))throw new AssertionError("wrong account request");
   Request r=new Request(s,p,c,cb);requests.add(r);
   if(throwFetch)throw new IllegalStateException("native construction failed");
   return nullFetch?null:r;
@@ -189,7 +189,21 @@ public class FollowingLoaderHarness {
   check(!stuck.loader.running()&&stuck.loader.directory.problem().equals("no_progress")&&Handler.count()==0&&!stuck.loader.directory.complete(),"empty loop continued");
   String cursor=stuck.loader.directory.cursor();stuck.loader.start();check(last().cursor.equals(cursor),"no-progress retry lost cursor");success(page(null,false,user(1)));check(stuck.loader.directory.complete(),"no-progress retry did not recover");stuck.loader.close();
  }
+ static void followersRoute(){
+  Activity host=new Activity();int[] renders={0};
+  FollowingAccountLoader loader=new FollowingAccountLoader(host,()->renders[0]++,true);
+  check(FollowingNative.requests.isEmpty(),"constructors never fetch");
+  loader.start();check(last().path.equals("friendships/7/followers/")&&last().cursor==null,"own follower first page");
+  success(page("next",true,user(1)));check(loader.directory.size()==1&&!loader.directory.complete(),"partial follower page");
+  Handler.run(850);check(last().path.equals("friendships/7/followers/")&&last().cursor.equals("next"),"same follower route continuation");
+  success(page(null,false,user(2)));check(loader.directory.complete()&&loader.directory.size()==2,"explicit follower exhaustion");
+  loader.refresh();FollowingNative.Request old=last();check(old.path.equals("friendships/7/followers/"),"refresh remains followers");
+  loader.onActivityPaused(host);check(old.cancelled&&!loader.current(),"pause cancels follower request");
+  old.callback.success(page(null,false,user(9)));Handler.drain();check(!loader.directory.contains("9"),"late response ignored");
+  loader.close();
+ }
  public static void main(String[] args){switch(args[0]){
+  case "followers":followersRoute();break;
   case "sequence":sequence();break;case "malformed":malformed();break;case "oversized":oversized();break;case "timeout":timeout();break;
   case "lifecycle":lifecycle();break;case "accounts":accounts();break;case "failures":failures();break;case "limits":limits();break;
   default:throw new AssertionError("unknown case");
@@ -220,6 +234,7 @@ class FollowingLoaderTests(unittest.TestCase):
  def tearDownClass(cls):cls.temp.cleanup()
  def run_case(self,case):subprocess.run(["java","-cp",self.directory,"com.feurstagram.extension.FollowingLoaderHarness",case],check=True)
  def test_sequential_explicit_native_exhaustion(self):self.run_case("sequence")
+ def test_owner_follower_route_continuations_and_cancellation(self):self.run_case("followers")
  def test_missing_status_or_metadata_preserves_partial_state(self):self.run_case("malformed")
  def test_page_bound_before_native_user_traversal(self):self.run_case("oversized")
  def test_timeout_retry_rejects_late_callbacks(self):self.run_case("timeout")

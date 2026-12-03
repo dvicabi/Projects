@@ -50,7 +50,9 @@ def verify(apk: Path) -> dict:
     wanted={BRIDGE,PAGE,CALLBACK,LOADER,RESPONSE,MODEL,API,'LX/0HNn;','LX/0GiT;',
             'LX/06z8;','LX/03pB;','LX/05hR;','LX/078z;','LX/0INI;',
             PREFIX+'RelationshipStatusNative;',PREFIX+'RelationshipStatusCallback;',
-            PREFIX+'RelationshipStatusEvidence;', 'LX/0Ghy;','LX/0GiJ;','LX/0GjS;','LX/02cz;','LX/02df;',
+            PREFIX+'RelationshipStatusEvidence;',PREFIX+'RelationshipStatusCheck;',
+            PREFIX+'FollowerManagement$Screen;', 'LX/0Ghy;','LX/0GiJ;','LX/0GjS;','LX/02cz;','LX/02df;',
+            'Lcom/instagram/urlhandlers/viewprofile/ViewProfileUrlHandlerActivity;',
             'Lcom/instagram/profile/notificationsettings/SubscriptionManagementRepository;'}
     found={}
     with zipfile.ZipFile(apk) as archive:
@@ -282,6 +284,17 @@ def verify(apk: Path) -> dict:
     hook=status+'->observeParsed('+OBJECT+STRING+OBJECT+')V'
     check(reference_index(field_parser,hook)==0 and registers(field_parser[0])==[2,3,1],
           'Relationship field evidence is not recorded before parsing')
+    observer=code(status,'observeParsed','('+OBJECT+STRING+OBJECT+')V')
+    check(has_call(observer,status_evidence+'->interested('+STRING+')Z') and
+          has_call(observer,status+'->token('+OBJECT+')'+OBJECT) and
+          has_call(observer,status_evidence+'->observe('+OBJECT+STRING+OBJECT+')V'),
+          'Parser observer does not record actual token evidence')
+    controller=PREFIX+'RelationshipStatusCheck;'
+    status_methods=[list(m.get_instructions()) for m in found[controller].get_methods()]
+    result_type=PREFIX+'RelationshipStatusEvidence$Result;'
+    check(any(has_call(body,status+'->acknowledged('+OBJECT+')Z') and
+              has_call(body,status_evidence+'->take(J'+OBJECT+')'+result_type)
+              for body in status_methods),'Status callback does not require acknowledged explicit evidence')
     reference_index(field_parser,'followed_by');reference_index(field_parser,'following')
     reference_index(field_parser,status_model+'->A02'+BOOLEAN)
     reference_index(field_parser,status_model+'->A0HZ')
@@ -292,6 +305,18 @@ def verify(apk: Path) -> dict:
     check(has_call(parser_code,'LX/02df;->A08('+json_parser+')'+STRING) and
           has_call(parser_code,status_parser+'->A00('+json_parser+status_model+STRING+')V'),
           'Native friendship parser linkage changed')
+
+    # Native profile routing uses stable numeric IDs, with no external app fallback.
+    profile_handler='Lcom/instagram/urlhandlers/viewprofile/ViewProfileUrlHandlerActivity;'
+    profile_route=code(profile_handler,'A2k','(Landroid/os/Bundle;Landroid/os/Bundle;'+SESSION+')V')
+    for anchor in ('id','id_type','igid'):reference_index(profile_route,anchor)
+    check(has_call(profile_route,'LX/0BH3;->A03('+SESSION+STRING*3+')LX/0BH3;'),
+          'Native profile route no longer builds the verified profile fragment')
+    profile_open=code(PREFIX+'FollowerManagement$Screen;','openProfile')
+    for anchor in ('instagram://user','id','id_type','igid'):reference_index(profile_open,anchor)
+    check(has_call(profile_open,'Landroid/content/Intent;->setPackage('+STRING+')Landroid/content/Intent;') and
+          not any('username' in refs(i) for i in profile_open),
+          'Profile route is not restricted to this package and stable ID')
 
     with apk.open('rb') as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
     return {
@@ -308,6 +333,7 @@ def verify(apk: Path) -> dict:
         'exact_native_class_count':len(wanted),
         'individual_relationship_native_factory':status_factory,
         'individual_relationship_explicit_boolean_parser_hook':True,
+        'profile_route_uses_stable_numeric_id':True,
         'scope':'Static emitted-DEX verification only. No signature, ART, device or live Instagram behavior assertion.',
     }
 

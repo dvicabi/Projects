@@ -67,6 +67,7 @@ public final class RelationshipStatusEvidence {
         }
         cancel(ticket);return result;
     }
+    static synchronized void invalidate(){cancel(active);}
     static synchronized void cancel(long ticket){
         if(ticket!=0&&active==ticket){active=0;entries.clear();}
     }

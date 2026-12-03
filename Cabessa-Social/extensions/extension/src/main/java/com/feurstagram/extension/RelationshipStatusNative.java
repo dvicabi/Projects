@@ -16,6 +16,7 @@ public final class RelationshipStatusNative {
         if(!RelationshipStatusEvidence.interested(key))return;
         Object current=null;
         try{current=token(parser);}catch(RuntimeException|LinkageError ignored){}
-        RelationshipStatusEvidence.observe(response,key,current);
+        try{RelationshipStatusEvidence.observe(response,key,current);}
+        catch(RuntimeException|LinkageError ignored){RelationshipStatusEvidence.invalidate();}
     }
 }

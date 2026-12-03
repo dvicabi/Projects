@@ -54,6 +54,7 @@ final class FollowerManagement {
         final Button scan, mode, previous, next, protectedFilter, protectedList;
         final Button historyOpen,historySave,historyFilter,historyClear,verifiedProfile;
         final Handler historyMain=new Handler(Looper.getMainLooper());
+        final Runnable expireIndividual=this::render;
         RelationshipComparison.Index comparison;
         RelationshipHistory.Record history;
         boolean historyMode,historyGained=true,historyBusy;
@@ -79,7 +80,9 @@ final class FollowerManagement {
             verifiedProfile=CabessaUi.secondaryButton(activity,tr("Open verified profile","פתח פרופיל שאומת להסרת מעקב"));
             page.content.addView(verifiedProfile);
             verifiedProfile.setOnClickListener(v->{
-                if(!individualRecent(checkedId)||!individualResult.following||individualResult.followedBy)return;
+                if(!individualRecent(checkedId)||!individualResult.following||individualResult.followedBy){render();return;}
+                RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
+                if(!kept.valid||kept.contains(checkedId)){render();return;}
                 FollowingDirectory.Account account=following.directory.find(checkedId);
                 if(account!=null)openProfile(account,true);
             });
@@ -238,6 +241,7 @@ final class FollowerManagement {
         }
         boolean recent() { return ready() && SystemClock.elapsedRealtime()-completedAt<=300000; }
         void clearIndividual(){
+            historyMain.removeCallbacks(expireIndividual);
             individualResult=null;checkedId=null;checkedName=null;checkedAt=0;checkedUnknown=false;
         }
         boolean individualRecent(String id){
@@ -260,7 +264,9 @@ final class FollowerManagement {
             boolean started=individual.start(account.id,result->{
                 if(!ready()||!account.id.equals(checkedId)){clearIndividual();render();return;}
                 individualResult=result;checkedUnknown=result==null;
-                checkedAt=result==null?0:SystemClock.elapsedRealtime();render();
+                checkedAt=result==null?0:SystemClock.elapsedRealtime();
+                if(result!=null)historyMain.postDelayed(expireIndividual,120001);
+                render();
             });
             if(!started)checkedUnknown=true;
             render();
@@ -344,11 +350,12 @@ final class FollowerManagement {
                 protectedFilter.setVisibility(View.GONE);verifiedProfile.setVisibility(View.GONE);
                 renderHistory(active);return;
             }
-            boolean verified=individualRecent(checkedId)&&individualResult.following&&!individualResult.followedBy;
-            verifiedProfile.setVisibility(verified?View.VISIBLE:View.GONE);
-            verifiedProfile.setEnabled(verified&&!individual.running());
             RelationshipExclusions.Snapshot kept=active?RelationshipExclusions.snapshot(activity,following.owner):null;
             boolean exclusionsValid=kept!=null&&kept.valid;
+            boolean verified=individualRecent(checkedId)&&individualResult.following&&!individualResult.followedBy
+                    &&exclusionsValid&&!kept.contains(checkedId);
+            verifiedProfile.setVisibility(verified?View.VISIBLE:View.GONE);
+            verifiedProfile.setEnabled(verified&&!individual.running());
             protectedList.setEnabled(exclusionsValid&&stage==0&&!individual.running());
             protectedList.setText(tr("Always keep following","אנשים שארצה להמשיך לעקוב אחריהם")+
                     (exclusionsValid?" ("+kept.entries.size()+")":""));
@@ -474,7 +481,7 @@ final class FollowerManagement {
             builder.show();
         }
         void openProfile(FollowingDirectory.Account account,boolean verified){
-            if(!(verified?individualRecent(account.id):recent())){
+            if(!(verified?individualRecent(account.id):recent()||individualRecent(account.id))){
                 Toast.makeText(activity,tr("Refresh before opening this result.","רענן את הרשימות לפני פתיחת התוצאה."),Toast.LENGTH_LONG).show();
                 return;
             }

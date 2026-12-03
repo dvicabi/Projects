@@ -42,6 +42,13 @@ public class StatusHarness {
   check(RelationshipStatusEvidence.take(t+1,a)==null,"wrong ticket");
   r=RelationshipStatusEvidence.take(t,a);check(r!=null&&!r.following&&r.followedBy,"right ticket");
   t=RelationshipStatusEvidence.begin();RelationshipStatusEvidence.cancel(t);check(RelationshipStatusEvidence.take(t,a)==null,"cancel");
+  t=RelationshipStatusEvidence.begin();fields(a,Token.VALUE_TRUE,Token.VALUE_FALSE);
+  check(RelationshipStatusEvidence.take(t,null)==null,"null callback never matches cleared weak ref");
+  t=RelationshipStatusEvidence.begin();java.util.List<Object> retained=new java.util.ArrayList<>();
+  for(int i=0;i<257;i++){Object model=new Object();retained.add(model);fields(model,Token.VALUE_TRUE,Token.VALUE_FALSE);}
+  check(RelationshipStatusEvidence.take(t,retained.get(0))==null,"overflow fails closed");
+  t=RelationshipStatusEvidence.begin();fields(a,Token.VALUE_TRUE,Token.VALUE_TRUE);
+  check(RelationshipStatusEvidence.take(t,a)!=null,"capture usable after overflow");
  }
  static void controller(){
   Activity a=new Activity();RelationshipStatusCheck c=new RelationshipStatusCheck(a,"7");final int[] called={0};final RelationshipStatusEvidence.Result[] last={null};
@@ -56,10 +63,14 @@ public class StatusHarness {
   Handler.run(15000);check(called[0]==2&&last[0]==null&&FollowingNative.cancels==1&&!c.running(),"timeout unknown");
   check(c.start("14",listener),"next after timeout");
   RelationshipStatusNative.callback.success(new Object());Handler.drain();check(called[0]==3&&last[0]==null,"missing fields unknown");
+  check(c.start("14",listener),"start failed acknowledgment");
+  Object denied=new Object();fields(denied,Token.VALUE_TRUE,Token.VALUE_FALSE);
+  RelationshipStatusNative.ok=false;RelationshipStatusNative.callback.success(denied);Handler.drain();RelationshipStatusNative.ok=true;
+  check(called[0]==4&&last[0]==null,"unacknowledged response unknown");
   check(c.start("15",listener),"start before cancel");var cancelled=RelationshipStatusNative.callback;c.cancel();
-  cancelled.success(response);Handler.drain();check(called[0]==3&&!c.running(),"cancel no late result");
+  cancelled.success(response);Handler.drain();check(called[0]==4&&!c.running(),"cancel no late result");
   check(c.start("16",listener),"start before account change");FollowingNative.active=new Object();
-  RelationshipStatusNative.callback.success(response);Handler.drain();check(called[0]==3&&!c.running(),"changed session no result");
+  RelationshipStatusNative.callback.success(response);Handler.drain();check(called[0]==4&&!c.running(),"changed session no result");
   check(!c.start("17",listener),"stale account cannot request");c.close();
  }
  public static void main(String[] args){
@@ -80,7 +91,7 @@ class RelationshipStatusTests(unittest.TestCase):
   native=(SRC/"RelationshipStatusNative.java").read_text()
   native=native.replace("public static Object request(Object session,String owner,String target,RelationshipStatusCallback callback){return null;}",
    "static RelationshipStatusCallback callback; public static Object request(Object session,String owner,String target,RelationshipStatusCallback cb){if(!allowed(FollowingNative.owner(session),owner,target))return null;callback=cb;return new Object();}")
-  native=native.replace("public static boolean acknowledged(Object response){return false;}","public static boolean acknowledged(Object response){return response!=null;}")
+  native=native.replace("public static boolean acknowledged(Object response){return false;}","static boolean ok=true;public static boolean acknowledged(Object response){return ok&&response!=null;}")
   put("RelationshipStatusNative.java",native);put("StatusHarness.java",HARNESS)
   paths.extend(SRC/n for n in ("FeedMuteRules.java","RelationshipStatusEvidence.java","RelationshipStatusCallback.java","RelationshipStatusCheck.java"))
   subprocess.run(["javac","-encoding","UTF-8","-d",cls.tmp.name,*map(str,paths)],check=True)
