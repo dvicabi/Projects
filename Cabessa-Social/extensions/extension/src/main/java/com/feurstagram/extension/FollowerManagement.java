@@ -22,10 +22,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
 import java.text.DateFormat;
 import java.util.Date;
 
-/** A user-initiated, account-local read-only comparison. All account mutations remain native. */
+/** Account-local comparison with individually confirmed native unfollow actions. */
 final class FollowerManagement {
     private static final int PAGE_SIZE = 30;
     private FollowerManagement() {}
@@ -45,6 +47,9 @@ final class FollowerManagement {
         final Dialog dialog;
         final FollowingAccountLoader following, followers;
         final RelationshipStatusCheck individual;
+        final RelationshipUnfollow unfollow;
+        final Set<String> noLongerFollowing=new HashSet<>();
+        String actionMessage="";
         RelationshipStatusEvidence.Result individualResult;
         String checkedId,checkedName;
         long checkedAt;
@@ -139,8 +144,10 @@ final class FollowerManagement {
             following = new FollowingAccountLoader(activity, this::changed);
             followers = new FollowingAccountLoader(activity, this::changed, true);
             individual=new RelationshipStatusCheck(activity,following.owner);
+            unfollow=new RelationshipUnfollow(activity,following.owner);
             dialog.setOnDismissListener(d -> {
-                closed = true; stage = 0; individual.close(); following.close(); followers.close();
+                closed = true; stage = 0; individual.close();unfollow.close();following.close();followers.close();
+                noLongerFollowing.clear();actionMessage="";
                 clearHistoryView();historyMain.removeCallbacksAndMessages(null);
                 comparison=null;following.directory.reset(); followers.directory.reset();
             });
@@ -182,8 +189,8 @@ final class FollowerManagement {
                     }).setNegativeButton(android.R.string.cancel,null).show();
         }
         void begin(String id,String name) {
-            if(!current() || stage!=0) return;
-            individual.cancel();clearIndividual();
+            if(!current() || stage!=0 || unfollow.running()) return;
+            individual.cancel();clearIndividual();noLongerFollowing.clear();actionMessage="";
             comparison=null;completedWallTime=0;lastSavedScan=0;
             completedAt=0; targetId=id; targetName=name; offset=0;
             following.directory.reset(); followers.directory.reset();
@@ -198,7 +205,8 @@ final class FollowerManagement {
                 // Leaving the account screen invalidates even a completed snapshot.
                 // Clear directories before callbacks so old owner data is not rendered.
                 boolean active=stage!=0;
-                individual.cancel();clearIndividual();clearHistoryView();
+                individual.cancel();unfollow.cancel();clearIndividual();clearHistoryView();
+                noLongerFollowing.clear();actionMessage="";
                 comparison=null;completedWallTime=0;lastSavedScan=0;
                 stage=0; completedAt=0; targetId=null; targetName=null; offset=0;
                 following.directory.reset(); followers.directory.reset();
@@ -241,8 +249,8 @@ final class FollowerManagement {
                     (individualRecent(checkedId)?"":tr(" (outdated)"," (לא עדכני)"));
         }
         void checkAccount(FollowingDirectory.Account account){
-            if(!ready()||individual.running())return;
-            clearIndividual();checkedId=account.id;checkedName=account.name;
+            if(!ready()||individual.running()||unfollow.running())return;
+            actionMessage="";clearIndividual();checkedId=account.id;checkedName=account.name;
             boolean started=individual.start(account.id,result->{
                 if(!ready()||!account.id.equals(checkedId)){clearIndividual();render();return;}
                 individualResult=result;checkedUnknown=result==null;
@@ -253,20 +261,69 @@ final class FollowerManagement {
             if(!started)checkedUnknown=true;
             render();
         }
+        boolean canUnfollow(FollowingDirectory.Account account){
+            if(account==null||!individualRecent(account.id)||unfollow.running()||individual.running()||
+                    noLongerFollowing.contains(account.id)||!individualResult.following||individualResult.followedBy)return false;
+            RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
+            return kept.valid&&!kept.contains(account.id);
+        }
+        void confirmUnfollow(FollowingDirectory.Account account){
+            if(!canUnfollow(account))return;
+            final long scanStamp=completedAt;
+            new AlertDialog.Builder(activity)
+                .setTitle(tr("Unfollow @","הסר מעקב מ־@")+account.name+"?")
+                .setMessage(tr("Instagram will be checked again before a single unfollow. If the account follows you back or cannot be verified, no removal will be sent. The result will be checked again.",
+                    "אינסטגרם תיבדק שוב לפני הסרה אחת. אם המשתמש עוקב אחריך בחזרה או שלא ניתן לאמת אותו, לא תישלח הסרה. לאחר מכן תתבצע בדיקה חוזרת."))
+                .setPositiveButton(tr("Unfollow","הסר מעקב"),(d,w)->{
+                    if(completedAt!=scanStamp||!canUnfollow(account))return;
+                    performUnfollow(account);
+                }).setNegativeButton(android.R.string.cancel,null).show();
+        }
+        void performUnfollow(FollowingDirectory.Account account){
+            if(!canUnfollow(account))return;
+            clearIndividual();
+            actionMessage=tr("Checking and removing @","בודק ומסיר מעקב מ־@")+account.name+"…";
+            boolean started=unfollow.startConfirmed(account.id,outcome->{
+                if(!ready())return;
+                String message;
+                switch(outcome){
+                    case REMOVED:
+                        noLongerFollowing.add(account.id);
+                        message=tr("Unfollowed and verified","המעקב הוסר ואומת");break;
+                    case NOT_FOLLOWING:
+                        noLongerFollowing.add(account.id);
+                        message=tr("Verified: you do not follow this account","אומת שאינך עוקב אחריו כעת");break;
+                    case NOW_MUTUAL:
+                        message=tr("Now follows you; do not remove from this review","המשתמש עוקב אחריך כעת; לא להסיר מרשימה זו");break;
+                    case STILL_FOLLOWING:
+                        message=tr("Still following on readback. No automatic retry.","עדיין עוקב לפי הבדיקה החוזרת. אין ניסיון נוסף אוטומטי.");break;
+                    case PROTECTED:
+                        message=tr("Protected or unavailable; no removal sent","מוחרג או לא זמין; לא נשלחה הסרה");break;
+                    case NOT_VERIFIED:
+                        message=tr("Could not verify; no removal sent","לא ניתן לאמת; לא נשלחה הסרה");break;
+                    default:
+                        message=tr("Outcome unknown. Verify again before another action.","תוצאת הפעולה אינה ידועה. אמת שוב לפני פעולה נוספת.");
+                }
+                actionMessage="@"+account.name+" — "+message;
+                render();
+            });
+            if(!started)actionMessage=tr("Action unavailable. Verify again.","הפעולה אינה זמינה. אמת שוב.");
+            render();
+        }
         void openVerifiedProfile(){
-            if(!individualRecent(checkedId)||!individualResult.following||individualResult.followedBy){render();return;}
+            if(unfollow.running()||!individualRecent(checkedId)||!individualResult.following||individualResult.followedBy){render();return;}
             RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
             if(!kept.valid||kept.contains(checkedId)){render();return;}
             FollowingDirectory.Account account=following.directory.find(checkedId);
             if(account!=null)openProfile(account,true);
         }
         void toggleHistory(){
-            if(historyBusy||!current()||stage!=0||individual.running())return;
+            if(historyBusy||!current()||stage!=0||individual.running()||unfollow.running())return;
             historyMode=!historyMode;offset=0;history=null;
             if(historyMode)historyOperation(0);else render();
         }
         void confirmHistorySave(){
-            if(!ready()||individual.running()||historyBusy||lastSavedScan==completedAt)return;
+            if(!ready()||individual.running()||unfollow.running()||historyBusy||lastSavedScan==completedAt)return;
             new AlertDialog.Builder(activity)
                 .setTitle(tr("Save on this phone?","לשמור בטלפון?"))
                 .setMessage(tr("Only the last two explicitly saved complete follower lists are stored for this account.",
@@ -279,7 +336,7 @@ final class FollowerManagement {
         }
         // operation 0=read, 1=save completed scan, 2=clear. Disk I/O never blocks the UI.
         void historyOperation(int operation){
-            if(closed||historyBusy||!current()||stage!=0||individual.running())return;
+            if(closed||historyBusy||!current()||stage!=0||individual.running()||unfollow.running())return;
             if(operation==1&&(!ready()||lastSavedScan==completedAt))return;
             if(operation==2&&!historyMode)return;
             Map<String,String> scanData=operation==1?RelationshipHistory.capture(followers.directory):null;
@@ -340,10 +397,10 @@ final class FollowerManagement {
         void render() {
             if(closed) return;
             boolean active=current(), ready=ready();
-            historyOpen.setEnabled(active&&stage==0&&!individual.running()&&!historyBusy);
+            historyOpen.setEnabled(active&&stage==0&&!individual.running()&&!unfollow.running()&&!historyBusy);
             historyOpen.setText(historyMode?tr("Back to scan results","חזור לתוצאות הבדיקה"):tr("Follower history","היסטוריית עוקבים"));
             historySave.setVisibility(historyMode?View.GONE:View.VISIBLE);
-            historySave.setEnabled(ready&&!historyBusy&&!individual.running()&&lastSavedScan!=completedAt);
+            historySave.setEnabled(ready&&!historyBusy&&!individual.running()&&!unfollow.running()&&lastSavedScan!=completedAt);
             historyFilter.setVisibility(historyMode?View.VISIBLE:View.GONE);
             historyClear.setVisibility(historyMode?View.VISIBLE:View.GONE);
             scan.setVisibility(historyMode?View.GONE:View.VISIBLE);
@@ -358,14 +415,14 @@ final class FollowerManagement {
             boolean verified=individualRecent(checkedId)&&individualResult.following&&!individualResult.followedBy
                     &&exclusionsValid&&!kept.contains(checkedId);
             verifiedProfile.setVisibility(verified?View.VISIBLE:View.GONE);
-            verifiedProfile.setEnabled(verified&&!individual.running());
-            protectedList.setEnabled(exclusionsValid&&stage==0&&!individual.running());
+            verifiedProfile.setEnabled(verified&&!individual.running()&&!unfollow.running());
+            protectedList.setEnabled(exclusionsValid&&stage==0&&!individual.running()&&!unfollow.running());
             protectedList.setText(tr("Always keep following","אנשים שארצה להמשיך לעקוב אחריהם")+
                     (exclusionsValid?" ("+kept.entries.size()+")":""));
             protectedFilter.setVisibility(selected==RelationshipComparison.Mode.NOT_FOLLOWING_BACK?View.VISIBLE:View.GONE);
             protectedFilter.setEnabled(ready&&exclusionsValid);
             protectedFilter.setText(showProtected?tr("Hide protected","הסתר מוחרגים"):tr("Show protected","הצג מוחרגים"));
-            scan.setEnabled(active);
+            scan.setEnabled(active&&!unfollow.running());
             scan.setText(stage!=0?tr("Stop scan","עצור בדיקה"):tr("Refresh both lists","רענן את שתי הרשימות"));
             summary.setText(active ? tr("Following: ","נעקבים: ")+following.directory.size()
                     +"   "+tr("Followers: ","עוקבים: ")+followers.directory.size() : "");
@@ -381,7 +438,7 @@ final class FollowerManagement {
             if(active&&!exclusionsValid)message+="\n"+tr("Saved exclusions unavailable. Review actions disabled.",
                     "לא ניתן לקרוא את רשימת ההחרגות. פעולות הבדיקה מושבתות.");
             state.setText(message);
-            verification.setText(individualLabel());
+            verification.setText(actionMessage.isEmpty()?individualLabel():actionMessage);
             rows.removeAllViews();
             previous.setEnabled(false); next.setEnabled(false);
             if(!ready) { results.setText(""); return; }
@@ -392,7 +449,8 @@ final class FollowerManagement {
                     +"   "+tr("Followers: ","עוקבים: ")+followers.directory.size()
                     +"\n"+tr("Not following back: ","לא עוקבים בחזרה: ")+nonreciprocal
                     +"   "+tr("Mutual: ","הדדי: ")+mutual
-                    +"\n"+tr("You don't follow back: ","אתה לא עוקב בחזרה: ")+fans);
+                    +"\n"+tr("You don't follow back: ","אתה לא עוקב בחזרה: ")+fans
+                    +(noLongerFollowing.isEmpty()?"":"\n"+tr("No longer followed, verified after scan: ","כבר לא במעקב, אומת לאחר הסריקה: ")+noLongerFollowing.size()));
             if(targetId!=null) {
                 RelationshipComparison.Mode found=RelationshipComparison.relationship(following.directory,followers.directory,targetId);
                 FollowingDirectory.Account now=following.directory.find(targetId);
@@ -401,6 +459,8 @@ final class FollowerManagement {
                         (found==null?tr("Not present in either completed list","לא נמצא באף אחת מהרשימות המלאות"):modeLabel(found)));
             }
             List<FollowingDirectory.Account> matches=new ArrayList<>(comparison.search(selected,search.getText().toString()));
+            if(selected!=RelationshipComparison.Mode.NOT_FOLLOWED_BACK)
+                matches.removeIf(account->noLongerFollowing.contains(account.id));
             if(exclusionsValid&&!showProtected&&selected==RelationshipComparison.Mode.NOT_FOLLOWING_BACK)
                 matches.removeIf(account->kept.contains(account.id));
             if(offset>=matches.size()) offset=Math.max(0, ((matches.size()-1)/PAGE_SIZE)*PAGE_SIZE);
@@ -413,15 +473,24 @@ final class FollowerManagement {
                 if(individualRecent(account.id))note+="\n"+individualLabel();
                 else if(account.id.equals(checkedId)&&checkedUnknown)note+="\n"+tr("Direct check unavailable","לא ניתן לאמת ישירות");
                 LinearLayout row=Settings.makeRow(activity,rows,"@"+account.name,note);
-                Button action=CabessaUi.textButton(activity,tr("Check / open","בדיקה / פרופיל"));
-                row.addView(action);action.setEnabled(exclusionsValid&&!individual.running());action.setOnClickListener(v -> actions(account));
+                boolean removable=canUnfollow(account);
+                boolean review=selected==RelationshipComparison.Mode.NOT_FOLLOWING_BACK&&!isProtected;
+                Button action=CabessaUi.textButton(activity,removable?tr("Unfollow","הסר מעקב"):
+                        review?tr("Verify","אמת"):tr("Options","אפשרויות"));
+                row.addView(action);action.setEnabled(exclusionsValid&&!individual.running()&&!unfollow.running());
+                action.setOnClickListener(v -> {
+                    if(unfollow.running())return;
+                    if(canUnfollow(account))confirmUnfollow(account);
+                    else if(review)checkAccount(account);
+                    else actions(account);
+                });
                 if(exclusionsValid)row.setOnClickListener(v -> actions(account));
             }
             Settings.sealGroup(activity,rows);
             previous.setEnabled(offset>0); next.setEnabled(end<matches.size());
         }
         void actions(FollowingDirectory.Account account) {
-            if(!ready()||individual.running())return;
+            if(!ready()||individual.running()||unfollow.running())return;
             RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
             if(!kept.valid)return;
             boolean protectedNow=kept.contains(account.id);
@@ -446,7 +515,7 @@ final class FollowerManagement {
             }).setNegativeButton(android.R.string.cancel,null).show();
         }
         void saveProtection(String id,String name,boolean keep){
-            if(!current()||stage!=0)return;
+            if(!current()||stage!=0||unfollow.running())return;
             if(keep&&(!recent()||!following.directory.contains(id)))return;
             boolean ok=RelationshipExclusions.set(activity,following.owner,id,name,keep);
             Toast.makeText(activity,ok?tr("Saved locally","נשמר בטלפון"):
@@ -454,7 +523,7 @@ final class FollowerManagement {
             offset=0;render();
         }
         void manageProtected(){
-            if(!current()||stage!=0)return;
+            if(!current()||stage!=0||unfollow.running())return;
             RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
             if(!kept.valid){render();return;}
             List<Map.Entry<String,String>> entries=new ArrayList<>(kept.entries.entrySet());
@@ -484,6 +553,7 @@ final class FollowerManagement {
             builder.show();
         }
         void openProfile(FollowingDirectory.Account account,boolean verified){
+            if(unfollow.running())return;
             if(!(verified?individualRecent(account.id):recent()||individualRecent(account.id))){
                 Toast.makeText(activity,tr("Refresh before opening this result.","רענן את הרשימות לפני פתיחת התוצאה."),Toast.LENGTH_LONG).show();
                 return;

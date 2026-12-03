@@ -51,6 +51,8 @@ def verify(apk: Path) -> dict:
             'LX/06z8;','LX/03pB;','LX/05hR;','LX/078z;','LX/0INI;',
             PREFIX+'RelationshipStatusNative;',PREFIX+'RelationshipStatusCallback;',
             PREFIX+'RelationshipStatusEvidence;',PREFIX+'RelationshipStatusCheck;',
+            PREFIX+'RelationshipUnfollowNative;',PREFIX+'RelationshipUnfollowCallback;',
+            PREFIX+'RelationshipUnfollow;', 'LX/0GlK;','LX/0GN1;','LX/0GMJ;','LX/0BSC;',
             PREFIX+'FollowerManagement$Screen;', 'LX/0Ghy;','LX/0GiJ;','LX/0GjS;','LX/02cz;','LX/02df;',
             'Lcom/instagram/urlhandlers/viewprofile/ViewProfileUrlHandlerActivity;',
             'Lcom/instagram/profile/notificationsettings/SubscriptionManagementRepository;'}
@@ -318,6 +320,83 @@ def verify(apk: Path) -> dict:
           not any('username' in refs(i) for i in profile_open),
           'Profile route is not restricted to this package and stable ID')
 
+    # An independently checked, fixed single-target unfollow bridge.
+    unfollow=PREFIX+'RelationshipUnfollowNative;'
+    unfollow_cb=PREFIX+'RelationshipUnfollowCallback;'
+    unfollow_controller=PREFIX+'RelationshipUnfollow;'
+    activity='Landroid/app/Activity;'
+    context='Landroid/content/Context;'
+    action_enum='LX/0GlK;'
+    action_args=(context+SESSION+'LX/0024;Lcom/instagram/search/common/analytics/SearchContext;LX/0GMA;'+
+                 BOOLEAN*5+'Ljava/lang/Integer;Ljava/lang/Long;'+STRING*17+'Lorg/json/JSONObject;')
+    action_factory='LX/0Ghy;->A01('+action_args+')LX/03pB;'
+    write=code(unfollow,'request','('+activity+OBJECT+STRING*2+unfollow_cb+')'+OBJECT)
+    call_at=reference_index(write,action_factory)
+    check(method(unfollow,'request').get_code().get_registers_size()==35 and
+          write[call_at].get_name()=='invoke-static/range' and registers(write[call_at])==list(range(30)),
+          'Unfollow native factory register range changed')
+    guard_at=reference_index(write,unfollow+'->allowed('+activity+OBJECT+STRING*2+')Z')
+    enum_at=reference_index(write,action_enum+'->A09'+action_enum)
+    action_at=reference_index(write,action_enum+'->A00'+STRING)
+    destroy_at=reference_index(write,'destroy')
+    module_at=reference_index(write,'cabessa_follower_management')
+    check(guard_at==2 and registers(write[guard_at])==[30,31,32,33] and
+          write[3].get_name()=='move-result' and registers(write[3])==[0] and
+          write[4].get_name()=='if-eqz' and registers(write[4])==[0] and
+          enum_at<action_at<destroy_at<module_at<call_at and
+          registers(write[enum_at])==[13] and registers(write[action_at])==[13,13] and
+          registers(write[destroy_at])==[15] and registers(write[module_at])==[14] and
+          has_call(write[destroy_at:module_at],'Ljava/lang/String;->equals('+OBJECT+')Z'),
+          'Unfollow target guard or fixed native action lost')
+    def last_assignment(register):
+        candidates=[i for i in write[:call_at] if registers(i) and registers(i)[0]==register and
+                    i.get_name().startswith(('move-object','const/4','const-string','sget-object','iget-object'))]
+        check(bool(candidates),'Missing native action argument register '+str(register))
+        return candidates[-1]
+    for dest,source in [(0,30),(1,31),(12,33)]+[(i,2) for i in list(range(3,12))+list(range(15,30))]:
+        instruction=last_assignment(dest)
+        check(instruction.get_name().startswith('move-object') and registers(instruction)==[dest,source],
+              'Native action argument mapping changed: '+str(dest))
+    zero=last_assignment(2)
+    check(zero.get_name()=='const/4' and literal(zero)==[0],'Optional attribution is not null')
+    offsets=[0]
+    for instruction in write:offsets.append(offsets[-1]+instruction.get_length())
+    denial=[n for n,i in enumerate(write) if i.get_name()=='if-eqz']
+    check(len(denial)==4 and all(offsets[n]+2*write[n].get_ref_off()==offsets[-3] for n in denial),
+          'Unfollow denial paths do not return null')
+    check(write[-2].get_name()=='const/4' and literal(write[-2])==[0] and
+          write[-1].get_name()=='return-object' and registers(write[-1])==[0],
+          'Unfollow denied return is not null')
+    check(has_call(write[call_at:],'LX/03pB;->A0B(LX/06z8;)V') and
+          has_call(write[call_at:],'LX/02yg;->A04(LX/0lmd;I)V'),
+          'Unfollow native callback or scheduler missing')
+    action=code('LX/0Ghy;','A01','('+action_args+')LX/03pB;')
+    check(method('LX/0Ghy;','A01','('+action_args+')LX/03pB;').get_code().get_registers_size()==41,
+          'Native action factory layout changed')
+    for wire,register in [('user_id',1),('container_module',8)]:
+        at=reference_index(action,wire)
+        check(registers(action[at+1])==[4,0,register] and
+              refs(action[at+1])==['LX/06t9;->AQH('+STRING*2+')V'],
+              'Native action wire mapping changed: '+wire)
+    for dest,source in [(1,23),(9,24),(8,25)]:
+        check(any(i.get_name()=='move-object/from16' and registers(i)==[dest,source] for i in action),
+              'Native action argument changed')
+    reference_index(code('LX/0BSC;','A00','(I)'+STRING),'friendships/%s/%s/')
+    init=code(action_enum,'<clinit>','()V')
+    enum_destroy=reference_index(init,'destroy')
+    check(any(action_enum+'->A09'+action_enum in refs(i) for i in init[enum_destroy+1:enum_destroy+6]),
+          'Native enum no longer denotes unfollow')
+    check(found[unfollow_cb].get_superclassname()=='LX/06z8;' and
+          has_call(code(unfollow_cb,'A0C','('+OBJECT+')V'),unfollow_cb+'->success('+OBJECT+')V') and
+          has_call(code(unfollow_cb,'A0B','(LX/05OB;)V'),unfollow_cb+'->failure('+OBJECT+')V'),
+          'Unfollow native callback overrides missing')
+    ack=code(unfollow,'acknowledged','('+OBJECT+')Z')
+    check(found['LX/0GN1;'].get_superclassname()=='LX/05hR;' and
+          reference_index(ack,'LX/0GN1;->A00LX/0S0y;')>=0 and
+          has_call(ack,'LX/05hR;->EkW()Z'),'Unfollow server status/friction gate missing')
+    check(has_call(code(unfollow_controller,'beforeWrite'),unfollow+'->request('+activity+OBJECT+STRING*2+unfollow_cb+')'+OBJECT),
+          'Unfollow controller does not use the fixed native bridge')
+
     with apk.open('rb') as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
     return {
         'apk_sha256':digest,
@@ -334,6 +413,8 @@ def verify(apk: Path) -> dict:
         'individual_relationship_native_factory':status_factory,
         'individual_relationship_explicit_boolean_parser_hook':True,
         'profile_route_uses_stable_numeric_id':True,
+        'single_target_unfollow_native_factory':action_factory,
+        'unfollow_requires_fresh_read_and_readback_in_controller':True,
         'scope':'Static emitted-DEX verification only. No signature, ART, device or live Instagram behavior assertion.',
     }
 

@@ -23,6 +23,11 @@ private const val BRIDGE="Lcom/feurstagram/extension/FollowingNative;"
 private const val PAGE="Lcom/feurstagram/extension/FollowingPageNative;"
 private const val STATUS="Lcom/feurstagram/extension/RelationshipStatusNative;"
 private const val STATUS_CALLBACK="Lcom/feurstagram/extension/RelationshipStatusCallback;"
+private const val UNFOLLOW="Lcom/feurstagram/extension/RelationshipUnfollowNative;"
+private const val UNFOLLOW_CALLBACK="Lcom/feurstagram/extension/RelationshipUnfollowCallback;"
+private const val NATIVE_ACTION="LX/0GlK;"
+private const val ACTION_RESPONSE="LX/0GN1;"
+private const val CONTEXT="Landroid/content/Context;"
 private const val STATUS_FACTORY="LX/0Ghy;"
 private const val STATUS_PARSER="LX/0GiJ;"
 private const val STATUS_MODEL="LX/0GjS;"
@@ -237,6 +242,112 @@ val followingPaginationPatch=bytecodePatch(
                 :missing
                 const/4 v0, 0x0
                 return-object v0
+            """)
+        }
+
+        // Existing native user action factory, not a standalone HTTP request.
+        // A01 accepts context/session, optional attribution, user ID, action and module.
+        // Verify frozen mapping and action enum before adding the single-target bridge.
+        val actionArgs=listOf(CONTEXT,SESSION,"LX/0024;","Lcom/instagram/search/common/analytics/SearchContext;","LX/0GMA;")+
+            List(5){BOOLEAN}+listOf("Ljava/lang/Integer;","Ljava/lang/Long;")+List(17){STRING}+listOf("Lorg/json/JSONObject;")
+        val actionFactory=method(STATUS_FACTORY,"A01",actionArgs,REQUEST)
+        if(!AccessFlags.STATIC.isSet(actionFactory.accessFlags)||actionFactory.implementation!!.registerCount!=41||
+            classDefBy(ACTION_RESPONSE).superclass!="LX/05hR;")throw PatchException("Native action factory/model changed")
+        anchors(actionFactory,"user_id","container_module","radio_type","create")
+        val format=method("LX/0BSC;","A00",listOf("I"),STRING)
+        anchors(format,"friendships/%s/%s/")
+        val enumInit=method(NATIVE_ACTION,"<clinit>",emptyList(),"V")
+        anchors(enumInit,"UserActionUnfollow","destroy")
+        val enumCode=enumInit.instructions.toList()
+        val destroyAt=enumCode.indexOfFirst { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string=="destroy" }
+        if(destroyAt<0||enumCode.drop(destroyAt+1).take(5).none {
+            val field=(it as? ReferenceInstruction)?.reference as? FieldReference
+            it.opcode==Opcode.SPUT_OBJECT&&field?.definingClass==NATIVE_ACTION&&field.name=="A09"&&field.type==NATIVE_ACTION
+        })throw PatchException("Native unfollow enum changed")
+        val actionCode=actionFactory.instructions.toList()
+        fun actionArgument(wire:String,register:Int){
+            val at=actionCode.indexOfFirst { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string==wire }
+            val call=actionCode.getOrNull(at+1) as? com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+            val ref=(actionCode.getOrNull(at+1) as? ReferenceInstruction)?.reference as? MethodReference
+            if(at<0||call?.registerCount!=3||call.registerC!=4||call.registerD!=0||call.registerE!=register||
+                ref?.definingClass!="LX/06t9;"||ref.name!="AQH")
+                throw PatchException("Native action wire argument changed: $wire")
+        }
+        actionArgument("user_id",1);actionArgument("container_module",8)
+        fun actionMove(dest:Int,source:Int){
+            if(actionCode.none { it.opcode==Opcode.MOVE_OBJECT_FROM16&&(it as? TwoRegisterInstruction)?.registerA==dest&&it.registerB==source })
+                throw PatchException("Native action argument mapping changed: $dest")
+        }
+        actionMove(1,23);actionMove(9,24);actionMove(8,25)
+        if(!calls(actionFactory,"LX/0BSC;","A00",listOf("I"),STRING)||
+            !calls(actionFactory,"LX/06t8;","A0P",emptyList(),REQUEST)||
+            !calls(actionFactory,"LX/03oN;","A02",listOf("LX/0weE;","LX/0weE;",SESSION),"LX/03oV;"))
+            throw PatchException("Native action serializer changed")
+        val actionParser=method("LX/0GMJ;","unsafeParseFromJson",listOf(JSON_PARSER),OBJECT)
+        anchors(actionParser,"previous_following","growth_friction_detail")
+        mutableClassDefBy(UNFOLLOW_CALLBACK).apply {
+            setSuperClass(NATIVE_CALLBACK)
+            addBridge("A0C",listOf(OBJECT),"V",2,"""
+                invoke-virtual { p0, p1 }, $UNFOLLOW_CALLBACK->success($OBJECT)V
+                return-void
+            """)
+            addBridge("A0B",listOf("LX/05OB;"),"V",2,"""
+                invoke-virtual { p0, p1 }, $UNFOLLOW_CALLBACK->failure($OBJECT)V
+                return-void
+            """)
+        }
+        mutableClassDefBy(UNFOLLOW).apply {
+            fun actionBridge(name:String,args:List<String>,result:String,registers:Int,body:String) {
+                val stub=methods.single { it.name==name&&it.params==args&&it.returnType==result }
+                methods.remove(stub);addBridge(name,args,result,registers,body,stub.accessFlags)
+            }
+            val actionDescriptor=actionArgs.joinToString("")
+            val emptyBefore=(3..11).joinToString("\n") { "move-object/from16 v$it, v2" }
+            val emptyAfter=(15..29).joinToString("\n") { "move-object/from16 v$it, v2" }
+            actionBridge("request",listOf(ACTIVITY,OBJECT,STRING,STRING,UNFOLLOW_CALLBACK),OBJECT,35,"""
+                move-object/from16 v0, p4
+                if-eqz v0, :missing
+                invoke-static/range { p0 .. p3 }, $UNFOLLOW->allowed($ACTIVITY$OBJECT$STRING$STRING)Z
+                move-result v0
+                if-eqz v0, :missing
+                move-object/from16 v0, p0
+                move-object/from16 v1, p1
+                check-cast v1, $SESSION
+                const/4 v2, 0x0
+                $emptyBefore
+                move-object/from16 v12, p3
+                sget-object v13, $NATIVE_ACTION->A09:$NATIVE_ACTION
+                iget-object v13, v13, $NATIVE_ACTION->A00:$STRING
+                const-string v15, "destroy"
+                invoke-virtual { v15, v13 }, Ljava/lang/String;->equals($OBJECT)Z
+                move-result v15
+                if-eqz v15, :missing
+                const-string v14, "cabessa_follower_management"
+                $emptyAfter
+                invoke-static/range { v0 .. v29 }, $STATUS_FACTORY->A01($actionDescriptor)$REQUEST
+                move-result-object v0
+                if-eqz v0, :missing
+                move-object/from16 v1, p4
+                invoke-virtual { v0, v1 }, $REQUEST->A0B($NATIVE_CALLBACK)V
+                const v1, 0x518fd50f
+                invoke-static { v0, v1 }, LX/02yg;->A04(LX/0lmd;I)V
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            actionBridge("acknowledged",listOf(OBJECT),"Z",2,"""
+                instance-of v0, p0, $ACTION_RESPONSE
+                if-eqz v0, :missing
+                check-cast p0, $ACTION_RESPONSE
+                iget-object v0, p0, $ACTION_RESPONSE->A00:LX/0S0y;
+                if-nez v0, :missing
+                invoke-virtual { p0 }, LX/05hR;->EkW()Z
+                move-result v0
+                return v0
+                :missing
+                const/4 v0, 0x0
+                return v0
             """)
         }
 
