@@ -48,7 +48,7 @@ def verify(apk: Path) -> dict:
     logger.remove()
     from androguard.core.dex import DEX
     wanted={BRIDGE,PAGE,CALLBACK,LOADER,RESPONSE,MODEL,API,'LX/0HNn;','LX/0GiT;',
-            'LX/06z8;','LX/03pB;','LX/05hR;','LX/078z;',
+            'LX/06z8;','LX/03pB;','LX/05hR;','LX/078z;','LX/0INI;',
             'Lcom/instagram/profile/notificationsettings/SubscriptionManagementRepository;'}
     found={}
     with zipfile.ZipFile(apk) as archive:
@@ -99,20 +99,40 @@ def verify(apk: Path) -> dict:
     call=fetch[call_at]
     check(call.get_name()=='invoke-static/range' and registers(call)==list(range(5)),
           'Following factory argument range changed')
-    prefix=fetch[call_at-5:call_at]
-    check([i.get_name() for i in prefix[:3]]==['move-object','move-object','const/4'] and
+    prefix=fetch[call_at-4:call_at]
+    check([i.get_name() for i in prefix]==['move-object','move-object','const/4','move-object'] and
           registers(prefix[0])==[0,5] and registers(prefix[1])==[1,6] and
-          registers(prefix[2])==[2] and literal(prefix[2])==[0] and
-          prefix[3].get_name().startswith('const-string') and registers(prefix[3])==[3] and
-          refs(prefix[3])==['subscription_notification_management_page'] and
-          prefix[4].get_name()=='move-object' and registers(prefix[4])==[4,7],
+          registers(prefix[2])==[2] and literal(prefix[2])==[0] and registers(prefix[3])==[4,7],
           'Expected factory(session,path,null query,module,cursor) arguments were not emitted')
     guard=PAGE+'->requestAllowed('+STRING*3+')Z'
+    module_ref=PAGE+'->requestModule('+STRING*2+')'+STRING
+    owner_at=reference_index(fetch,BRIDGE+'->owner('+OBJECT+')'+STRING)
     guard_at=reference_index(fetch,guard)
-    check(guard_at<call_at and registers(fetch[guard_at])==[0,6,7] and
-          has_call(fetch[:guard_at],BRIDGE+'->owner('+OBJECT+')'+STRING),
-          'Own-account route/cursor gate is missing before request creation')
+    module_at=reference_index(fetch,module_ref)
+    check(owner_at==1 and guard_at==3 and module_at==6 and call_at==14 and
+          registers(fetch[owner_at])==[5] and fetch[2].get_name()=='move-result-object' and registers(fetch[2])==[4] and
+          registers(fetch[guard_at])==[4,6,7] and fetch[4].get_name()=='move-result' and registers(fetch[4])==[0] and
+          fetch[5].get_name()=='if-eqz' and registers(fetch[5])==[0] and
+          registers(fetch[module_at])==[4,6] and fetch[7].get_name()=='move-result-object' and registers(fetch[7])==[3] and
+          fetch[8].get_name()=='if-eqz' and registers(fetch[8])==[3] and
+          fetch[9].get_name()=='check-cast' and registers(fetch[9])==[5] and SESSION in refs(fetch[9]),
+          'Own-account route, module and cursor gates are missing before request creation')
     check(fetch[0].get_name()=='if-eqz' and registers(fetch[0])==[8], 'Null callback is not guarded')
+    # DEX branches use offsets in 16-bit code units. All three denial paths must
+    # land on the same final null return, never on the scheduler or factory.
+    offsets=[0]
+    for instruction in fetch:offsets.append(offsets[-1]+instruction.get_length())
+    for branch in (0,5,8):
+        check(offsets[branch]+2*fetch[branch].get_ref_off()==offsets[-3],
+              'Denied request does not branch to null return')
+    check(fetch[-2].get_name()=='const/4' and registers(fetch[-2])==[0] and literal(fetch[-2])==[0] and
+          fetch[-1].get_name()=='return-object' and registers(fetch[-1])==[0], 'Denied return is not null')
+    module=code(PAGE,'requestModule','('+STRING*2+')'+STRING)
+    reference_index(module,'subscription_notification_management_page')
+    reference_index(module,'reel_viewer_settings_page')
+    gate=code(PAGE,'requestAllowed','('+STRING*3+')Z')
+    check(has_call(gate,module_ref) and has_call(gate,PAGE+'->validCursor('+STRING+')Z'),
+          'Route/module or cursor policy missing from Java gate')
     check(has_call(fetch[call_at:],'LX/03pB;->A0B(LX/06z8;)V') and
           has_call(fetch[call_at:],'LX/02yg;->A04(LX/0lmd;I)V'), 'Real native callback/scheduler is missing')
     check(has_call(code(BRIDGE,'cancel'),'LX/03pB;->cancel()V'),'Native cancel bridge missing')
@@ -128,6 +148,14 @@ def verify(apk: Path) -> dict:
     route=code('Lcom/instagram/profile/notificationsettings/SubscriptionManagementRepository;','B6y')
     reference_index(route,'friendships/%s/following/');reference_index(route,'subscription_notification_management_page')
     check(has_call(route,request_ref),'Native same-owner request route changed')
+    followers_route=code('LX/0INI;','B6y','('+STRING*2+')LX/02DN;')
+    reference_index(followers_route,'friendships/%s/followers/')
+    reference_index(followers_route,'reel_viewer_settings_page')
+    follower_factory=API+'->A04('+SESSION+STRING*3+')LX/03pB;'
+    check(has_call(followers_route,follower_factory),'Native follower factory changed')
+    native_serializer=API+'->A05'+method(API,'A05').get_descriptor().replace(' ','')
+    check(has_call(code(API,'A04','('+SESSION+STRING*3+')LX/03pB;'),native_serializer),
+          'Follower factory no longer delegates to verified native serializer')
 
     check(found[CALLBACK].get_superclassname()=='LX/06z8;','Callback native superclass missing')
     check(found['LX/06z8;'].get_superclassname()==OBJECT and not any(m.get_name()=='<init>' for m in found['LX/06z8;'].get_methods()),
@@ -209,7 +237,8 @@ def verify(apk: Path) -> dict:
         'new_nullable_page_bridges':['acknowledged','rawUsers','hasMore'], 'new_page_bridge_count':3,
         'native_callback_overrides':['A0C(Object)','A0B(LX/05OB;)'],
         'factory_signature':request_ref,
-        'factory_argument_order':['session','own following path','null query','subscription_notification_management_page','continuation cursor'],
+        'factory_argument_order':['session','own directory path','null query','verified route-specific native module','continuation cursor'],
+        'native_modules':{'following':'subscription_notification_management_page','followers':'reel_viewer_settings_page'},
         'wire_arguments':{'query':'A05 p2 (v5)','max_id':'A05 p4 (v7)'},
         'nullable_model_fields':{'users':'EA2/A0l','has_more':'CTs/A0C','next_max_id':'D1c/A0b'},
         'response_status_gated':True,'loader_validation_before_conversion':True,'callback_weak_reference':True,

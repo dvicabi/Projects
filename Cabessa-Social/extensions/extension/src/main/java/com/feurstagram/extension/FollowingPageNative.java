@@ -28,10 +28,17 @@ public final class FollowingPageNative {
         return hasMore?validCursor(cursor):cursor==null||cursor.isEmpty();
     }
 
+    /** Select the native module only for the signed-in owner's exact unfiltered route. */
+    public static String requestModule(String owner,String path){
+        String id=FeedMuteRules.id(owner);
+        if(id==null)return null;
+        if(("friendships/"+id+"/following/").equals(path))return "subscription_notification_management_page";
+        if(("friendships/"+id+"/followers/").equals(path))return "reel_viewer_settings_page";
+        return null;
+    }
+
     /** The bridge may only request the signed-in owner's unfiltered directory. */
     public static boolean requestAllowed(String owner,String path,String cursor){
-        String id=FeedMuteRules.id(owner);
-        return id!=null&&(("friendships/"+id+"/following/").equals(path)||("friendships/"+id+"/followers/").equals(path))
-                &&(cursor==null||validCursor(cursor));
+        return requestModule(owner,path)!=null&&(cursor==null||validCursor(cursor));
     }
 }

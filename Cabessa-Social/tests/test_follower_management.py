@@ -39,6 +39,12 @@ public class RelationshipHarness {
   check(RelationshipComparison.select(complete(),incoming,RelationshipComparison.Mode.NOT_FOLLOWED_BACK,"").size()==3,"explicit no outgoing");
   outgoing.reset();check(!RelationshipComparison.ready(outgoing,incoming),"refresh invalidates");
   check(FollowingPageNative.requestAllowed("7","friendships/7/followers/",null),"own followers");
+  check("reel_viewer_settings_page".equals(FollowingPageNative.requestModule("7","friendships/7/followers/")),"follower module");
+  check("subscription_notification_management_page".equals(FollowingPageNative.requestModule("7","friendships/7/following/")),"following module");
+  check(FollowingPageNative.requestModule("7","friendships/8/followers/")==null,"foreign module");
+  check(FollowingPageNative.requestModule("7","friendships/7/followers/?query=x")==null,"filtered module");
+  check(FollowingPageNative.requestModule("7","friendships/7/destroy/")==null,"write module");
+  check(FollowingPageNative.requestModule(null,"friendships/7/followers/")==null,"missing owner");
   check(FollowingPageNative.requestAllowed("7","friendships/7/followers/","opaque+/=x"),"own continuation");
   check(!FollowingPageNative.requestAllowed("7","friendships/8/followers/",null),"foreign owner");
   check(!FollowingPageNative.requestAllowed("7","friendships/7/followers/?query=x",null),"filtered route");

@@ -190,23 +190,17 @@ val followingPaginationPatch=bytecodePatch(
             bridge("fetch",listOf(OBJECT,STRING,STRING,CALLBACK),OBJECT,9,"""
                 if-eqz p3, :missing
                 invoke-static { p0 }, $BRIDGE->owner($OBJECT)$STRING
-                move-result-object v0
-                invoke-static { v0, p1, p2 }, $PAGE->requestAllowed($STRING$STRING$STRING)Z
+                move-result-object v4
+                invoke-static { v4, p1, p2 }, $PAGE->requestAllowed($STRING$STRING$STRING)Z
                 move-result v0
                 if-eqz v0, :missing
+                invoke-static { v4, p1 }, $PAGE->requestModule($STRING$STRING)$STRING
+                move-result-object v3
+                if-eqz v3, :missing
                 check-cast p0, $SESSION
                 move-object v0, p0
                 move-object v1, p1
                 const/4 v2, 0x0
-                const-string v3, "/followers/"
-                invoke-virtual { p1, v3 }, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
-                move-result v3
-                if-eqz v3, :following_source
-                const-string v3, "reel_viewer_settings_page"
-                goto :source_ready
-                :following_source
-                const-string v3, "subscription_notification_management_page"
-                :source_ready
                 move-object v4, p2
                 invoke-static/range { v0 .. v4 }, $API->A00($SESSION$STRING$STRING$STRING$STRING)LX/02DN;
                 move-result-object v0
