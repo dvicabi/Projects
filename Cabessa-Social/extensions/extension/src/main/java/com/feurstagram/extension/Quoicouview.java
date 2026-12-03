@@ -129,13 +129,26 @@ public final class Quoicouview {
     /** Install on the tab-bar root; inert unless the mode is on. */
     static void install(ViewGroup root) {
         if (root == null || !Config.isQuoicouviewEnabled()) return;
+        ViewGroup previous=sRoot.get();
+        if(previous!=null&&previous.getRootView()!=root.getRootView()){
+            sTray=new WeakReference<>(null);
+            sHeart=new WeakReference<>(null);
+            sInboxAdapter=new WeakReference<>(null);
+            sTrayLaunch=new WeakReference<>(null);
+            sStackedViewer=new WeakReference<>(null);
+            sResumedController=new WeakReference<>(null);
+            sAwaitingViewer=false;sStackNextViewer=false;
+        }
         sRoot = new WeakReference<>(root);
         // The feed builds its tray after the inbox may have bound the row, and
         // rebuilds it now and then: place it in the row whenever it shows up.
+        WeakReference<ViewGroup> installedRoot=new WeakReference<>(root);
         root.getViewTreeObserver().addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
             @Override
             public void onGlobalLayout() {
                 try {
+                    ViewGroup current=installedRoot.get();
+                    if(current==null||sRoot.get()!=current||!current.isAttachedToWindow())return;
                     adoptTray(null);
                     adoptHeart();
                     resumeLateController();
@@ -257,7 +270,7 @@ public final class Quoicouview {
     private static Object pauseController() {
         Object controller = sResumedController.get();
         sResumedController = new WeakReference<>(null);
-        return controller;
+        return isFeedAttached(controller)?controller:null;
     }
 
     /**
@@ -292,21 +305,9 @@ public final class Quoicouview {
         }
     }
 
-    /** Whether the fragment a tray controller belongs to is attached. */
+    /** Unknown, destroyed or unbound owners cannot receive synthetic lifecycle calls. */
     private static boolean isFeedAttached(Object controller) {
-        try {
-            Class<?> fragment = Class.forName("androidx.fragment.app.Fragment", false,
-                    controller.getClass().getClassLoader());
-            for (Field field : controller.getClass().getDeclaredFields()) {
-                if (!fragment.isAssignableFrom(field.getType())) continue;
-                field.setAccessible(true);
-                Object owner = field.get(controller);
-                if (owner != null) return (Boolean) fragment.getMethod("isAdded").invoke(owner);
-            }
-        } catch (Throwable ignored) {
-            // a controller Instagram reshaped: its own checks are all there is
-        }
-        return true;
+        return TrayLifecycleGuard.attached(controller);
     }
 
     /** Called by the tray controller with the parameters of each story launch it makes. */
@@ -462,6 +463,10 @@ public final class Quoicouview {
         View tray = tray();
         if (tray == null) return;
         ViewParent parent = tray.getParent();
+        if (row != null && row.isAttachedToWindow()) {
+            ViewGroup root=sRoot.get();
+            if(root==null||row.getRootView()!=root.getRootView())return;
+        }
         if (row == null) {
             // A tray in a row that is on screen is where it belongs.
             if (parent instanceof StoriesTrayRow.Host && ((View) parent).isAttachedToWindow()) return;
@@ -480,7 +485,7 @@ public final class Quoicouview {
      */
     private static View tray() {
         ViewGroup root = sRoot.get();
-        if (root == null) return null;
+        if (root == null||!root.isAttachedToWindow()) return null;
         int id = Hiders.resolveId(root.getContext(), "reels_tray_container");
         View tray = id == 0 ? null : root.getRootView().findViewById(id);
         return tray != null ? tray : sTray.get();
