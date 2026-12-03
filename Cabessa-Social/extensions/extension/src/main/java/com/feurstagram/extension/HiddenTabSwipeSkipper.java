@@ -81,6 +81,8 @@ public final class HiddenTabSwipeSkipper {
     private static final class InstallWatcher
             implements ViewTreeObserver.OnGlobalLayoutListener {
         private WeakReference<ViewGroup> root;
+        private WeakReference<View> bound=new WeakReference<>(null);
+        private boolean hooked;
 
         InstallWatcher(ViewGroup root) {
             this.root = new WeakReference<>(root);
@@ -90,6 +92,9 @@ public final class HiddenTabSwipeSkipper {
         public void onGlobalLayout() {
             ViewGroup r = root.get();
             if (r == null||!r.isAttachedToWindow()) return;
+            View existing=bound.get();
+            if(existing!=null&&existing.isAttachedToWindow()&&existing.getRootView()==r.getRootView()
+                    &&(!hooked||INSTALLED.contains(existing)))return;
             Context context = r.getContext();
             if (context == null) return;
 
@@ -102,7 +107,10 @@ public final class HiddenTabSwipeSkipper {
             ViewGroup tabBar = Hiders.tabBar(r);
             if (tabBar == null || tabBar.getChildCount() == 0) return; // keep waiting for the bar
 
-            attach(pager, tabBar);
+            if(attach(pager,tabBar)){
+                bound=new WeakReference<>(pager);
+                hooked=INSTALLED.contains(pager);
+            }
         }
 
         private void detach() {
@@ -183,7 +191,10 @@ public final class HiddenTabSwipeSkipper {
                 if(current<0){cancelJump();return;}
                 View from=live.getChildAt(current);
                 if(isReachable(from)){previous=current;cancelJump();return;}
-                if(jump!=null){if(!valid(jump))cancelJump();else return;}
+                if(jump!=null){
+                    if(!valid(jump))invalidateJump();
+                    return;
+                }
                 int state=scrollState();if(state<0||state==STATE_DRAGGING)return;
                 int direction=previous<=current?1:-1;
                 int target=nearestReachable(live,current,direction);
@@ -205,19 +216,24 @@ public final class HiddenTabSwipeSkipper {
             if(scheduled!=null)pager.removeCallbacks(scheduled);
             scheduled=null;
         }
+        private void invalidateJump(){
+            cancelJump();
+            pager.removeCallbacks(recheck);
+        }
         private void schedule(Jump expected,long delay,Runnable operation){
             if(scheduled!=null)pager.removeCallbacks(scheduled);
             scheduled=()->{
                 scheduled=null;
                 try{
-                    if(!valid(expected)){if(jump==expected)cancelJump();return;}
+                    if(!valid(expected)){if(jump==expected)invalidateJump();return;}
                     operation.run();
-                }catch(RuntimeException|LinkageError ignored){if(jump==expected)cancelJump();}
+                }catch(RuntimeException|LinkageError ignored){if(jump==expected)invalidateJump();}
             };
             if(!pager.postDelayed(scheduled,delay))cancelJump();
         }
         private void retarget(Jump expected){
-            if(scrollState()==STATE_DRAGGING){cancelJump();return;}
+            int state=scrollState();
+            if(state<0||state==STATE_DRAGGING){invalidateJump();return;}
             if(setCurrentItem==null){clickWhenSettled(expected,0);return;}
             try{setCurrentItem.invoke(pager,expected.index);}
             catch(ReflectiveOperationException|RuntimeException|LinkageError ignored){clickWhenSettled(expected,0);return;}
@@ -226,16 +242,16 @@ public final class HiddenTabSwipeSkipper {
         private void clickWhenSettled(Jump expected,int attempt){
             schedule(expected,SETTLE_POLL_MS,()->{
                 int state=scrollState();
-                if(state<0||state==STATE_DRAGGING){cancelJump();return;}
+                if(state<0||state==STATE_DRAGGING){invalidateJump();return;}
                 if(state!=STATE_IDLE){
-                    if(attempt>=MAX_SETTLE_POLLS)cancelJump();
+                    if(attempt>=MAX_SETTLE_POLLS)invalidateJump();
                     else clickWhenSettled(expected,attempt+1);
                     return;
                 }
                 // Validate again after any delayed work. Click the exact same view,
                 // never whichever item happens to occupy the previous index.
-                if(!valid(expected)){cancelJump();return;}
-                cancelJump();expected.to.performClick();
+                if(!valid(expected)){invalidateJump();return;}
+                invalidateJump();expected.to.performClick();
             });
         }
         private int selectedIndex(ViewGroup bar){

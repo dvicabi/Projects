@@ -33,7 +33,8 @@ public class View {
  public final ViewTreeObserver observer=new ViewTreeObserver();
  private final List<OnAttachStateChangeListener> listeners=new ArrayList<>();
  public interface OnAttachStateChangeListener{void onViewAttachedToWindow(View v);void onViewDetachedFromWindow(View v);}
- public static final List<Runnable> queued=new ArrayList<>();
+ static final class Work {final Runnable run;final long due;Work(Runnable r,long d){run=r;due=d;}}
+ public static final List<Work> queued=new ArrayList<>();public static long clock;
  public android.content.Context getContext(){return new android.content.Context();}
  public android.content.res.Resources getResources(){return new android.content.res.Resources();}
  public View getRootView(){return root;}
@@ -43,11 +44,14 @@ public class View {
  public int getId(){return id;}public ViewTreeObserver getViewTreeObserver(){return observer;}
  public void addOnAttachStateChangeListener(OnAttachStateChangeListener l){listeners.add(l);}
  public void removeOnAttachStateChangeListener(OnAttachStateChangeListener l){listeners.remove(l);}
- public boolean postDelayed(Runnable r,long d){queued.add(r);return true;}
- public void removeCallbacks(Runnable r){queued.removeIf(x->x==r);}
+ public boolean postDelayed(Runnable r,long d){queued.add(new Work(r,clock+d));return true;}
+ public void removeCallbacks(Runnable r){queued.removeIf(x->x.run==r);}
  public boolean performClick(){clicks++;return true;}
  public void detach(){attached=false;for(var l:new ArrayList<>(listeners))l.onViewDetachedFromWindow(this);}
- public static void drain(){int max=100;while(!queued.isEmpty()){if(--max==0)throw new AssertionError("unbounded callbacks");queued.remove(0).run();}}
+ public static void drain(){int max=100;while(!queued.isEmpty()){
+  if(--max==0)throw new AssertionError("unbounded callbacks");
+  queued.sort(Comparator.comparingLong(w->w.due));Work work=queued.remove(0);clock=work.due;work.run.run();
+ }}
 }''',
 "android/view/ViewGroup.java":r'''package android.view;
 public class ViewGroup extends View {public final java.util.List<View> children=new java.util.ArrayList<>();public int getChildCount(){return children.size();}public View getChildAt(int i){return i>=0&&i<children.size()?children.get(i):null;}}''',
@@ -68,7 +72,7 @@ public class NavigationHarness {
   final ViewGroup root=new ViewGroup(),bar=new ViewGroup();
   final Pager pager=new Pager();final View hidden=new View(),next=new View(){@Override public boolean performClick(){hidden.selected=false;selected=true;return super.performClick();}},create=new View();
   Fixture(){
-   View.queued.clear();bar.root=root;pager.root=root;root.found=pager;hidden.id=1;hidden.selected=true;hidden.visibility=View.GONE;next.id=2;create.id=4;
+   View.queued.clear();View.clock=0;bar.root=root;pager.root=root;root.found=pager;hidden.id=1;hidden.selected=true;hidden.visibility=View.GONE;next.id=2;create.id=4;
    bar.children.add(hidden);bar.children.add(create);bar.children.add(next);Hiders.bar=bar;
    HiddenTabSwipeSkipper.install(root);root.observer.layout();
    check(pager.observer.scrolls.size()==1,"installed once");
@@ -90,6 +94,8 @@ public class NavigationHarness {
   f=new Fixture();f.scroll();f.hidden.selected=false;f.next.selected=true;View.drain();check(f.pager.jumps==0&&f.next.clicks==0,"already reached live page");
   f=new Fixture();f.pager.throwsOnJump=true;f.scroll();View.drain();check(f.pager.jumps>=1&&f.next.clicks==1&&f.create.clicks==0,"one fallback to the exact real page");
   f=new Fixture();f.pager.throwsOnState=true;f.scroll();View.drain();check(f.pager.jumps==0&&f.next.clicks==0,"unknown state never retargets");
+  f=new Fixture();f.scroll();f.pager.throwsOnState=true;View.drain();check(f.pager.jumps==0&&f.next.clicks==0,"state failure between scheduling and dispatch");
+  f=new Fixture();f.root.observer.layout();f.root.observer.layout();check(f.pager.observer.scrolls.size()==1,"repeat layout does not stack listeners");
   f=new Fixture();f.scroll();f.pager.state=1;View.drain();check(f.pager.jumps==0&&f.next.clicks==0,"finger down prevents retarget");
   f=new Fixture();f.pager.throwsOnJump=true;f.pager.state=2;f.scroll();View.drain();check(f.next.clicks==0,"bounded settling never forces click while moving");
  }
