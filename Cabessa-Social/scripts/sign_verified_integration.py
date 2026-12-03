@@ -141,10 +141,14 @@ def main() -> None:
     if importlib.metadata.version("androguard") != "4.1.3":
         raise ValueError("The reviewed Androguard 4.1.3 verifier environment is required.")
     tools = preflight_tools(profile)
-    previous = json.loads((ROOT / "release/0.1.6/build-receipt.json").read_text())
+    previous = json.loads((ROOT / "release/0.2.0-beta.1/build-receipt.json").read_text())
+    original_owner = json.loads((ROOT / "release/0.1.6/build-receipt.json").read_text())
     expected_signer = previous["signer_certificate_sha256"]
-    if previous["package"] != PACKAGE:
-        raise ValueError("Owner update identity does not match the current package.")
+    if (previous["package"] != PACKAGE or original_owner["package"] != PACKAGE
+            or original_owner["signer_certificate_sha256"] != expected_signer
+            or previous.get("signed_release") is not True
+            or previous.get("apk_signature_verified") is not True):
+        raise ValueError("Owner update identity does not match both previous signed releases.")
     keystore_value = os.environ.get("CABESSA_KEYSTORE", "")
     alias = os.environ.get("CABESSA_KEY_ALIAS", "")
     if not keystore_value or not alias or not os.environ.get("CABESSA_KEYSTORE_PASS"):
@@ -215,9 +219,10 @@ def main() -> None:
             raise ValueError("Source changed during owner signing.")
         result = {
             "schema_version": 1, "created_utc": datetime.now(timezone.utc).isoformat(),
-            "release_version": release, "package": PACKAGE, "apk_file": signed.name,
+            "release_version": release, "version_code": 386214584,
+            "package": PACKAGE, "apk_file": signed.name,
             "apk_sha256": signed_hash, "signer_certificate_sha256": expected_signer,
-            "previous_owner_version": "0.1.6", "same_owner_signer": True,
+            "previous_owner_version": previous["release_version"], "same_owner_signer": True,
             "strict_integration_receipt_sha256": sha256(record_path),
             "strict_unsigned_apk_sha256": unsigned_hash,
             "application_payload_preserved": True,

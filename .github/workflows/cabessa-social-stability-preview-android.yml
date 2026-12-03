@@ -87,7 +87,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: cabessa-social-0.2.0-beta.1-android-evidence
+          name: cabessa-social-0.2.0-beta.3-stability-android-evidence
           path: |
             Cabessa-Social/build/android-smoke/source-receipt.json
             Cabessa-Social/build/android-smoke/instrumentation.txt

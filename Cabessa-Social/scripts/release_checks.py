@@ -295,7 +295,7 @@ def check_badging(text: str) -> None:
     package = re.search(r"^package: name='([^']+)'", text, re.M)
     if not package or package[1] != PACKAGE:
         fail("Unexpected application package.")
-    if not re.search(r"^package: .*versionCode='386214582'(?: |$)", text, re.M):
+    if not re.search(r"^package: .*versionCode='386214584'(?: |$)", text, re.M):
         fail("Unexpected Cabessa Social versionCode.")
     label = re.search(r"^application-label:'([^']*)'", text, re.M)
     if not label or label[1] != LABEL:

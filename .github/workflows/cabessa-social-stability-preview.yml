@@ -97,9 +97,9 @@ jobs:
       - name: Preserve verified compiled patch bundle
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: cabessa-social-0.2.0-beta.1-compiled-patches
+          name: cabessa-social-0.2.0-beta.3-stability-compiled-patches
           path: |
-            Cabessa-Social/patches/build/libs/cabessa-social-patches-0.2.0-beta.1.mpp
+            Cabessa-Social/patches/build/libs/cabessa-social-patches-0.2.0-beta.3.mpp
             Cabessa-Social/patches/build/libs/bundle-build-receipt.json
           if-no-files-found: error
           retention-days: 7
@@ -107,7 +107,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: cabessa-social-0.2.0-beta.1-original-integration-evidence
+          name: cabessa-social-0.2.0-beta.3-stability-original-integration-evidence
           path: |
             Cabessa-Social/build/integration-dependencies.txt
             Cabessa-Social/build/integration-ci/*.json

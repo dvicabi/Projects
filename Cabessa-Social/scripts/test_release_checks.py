@@ -18,7 +18,7 @@ def good_report():
             "stepResults": [{"step": "PATCHING", "success": True}, {"step": "REBUILDING", "success": True}]}
 
 
-GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214582'\napplication-label:'Cabessa Social'\n"
+GOOD_BADGING = "package: name='com.dvircab.social' versionCode='386214584'\napplication-label:'Cabessa Social'\n"
 
 
 class ReleaseGateTests(unittest.TestCase):
@@ -191,7 +191,9 @@ class ReleaseGateTests(unittest.TestCase):
         rejected = (
             GOOD_BADGING.replace("com.dvircab.social", "com.instagram.android"),
             GOOD_BADGING.replace("Cabessa Social", "Instagram"),
-            GOOD_BADGING.replace("386214582", "386214574"),
+            GOOD_BADGING.replace("386214584", "386214574"),
+            GOOD_BADGING.replace("386214584", "386214582"),
+            GOOD_BADGING.replace("386214584", "386214583"),
             GOOD_BADGING + "application-debuggable\n",
             GOOD_BADGING + "uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'\n",
         )
