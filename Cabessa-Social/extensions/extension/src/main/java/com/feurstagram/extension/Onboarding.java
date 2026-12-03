@@ -18,7 +18,6 @@ import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -26,25 +25,16 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
-import java.util.WeakHashMap;
 
 /** A short local guide. It never requests content or changes content restrictions. */
 public final class Onboarding {
-    private static final WeakHashMap<ViewGroup, Boolean> INSTALLED = new WeakHashMap<>();
     private static WeakReference<Screen> open = new WeakReference<>(null);
-    private static boolean offeredThisProcess;
 
     private Onboarding() {}
 
-    /** Called alongside the native tab-bar observer, after its other controls are installed. */
-    public static void install(ViewGroup tabBar) {
-        if (Looper.myLooper() != Looper.getMainLooper() || tabBar == null
-                || offeredThisProcess || INSTALLED.containsKey(tabBar)) return;
-        INSTALLED.put(tabBar, Boolean.TRUE);
-        AutoPrompt prompt = new AutoPrompt(tabBar);
-        tabBar.addOnAttachStateChangeListener(prompt);
-        if (tabBar.isAttachedToWindow()) prompt.attach();
-    }
+    /** Compatibility entry point. The guide is manual-only, including a fresh install.
+     * No startup observer, timer, preference mutation or automatic dialog. */
+    public static void install(ViewGroup tabBar) {}
 
     /** Convenience for a focused Activity; Settings dialogs should supply their clicked anchor. */
     public static Dialog show(Activity activity) {
@@ -78,88 +68,12 @@ public final class Onboarding {
             screen = new Screen(activity, session, owner);
             open = new WeakReference<>(screen);
             screen.dialog.show();
-            offeredThisProcess = true;
             screen.main.postDelayed(screen.identityCheck, 250L);
             return screen.dialog;
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException | LinkageError ignored) {
             if (screen != null) screen.dispose();
             return null;
         }
-    }
-
-    /** A weak, event-driven first-use probe, removed as soon as a decision is known. */
-    private static final class AutoPrompt implements View.OnAttachStateChangeListener,
-            ViewTreeObserver.OnGlobalLayoutListener, ViewTreeObserver.OnWindowFocusChangeListener, Runnable {
-        private final WeakReference<ViewGroup> target;
-        private ViewTreeObserver observer;
-        private boolean queued;
-        private int attempts;
-
-        AutoPrompt(ViewGroup target) { this.target = new WeakReference<>(target); }
-
-        void attach() {
-            ViewGroup view = target.get();
-            if (view == null) return;
-            detach();
-            observer = view.getViewTreeObserver();
-            observer.addOnGlobalLayoutListener(this);
-            observer.addOnWindowFocusChangeListener(this);
-            schedule();
-        }
-
-        void detach() {
-            ViewGroup view = target.get();
-            if (view != null) view.removeCallbacks(this);
-            queued = false;
-            if (observer != null && observer.isAlive()) {
-                observer.removeOnGlobalLayoutListener(this);
-                observer.removeOnWindowFocusChangeListener(this);
-            }
-            observer = null;
-        }
-
-        void finish() {
-            detach();
-            ViewGroup view = target.get();
-            if (view != null) view.removeOnAttachStateChangeListener(this);
-        }
-
-        private void schedule() {
-            ViewGroup view = target.get();
-            if (offeredThisProcess) { finish(); return; }
-            if (view != null && !queued) { queued = true; view.post(this); }
-        }
-
-        @Override public void run() {
-            queued = false;
-            if (offeredThisProcess) { finish(); return; }
-            ViewGroup view = target.get();
-            if (view == null || !view.isAttachedToWindow() || !view.hasWindowFocus()) return;
-            Activity activity = Activities.forViewStrict(view);
-            if (activity == null || !activity.hasWindowFocus()) return;
-            try {
-                Object session = FollowingNative.session(activity);
-                if (session == null || FeedMuteRules.id(FollowingNative.owner(session)) == null) return;
-            } catch (RuntimeException | LinkageError ignored) { return; }
-            int decision = OnboardingProgress.read(activity);
-            if (decision != OnboardingProgress.UNSEEN) {
-                // Corrupt/unreadable preferences do not cause a prompt on every layout.
-                offeredThisProcess = true;
-                finish();
-                return;
-            }
-            if (showInternal(activity) != null) finish();
-            else if (++attempts >= 3) {
-                // A broken/vanishing window must not trigger a dialog attempt on every layout.
-                offeredThisProcess = true;
-                finish();
-            }
-        }
-
-        @Override public void onGlobalLayout() { schedule(); }
-        @Override public void onWindowFocusChanged(boolean focused) { if (focused) schedule(); }
-        @Override public void onViewAttachedToWindow(View view) { attach(); }
-        @Override public void onViewDetachedFromWindow(View view) { detach(); }
     }
 
     private static final class Screen implements Application.ActivityLifecycleCallbacks {

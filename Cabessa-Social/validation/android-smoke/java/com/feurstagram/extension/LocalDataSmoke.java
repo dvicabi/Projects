@@ -222,6 +222,11 @@ final class LocalDataSmoke implements AutoCloseable {
 
     private void exerciseGuide(SmokeUiActivity source) throws Exception {
         h.main(() -> { SmokeInstrumentation.require(source.getSharedPreferences("cabessa_onboarding_v1", 0).edit().clear().commit(), "Could not reset isolated guide fixture"); return null; });
+        h.main(() -> { Onboarding.install((android.view.ViewGroup)root(source)); return null; });
+        h.waitForIdleSync();
+        SmokeInstrumentation.require(h.main(() -> source.hasWindowFocus()
+                && OnboardingProgress.read(source) == OnboardingProgress.UNSEEN),
+                "Fresh startup opened or changed the optional guide");
         Object first = guide(source);
         Button oldPrimary = (Button) SmokeInstrumentation.field(first, "primary");
         h.main(() -> { oldPrimary.performClick(); return null; });
@@ -232,6 +237,12 @@ final class LocalDataSmoke implements AutoCloseable {
         h.await("covered guide dismissed", 5000, () -> !oldDialog.isShowing());
         h.main(() -> { cover.finish(); return null; });
         h.await("guide source refocused", 5000, source::hasWindowFocus);
+        h.main(() -> { Onboarding.install((android.view.ViewGroup)root(source)); return null; });
+        h.waitForIdleSync();
+        SmokeInstrumentation.require(h.main(() -> source.hasWindowFocus()
+                && OnboardingProgress.read(source) == OnboardingProgress.UNSEEN),
+                "Interrupted manual guide reopened automatically");
+        checks.add("optional_guide_is_manual_only_on_startup_and_return");
         Object fresh = guide(source);
         h.main(() -> { SmokeInstrumentation.require(oldPrimary.performClick(), "Retained old guide callback not delivered"); return null; });
         SmokeInstrumentation.require(h.main(() -> (Integer) SmokeInstrumentation.field(first, "step") == 1

@@ -74,9 +74,9 @@ def queue():
     body += [ins('return-object', (0,), length=2),
              ins('const/4', (0,), literal=0, length=2),
              ins('return-object', (0,), length=2)]
-    set_target(body, 6, 24)
-    set_target(body, 11, 23)
-    for branch in range(14, 23, 2): set_target(body, branch, 0)
+    set_target(body, 6, gate.QUEUE_EXHAUSTED)
+    set_target(body, 11, gate.QUEUE_RETURN)
+    for branch in range(14, gate.QUEUE_RETURN, 2): set_target(body, branch, 0)
     return Method('A01', '()' + gate.NODE, body)
 
 
@@ -134,19 +134,23 @@ class PermissionPromptTests(unittest.TestCase):
 
     def test_exact_queue_filter_keeps_nullable_return_and_native_increment(self):
         result = self.inspect_queue(queue())
-        self.assertEqual(len(result['skipped_steps']), 5)
+        self.assertEqual(result['skipped_steps'], [
+            'CONTACT_INVITE', 'CONTACT_INVITE_NO_SKIP_BUTTON',
+            'CONTACT_INVITE_REDESIGN_C', 'CONTACT_INVITE_UPDATED_TEXT_NO_ILLUSTRATION',
+            'LOCATION_SERVICES', 'QUICK_PERMISSIONS', 'SAC_QUICK_PERMISSIONS', 'PUSH_OPT_IN',
+        ])
         self.assertTrue(result['null_candidate_preserved'])
         self.assertTrue(result['loop_reloads_and_increments_index'])
-        self.assertEqual(result['branch_targets'], 7)
+        self.assertEqual(result['branch_targets'], 10)
 
-    def test_quick_sac_and_notifications_cannot_be_added_to_blocked_steps(self):
-        for field in ('A0L', 'A0N', 'A0K'):
+    def test_unrelated_account_and_profile_steps_cannot_be_added_to_blocked_steps(self):
+        for field in ('A02', 'A0D', 'A0R'):
             target = queue()
             target.body[13].reference = gate.STEP + '->' + field + ' ' + gate.STEP
             with self.subTest(field=field), self.assertRaises(ValueError):
                 self.inspect_queue(target)
 
-    def test_extra_sixth_filter_and_missing_filter_cannot_pass(self):
+    def test_extra_filter_and_missing_filter_cannot_pass(self):
         for change in ('extra', 'missing'):
             target = queue()
             if change == 'extra': target.body.insert(13, Instruction('return-object', (0,)))
@@ -155,21 +159,21 @@ class PermissionPromptTests(unittest.TestCase):
                 self.inspect_queue(target)
 
     def test_loopback_must_reload_then_increment_instead_of_spinning_on_same_candidate(self):
-        for destination in (1, 2, 3, 7, 11, 12, 23, 24):
+        for destination in (1, 2, 3, 7, 11, 12, gate.QUEUE_RETURN, gate.QUEUE_EXHAUSTED):
             target = queue()
             set_target(target.body, 14, destination)
             with self.subTest(destination=destination), self.assertRaisesRegex(ValueError, 'continuation'):
                 self.inspect_queue(target)
 
     def test_every_skipped_enum_has_the_reviewed_loop_destination(self):
-        for branch in range(14, 23, 2):
+        for branch in range(14, gate.QUEUE_RETURN, 2):
             target = queue()
-            set_target(target.body, branch, 23)
+            set_target(target.body, branch, gate.QUEUE_RETURN)
             with self.subTest(branch=branch), self.assertRaises(ValueError):
                 self.inspect_queue(target)
 
     def test_null_candidate_returns_null_instead_of_dereferencing_or_advancing(self):
-        for destination in (0, 12, 24):
+        for destination in (0, 12, gate.QUEUE_EXHAUSTED):
             target = queue()
             set_target(target.body, 11, destination)
             with self.subTest(destination=destination), self.assertRaises(ValueError):
@@ -177,7 +181,7 @@ class PermissionPromptTests(unittest.TestCase):
 
     def test_exhausted_queue_keeps_native_null_result(self):
         target = queue()
-        set_target(target.body, 6, 23)
+        set_target(target.body, 6, gate.QUEUE_RETURN)
         with self.assertRaises(ValueError): self.inspect_queue(target)
 
     def test_inverse_filter_and_wrong_register_cannot_block_unrelated_nodes(self):
@@ -249,7 +253,7 @@ class PermissionPromptTests(unittest.TestCase):
         target = queue()
         set_target(target.body, 6, 12)
         with self.assertRaisesRegex(ValueError, 'enters an injected guard'):
-            gate.canonical(target, range(11, 23))
+            gate.canonical(target, range(11, gate.QUEUE_RETURN))
 
     def test_canonical_native_suffix_detects_original_logic_changes(self):
         target = contacts()

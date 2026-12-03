@@ -32,7 +32,13 @@ BLOCKED_STEPS = (
     ('A06', 'CONTACT_INVITE_REDESIGN_C'),
     ('A07', 'CONTACT_INVITE_UPDATED_TEXT_NO_ILLUSTRATION'),
     ('A0H', 'LOCATION_SERVICES'),
+    ('A0L', 'QUICK_PERMISSIONS'),
+    ('A0N', 'SAC_QUICK_PERMISSIONS'),
+    ('A0K', 'PUSH_OPT_IN'),
 )
+# Exactly these eight fields: no account security, login or other onboarding steps.
+QUEUE_RETURN = 13 + 2 * len(BLOCKED_STEPS)
+QUEUE_EXHAUSTED = QUEUE_RETURN + 1
 
 # Actual primary DEX bytes were checked against this frozen XAPK. The merged
 # container has the same native methods; its DEX file numbering can differ.
@@ -41,7 +47,8 @@ ORIGINAL_MERGED_SHA256 = '8c87eec48024d301baa3e8d7a4a7dbef123a5c81f9107bdb18d71b
 
 # Protect both positive and negative permission results, explicit education,
 # mixed notification/contact/location requests, and initial/next selection.
-# The two mixed quick-permission screens intentionally remain eligible.
+# The three automatic permission education screens are skipped by the queue;
+# their underlying explicit request and result methods remain unchanged.
 PROTECTED = {
     'LX/02wn;': (
         ('A00', '(' + ACTIVITY + 'Ljava/lang/String;)LX/04XB;'),
@@ -266,7 +273,7 @@ def inspect_queue(target):
           'Wrong automatic onboarding queue method')
     check(target.get_access_flags() == 0x11 and target.get_code().get_registers_size() == 4,
           'Onboarding queue access/register contract changed')
-    check(len(body) == 26, 'Onboarding queue contains missing or extra filtering instructions')
+    check(len(body) == QUEUE_RETURN + 3, 'Onboarding queue contains missing or extra filtering instructions')
     # Native index is incremented and stored before bounds/candidate filtering.
     expect(body, 0, 'iget', (0, 3), QUEUE + '->A00 I')
     expect(body, 1, 'add-int/lit8', (2, 0), literal=1)
@@ -275,24 +282,24 @@ def inspect_queue(target):
     expect(body, 4, 'invoke-interface', (1,), 'Ljava/util/List;->size()I')
     expect(body, 5, 'move-result', (0,))
     expect(body, 6, 'if-ge', (2, 0))
-    require_branch_target(body, 6, 24, 'queue exhausted returns null')
+    require_branch_target(body, 6, QUEUE_EXHAUSTED, 'queue exhausted returns null')
     expect(body, 7, 'iget', (0, 3), QUEUE + '->A00 I')
     expect(body, 8, 'invoke-interface', (1, 0), 'Ljava/util/List;->get(I)Ljava/lang/Object;')
     expect(body, 9, 'move-result-object', (0,))
     expect(body, 10, 'check-cast', (0,), NODE)
     expect(body, 11, 'if-eqz', (0,))
-    require_branch_target(body, 11, 23, 'null candidate keeps native return')
+    require_branch_target(body, 11, QUEUE_RETURN, 'null candidate keeps native return')
     expect(body, 12, 'iget-object', (1, 0), NODE + '->A00 LX/0act;')
     for offset, (field, _) in enumerate(BLOCKED_STEPS):
         n = 13 + 2 * offset
         expect(body, n, 'sget-object', (2,), STEP + '->' + field + ' ' + STEP)
         expect(body, n + 1, 'if-eq', (1, 2))
         require_branch_target(body, n + 1, 0, 'skip advances native queue: ' + field)
-    expect(body, 23, 'return-object', (0,))
-    expect(body, 24, 'const/4', (0,), literal=0)
-    expect(body, 25, 'return-object', (0,))
+    expect(body, QUEUE_RETURN, 'return-object', (0,))
+    expect(body, QUEUE_EXHAUSTED, 'const/4', (0,), literal=0)
+    expect(body, QUEUE_EXHAUSTED + 1, 'return-object', (0,))
     flow = check_branch_targets(body, QUEUE)
-    digest = require_original(QUEUE, target, range(11, 23))
+    digest = require_original(QUEUE, target, range(11, QUEUE_RETURN))
     return {'skipped_steps': [name for _, name in BLOCKED_STEPS],
             'null_candidate_preserved': True, 'loop_reloads_and_increments_index': True,
             'retained_native_sha256': digest, **flow}
@@ -395,7 +402,8 @@ def verify(apk: Path):
             'recurring_contacts_offer': contacts, 'automatic_onboarding_queue': queue,
             'automatic_friend_map_location_offers': friend_map,
             'unchanged_native_methods': protected,
-            'mixed_quick_and_notification_steps_preserved': True,
+            'automatic_mixed_and_push_opt_in_offers_skipped': True,
+            'native_mixed_permission_request_and_result_methods_preserved': True,
             'permission_grants_and_manual_requests_preserved': True,
             'scope': 'Static emitted-bytecode checks; no signed-in runtime or device permission test.'}
 
