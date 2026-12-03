@@ -15,7 +15,10 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 /** A user-initiated, account-local read-only comparison. All account mutations remain native. */
 final class FollowerManagement {
@@ -38,13 +41,13 @@ final class FollowerManagement {
         final FollowingAccountLoader following, followers;
         final TextView state, summary, verification, results;
         final EditText search;
-        final Button scan, mode, previous, next;
+        final Button scan, mode, previous, next, protectedFilter, protectedList;
         final LinearLayout rows;
         RelationshipComparison.Mode selected = RelationshipComparison.Mode.NOT_FOLLOWING_BACK;
         int stage, offset;
         long completedAt;
         String targetId, targetName;
-        boolean closed;
+        boolean closed, showProtected;
 
         Screen(Activity activity) {
             this.activity = activity;
@@ -75,6 +78,12 @@ final class FollowerManagement {
             mode = CabessaUi.secondaryButton(activity, modeLabel(selected));
             page.content.addView(mode);
             mode.setOnClickListener(v -> chooseMode());
+            protectedFilter=CabessaUi.secondaryButton(activity,tr("Show protected","הצג מוחרגים"));
+            page.content.addView(protectedFilter);
+            protectedFilter.setOnClickListener(v->{showProtected=!showProtected;offset=0;render();});
+            protectedList=CabessaUi.secondaryButton(activity,tr("Always keep following","אנשים שארצה להמשיך לעקוב אחריהם"));
+            page.content.addView(protectedList);
+            protectedList.setOnClickListener(v->manageProtected());
             results = body();
             rows = new LinearLayout(activity);
             rows.setOrientation(LinearLayout.VERTICAL);
@@ -168,6 +177,14 @@ final class FollowerManagement {
         void render() {
             if(closed) return;
             boolean active=current(), ready=ready();
+            RelationshipExclusions.Snapshot kept=active?RelationshipExclusions.snapshot(activity,following.owner):null;
+            boolean exclusionsValid=kept!=null&&kept.valid;
+            protectedList.setEnabled(exclusionsValid&&stage==0);
+            protectedList.setText(tr("Always keep following","אנשים שארצה להמשיך לעקוב אחריהם")+
+                    (exclusionsValid?" ("+kept.entries.size()+")":""));
+            protectedFilter.setVisibility(selected==RelationshipComparison.Mode.NOT_FOLLOWING_BACK?View.VISIBLE:View.GONE);
+            protectedFilter.setEnabled(ready&&exclusionsValid);
+            protectedFilter.setText(showProtected?tr("Hide protected","הסתר מוחרגים"):tr("Show protected","הצג מוחרגים"));
             scan.setEnabled(active);
             scan.setText(stage!=0?tr("Stop scan","עצור בדיקה"):tr("Refresh both lists","רענן את שתי הרשימות"));
             summary.setText(active ? tr("Following: ","נעקבים: ")+following.directory.size()
@@ -181,6 +198,8 @@ final class FollowerManagement {
                 message=tr("Scan failed or hit a limit. No negative matches are shown. Refresh to try again.",
                         "הבדיקה נכשלה או הגיעה למגבלה. לא מוצגים אנשים כמי שאינם עוקבים. אפשר לרענן ולנסות שוב.");
             else message=tr("Start a scan to compare complete lists.","התחל בדיקה כדי להשוות רשימות מלאות.");
+            if(active&&!exclusionsValid)message+="\n"+tr("Saved exclusions unavailable. Review actions disabled.",
+                    "לא ניתן לקרוא את רשימת ההחרגות. פעולות הבדיקה מושבתות.");
             state.setText(message);
             verification.setText("");
             rows.removeAllViews();
@@ -203,29 +222,84 @@ final class FollowerManagement {
                 verification.setText(tr("Recheck: ","בדיקה חוזרת: ")+"@"+(now==null?targetName:now.name)+" — "+
                         (found==null?tr("Not present in either completed list","לא נמצא באף אחת מהרשימות המלאות"):modeLabel(found)));
             }
-            List<FollowingDirectory.Account> matches=RelationshipComparison.select(following.directory,followers.directory,selected,search.getText().toString());
+            List<FollowingDirectory.Account> matches=new ArrayList<>(RelationshipComparison.select(following.directory,followers.directory,selected,search.getText().toString()));
+            if(exclusionsValid&&!showProtected&&selected==RelationshipComparison.Mode.NOT_FOLLOWING_BACK)
+                matches.removeIf(account->kept.contains(account.id));
             if(offset>=matches.size()) offset=Math.max(0, ((matches.size()-1)/PAGE_SIZE)*PAGE_SIZE);
             int end=Math.min(matches.size(),offset+PAGE_SIZE);
             results.setText(matches.isEmpty()?tr("No matches","אין תוצאות"):tr("Matches: ","תוצאות: ")+matches.size()+" ("+(offset+1)+"–"+end+")");
             for(int i=offset;i<end;i++){
                 FollowingDirectory.Account account=matches.get(i);
-                LinearLayout row=Settings.makeRow(activity,rows,"@"+account.name,modeLabel(selected));
+                boolean isProtected=exclusionsValid&&kept.contains(account.id);
+                String note=modeLabel(selected)+(isProtected?" · "+tr("Protected","מוחרג מרשימת הבדיקה"):"");
+                LinearLayout row=Settings.makeRow(activity,rows,"@"+account.name,note);
                 Button action=CabessaUi.textButton(activity,tr("Check / open","בדיקה / פרופיל"));
-                row.addView(action); action.setOnClickListener(v -> actions(account));
-                row.setOnClickListener(v -> actions(account));
+                row.addView(action);action.setEnabled(exclusionsValid);action.setOnClickListener(v -> actions(account));
+                if(exclusionsValid)row.setOnClickListener(v -> actions(account));
             }
             Settings.sealGroup(activity,rows);
             previous.setEnabled(offset>0); next.setEnabled(end<matches.size());
         }
         void actions(FollowingDirectory.Account account) {
-            if(!ready()) return;
-            String[] options={tr("Recheck both lists for this account","בדוק שוב את המשתמש"),
-                    tr("Open native profile","פתח פרופיל באינסטגרם")};
-            new AlertDialog.Builder(activity).setTitle("@"+account.name).setItems(options,(d,which)->{
-                if(!ready())return;
+            if(!ready())return;
+            RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
+            if(!kept.valid)return;
+            boolean protectedNow=kept.contains(account.id);
+            boolean canKeep=protectedNow||following.directory.contains(account.id);
+            long snapshotTime=completedAt;
+            List<String> choices=new ArrayList<>();
+            choices.add(tr("Recheck both lists for this account","בדוק שוב את המשתמש"));
+            choices.add(tr("Open native profile","פתח פרופיל באינסטגרם"));
+            if(canKeep)choices.add(protectedNow?tr("Remove from protected list","הסר מרשימת ההחרגות"):
+                    tr("Always keep following","להמשיך לעקוב בכל מקרה"));
+            new AlertDialog.Builder(activity).setTitle("@"+account.name)
+                    .setItems(choices.toArray(new String[0]),(d,which)->{
+                if(!ready()||completedAt!=snapshotTime)return;
+                RelationshipExclusions.Snapshot now=RelationshipExclusions.snapshot(activity,following.owner);
+                if(!now.valid||now.contains(account.id)!=protectedNow)return;
                 if(which==0)begin(account.id,account.name);
-                else openProfile(account);
+                else if(which==1)openProfile(account);
+                else if(canKeep&&recent())saveProtection(account.id,account.name,!protectedNow);
+                else Toast.makeText(activity,tr("Refresh first","רענן את הרשימות תחילה"),Toast.LENGTH_SHORT).show();
             }).setNegativeButton(android.R.string.cancel,null).show();
+        }
+        void saveProtection(String id,String name,boolean keep){
+            if(!current()||stage!=0)return;
+            if(keep&&(!recent()||!following.directory.contains(id)))return;
+            boolean ok=RelationshipExclusions.set(activity,following.owner,id,name,keep);
+            Toast.makeText(activity,ok?tr("Saved locally","נשמר בטלפון"):
+                    tr("Could not confirm save","לא ניתן לאשר שהבחירה נשמרה"),Toast.LENGTH_SHORT).show();
+            offset=0;render();
+        }
+        void manageProtected(){
+            if(!current()||stage!=0)return;
+            RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
+            if(!kept.valid){render();return;}
+            List<Map.Entry<String,String>> entries=new ArrayList<>(kept.entries.entrySet());
+            entries.sort(Comparator.comparing(Map.Entry<String,String>::getValue).thenComparing(Map.Entry::getKey));
+            String[] names=new String[entries.size()];
+            for(int i=0;i<entries.size();i++){
+                Map.Entry<String,String> entry=entries.get(i);
+                FollowingDirectory.Account live=ready()?following.directory.find(entry.getKey()):null;
+                if(live==null&&ready())live=followers.directory.find(entry.getKey());
+                names[i]="@"+(live==null?entry.getValue():live.name)
+                        +(live==null?tr(" (saved name)"," (שם שנשמר)"):"");
+            }
+            AlertDialog.Builder builder=new AlertDialog.Builder(activity)
+                    .setTitle(tr("Always keep following","אנשים שארצה להמשיך לעקוב אחריהם"))
+                    .setNegativeButton(android.R.string.cancel,null);
+            if(entries.isEmpty())builder.setMessage(tr("No protected accounts yet.","אין עדיין חשבונות מוחרגים."));
+            else builder.setItems(names,(d,which)->{
+                if(!current()||stage!=0)return;
+                Map.Entry<String,String> entry=entries.get(which);
+                new AlertDialog.Builder(activity).setTitle(names[which])
+                        .setMessage(tr("Remove this local exclusion? This does not unfollow the account.",
+                                "להסיר את ההחרגה המקומית? הפעולה אינה מסירה מעקב באינסטגרם."))
+                        .setPositiveButton(android.R.string.ok,(confirm,unused)->{
+                            if(current()&&stage==0)saveProtection(entry.getKey(),entry.getValue(),false);
+                        }).setNegativeButton(android.R.string.cancel,null).show();
+            });
+            builder.show();
         }
         void openProfile(FollowingDirectory.Account account) {
             if(!recent()){
