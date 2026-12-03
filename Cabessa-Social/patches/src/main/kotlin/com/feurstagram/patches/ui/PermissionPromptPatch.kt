@@ -43,7 +43,7 @@ private const val MAP_MODEL = "LX/0PC1;"
 @Suppress("unused")
 val permissionPromptPatch = bytecodePatch(
     name = "Quiet automatic permission prompts",
-    description = "Stops recurring automatic contacts and location permission offers while preserving explicit permission requests.",
+    description = "Stops recurring automatic contacts, location, mixed permissions and push opt-in offers while preserving explicit permission requests.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_INSTAGRAM)
@@ -95,15 +95,19 @@ val permissionPromptPatch = bytecodePatch(
 
         // The common onboarding queue also supplies its initial step, unlike
         // the node eligibility predicate, which some initial launches bypass.
-        // Skip only standalone contact/location offers as the native queue
-        // advances. The mixed quick-permission screens and notification step
-        // remain in the queue, as do camera/microphone and all other actions.
+        // Skip the reviewed automatic permission education steps only. Both
+        // mixed permission screens and the notification offer are optional;
+        // the user can choose permissions in Android settings or an explicit
+        // native action. Never change login, security, or permission results.
         val blockedSteps = linkedMapOf(
             "A04" to "CONTACT_INVITE",
             "A05" to "CONTACT_INVITE_NO_SKIP_BUTTON",
             "A06" to "CONTACT_INVITE_REDESIGN_C",
             "A07" to "CONTACT_INVITE_UPDATED_TEXT_NO_ILLUSTRATION",
             "A0H" to "LOCATION_SERVICES",
+            "A0L" to "QUICK_PERMISSIONS",
+            "A0N" to "SAC_QUICK_PERMISSIONS",
+            "A0K" to "PUSH_OPT_IN",
         )
         val stepClass = classDefBy(STEP)
         if (stepClass.superclass != "Ljava/lang/Enum;" || blockedSteps.keys.any { name ->

@@ -67,7 +67,7 @@ public final class Settings {
         tabBar.getViewTreeObserver().addOnGlobalLayoutListener(new HomeTabWatcher(tabBar));
         ProfileSettingsButton.install(tabBar);
         Hiders.installAll(tabBar);
-        Onboarding.install(tabBar);
+        // Optional guide is opened only from the explicit Settings row.
     }
 
     public static Context getActivityContext(View view) {
@@ -123,6 +123,21 @@ public final class Settings {
             row.addView(toggle, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             row.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked()));
+            LinearLayout permissions = makeRow(activity, display,
+                    label(activity, "App permissions and notifications", "הרשאות והתראות"),
+                    label(activity, "Choose permissions in Android settings; no automatic offers.", "בחירת הרשאות בהגדרות Android, בלי הצעות אוטומטיות."));
+            permissions.setOnClickListener(v -> {
+                if (!Activities.hasWindow(activity)) return;
+                try {
+                    android.content.Intent intent = new android.content.Intent(
+                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            android.net.Uri.fromParts("package", activity.getPackageName(), null));
+                    activity.startActivity(intent);
+                } catch (RuntimeException ignored) {
+                    Toast.makeText(activity, label(activity, "Open the app settings in Android.", "פתח את הגדרות האפליקציה ב־Android."), Toast.LENGTH_SHORT).show();
+                }
+            });
+            addChevron(permissions);
             sealGroup(activity, display);
 
             LinearLayout feed = addSection(activity, page.content, label(activity, "Content", "תוכן"));
