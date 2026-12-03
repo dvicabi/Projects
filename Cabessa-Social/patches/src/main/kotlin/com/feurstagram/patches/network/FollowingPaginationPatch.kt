@@ -1,6 +1,7 @@
 package com.feurstagram.patches.network
 
 import app.morphe.patcher.extensions.InstructionExtensions.instructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -20,6 +21,13 @@ import com.feurstagram.patches.shared.Constants.EXTENSION
 
 private const val BRIDGE="Lcom/feurstagram/extension/FollowingNative;"
 private const val PAGE="Lcom/feurstagram/extension/FollowingPageNative;"
+private const val STATUS="Lcom/feurstagram/extension/RelationshipStatusNative;"
+private const val STATUS_CALLBACK="Lcom/feurstagram/extension/RelationshipStatusCallback;"
+private const val STATUS_FACTORY="LX/0Ghy;"
+private const val STATUS_PARSER="LX/0GiJ;"
+private const val STATUS_MODEL="LX/0GjS;"
+private const val JSON_PARSER="LX/06o3;"
+private const val JSON_TOKEN="LX/02cz;"
 private const val CALLBACK="Lcom/feurstagram/extension/FollowingCallback;"
 private const val NATIVE_CALLBACK="LX/06z8;"
 private const val REQUEST="LX/03pB;"
@@ -145,6 +153,92 @@ val followingPaginationPatch=bytecodePatch(
         nullableGetter("CTs","A0C",BOOLEAN,13)
         nullableGetter("D1c","A0b",STRING,38)
         nullableGetter("EA2","A0l",LIST,48)
+
+        // The native profile relationship GET has a dedicated parser. Its
+        // primitive following field alone is NOT reliable for missing JSON.
+        val statusFactory=method(STATUS_FACTORY,"A03",listOf(SESSION,STRING,"Z"),REQUEST)
+        anchors(statusFactory,"friendships/show/%s/","is_external_deeplink_profile_view")
+        if(!AccessFlags.STATIC.isSet(statusFactory.accessFlags)||
+            !calls(statusFactory,"LX/06t8;","A0P",emptyList(),REQUEST)||
+            statusFactory.instructions.none {
+                val ref=(it as? ReferenceInstruction)?.reference as? FieldReference
+                ref?.definingClass==STATUS_PARSER&&ref.name=="A00"&&ref.type==STATUS_PARSER
+            })throw PatchException("Native relationship request changed")
+        val fields=method(STATUS_PARSER,"A00",listOf(JSON_PARSER,STATUS_MODEL,STRING),"V")
+        anchors(fields,"following","followed_by")
+        if(!AccessFlags.STATIC.isSet(fields.accessFlags)||fields.implementation!!.registerCount!=4||
+            classDefBy(STATUS_MODEL).superclass!="LX/05hR;")throw PatchException("Relationship response model changed")
+        val statusParse=method(STATUS_PARSER,"unsafeParseFromJson",listOf(JSON_PARSER),OBJECT)
+        if(!calls(statusParse,STATUS_PARSER,"A00",fields.params,"V")||
+            !calls(statusParse,"LX/02df;","A08",listOf(JSON_PARSER),STRING)||
+            !calls(method("LX/02df;","A08",listOf(JSON_PARSER),STRING),JSON_PARSER,"A1K",emptyList(),JSON_TOKEN))
+            throw PatchException("Relationship parser token contract changed")
+        method(JSON_PARSER,"A1a",emptyList(),JSON_TOKEN)
+        anchors(method(JSON_TOKEN,"<clinit>",emptyList(),"V"),"VALUE_TRUE","VALUE_FALSE","VALUE_NULL")
+        // Read the exact current JSON token before the existing parser converts it.
+        // The hook does not alter the native response or its parsing flow.
+        fields.addInstructions(0,"""
+            invoke-static { p1, p2, p0 }, $STATUS->observeParsed($OBJECT$STRING$OBJECT)V
+        """)
+        mutableClassDefBy(STATUS_CALLBACK).apply {
+            setSuperClass(NATIVE_CALLBACK)
+            addBridge("A0C",listOf(OBJECT),"V",2,"""
+                invoke-virtual { p0, p1 }, $STATUS_CALLBACK->success($OBJECT)V
+                return-void
+            """)
+            addBridge("A0B",listOf("LX/05OB;"),"V",2,"""
+                invoke-virtual { p0, p1 }, $STATUS_CALLBACK->failure($OBJECT)V
+                return-void
+            """)
+        }
+        mutableClassDefBy(STATUS).apply {
+            fun statusBridge(name:String,args:List<String>,result:String,registers:Int,body:String) {
+                val stub=methods.single { it.name==name&&it.params==args&&it.returnType==result }
+                methods.remove(stub);addBridge(name,args,result,registers,body,stub.accessFlags)
+            }
+            statusBridge("request",listOf(OBJECT,STRING,STRING,STATUS_CALLBACK),OBJECT,6,"""
+                if-eqz p3, :missing
+                invoke-static { p0 }, $BRIDGE->owner($OBJECT)$STRING
+                move-result-object v0
+                invoke-static { v0, p1, p2 }, $STATUS->allowed($STRING$STRING$STRING)Z
+                move-result v0
+                if-eqz v0, :missing
+                check-cast p0, $SESSION
+                const/4 v0, 0x0
+                invoke-static { p0, p2, v0 }, $STATUS_FACTORY->A03($SESSION${STRING}Z)$REQUEST
+                move-result-object v0
+                if-eqz v0, :missing
+                invoke-virtual { v0, p3 }, $REQUEST->A0B($NATIVE_CALLBACK)V
+                const v1, 0x518fd50f
+                invoke-static { v0, v1 }, LX/02yg;->A04(LX/0lmd;I)V
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+            statusBridge("acknowledged",listOf(OBJECT),"Z",2,"""
+                instance-of v0, p0, $STATUS_MODEL
+                if-eqz v0, :missing
+                check-cast p0, LX/05hR;
+                invoke-virtual { p0 }, LX/05hR;->EkW()Z
+                move-result v0
+                return v0
+                :missing
+                const/4 v0, 0x0
+                return v0
+            """)
+            statusBridge("token",listOf(OBJECT),OBJECT,2,"""
+                instance-of v0, p0, $JSON_PARSER
+                if-eqz v0, :missing
+                check-cast p0, $JSON_PARSER
+                invoke-virtual { p0 }, $JSON_PARSER->A1a()$JSON_TOKEN
+                move-result-object v0
+                return-object v0
+                :missing
+                const/4 v0, 0x0
+                return-object v0
+            """)
+        }
 
         mutableClassDefBy(CALLBACK).apply {
             setSuperClass(NATIVE_CALLBACK)

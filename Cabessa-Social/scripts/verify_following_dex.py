@@ -49,6 +49,8 @@ def verify(apk: Path) -> dict:
     from androguard.core.dex import DEX
     wanted={BRIDGE,PAGE,CALLBACK,LOADER,RESPONSE,MODEL,API,'LX/0HNn;','LX/0GiT;',
             'LX/06z8;','LX/03pB;','LX/05hR;','LX/078z;','LX/0INI;',
+            PREFIX+'RelationshipStatusNative;',PREFIX+'RelationshipStatusCallback;',
+            PREFIX+'RelationshipStatusEvidence;', 'LX/0Ghy;','LX/0GiJ;','LX/0GjS;','LX/02cz;','LX/02df;',
             'Lcom/instagram/profile/notificationsettings/SubscriptionManagementRepository;'}
     found={}
     with zipfile.ZipFile(apk) as archive:
@@ -230,6 +232,67 @@ def verify(apk: Path) -> dict:
           has_call(base_parser,'LX/078z;->unsafeParseFromJson(LX/06o3;)'+OBJECT),
           'Native parser virtual dispatch to nullable model parser changed')
 
+    # Separate, read-only, per-target friendship status request.
+    status=PREFIX+'RelationshipStatusNative;'
+    status_cb=PREFIX+'RelationshipStatusCallback;'
+    status_evidence=PREFIX+'RelationshipStatusEvidence;'
+    status_model='LX/0GjS;'
+    status_parser='LX/0GiJ;'
+    json_parser='LX/06o3;'
+    json_token='LX/02cz;'
+    status_factory='LX/0Ghy;->A03('+SESSION+STRING+'Z)LX/03pB;'
+    native_status=code('LX/0Ghy;','A03','('+SESSION+STRING+'Z)LX/03pB;')
+    reference_index(native_status,'friendships/show/%s/')
+    reference_index(native_status,'is_external_deeplink_profile_view')
+    reference_index(native_status,status_parser+'->A00'+status_parser)
+    check(has_call(native_status,'LX/06t8;->A0P()LX/03pB;'),
+          'Relationship native request factory changed')
+    status_req=code(status,'request','('+OBJECT+STRING*2+status_cb+')'+OBJECT)
+    check(method(status,'request').get_code().get_registers_size()==6,'Status request register layout changed')
+    status_at=reference_index(status_req,status_factory)
+    owner_at=reference_index(status_req,BRIDGE+'->owner('+OBJECT+')'+STRING)
+    allowed_at=reference_index(status_req,status+'->allowed('+STRING*3+')Z')
+    check(owner_at==1 and allowed_at==3 and status_at==8 and
+          registers(status_req[owner_at])==[2] and status_req[2].get_name()=='move-result-object' and registers(status_req[2])==[0] and
+          registers(status_req[allowed_at])==[0,3,4] and status_req[4].get_name()=='move-result' and registers(status_req[4])==[0] and
+          status_req[7].get_name()=='const/4' and registers(status_req[7])==[0] and literal(status_req[7])==[0] and
+          registers(status_req[status_at])==[2,4,0] and
+          has_call(status_req[status_at:],'LX/03pB;->A0B(LX/06z8;)V') and
+          has_call(status_req[status_at:],'LX/02yg;->A04(LX/0lmd;I)V'),
+          'Relationship request lost explicit owner, target, or native callback gate')
+    status_offsets=[0]
+    for instruction in status_req:status_offsets.append(status_offsets[-1]+instruction.get_length())
+    for branch,reg in ((0,5),(5,0),(10,0)):
+        check(status_req[branch].get_name()=='if-eqz' and registers(status_req[branch])==[reg] and
+              status_offsets[branch]+2*status_req[branch].get_ref_off()==status_offsets[-3],
+              'Denied relationship request did not branch to null return')
+    check(status_req[-2].get_name()=='const/4' and literal(status_req[-2])==[0] and
+          status_req[-1].get_name()=='return-object' and registers(status_req[-1])==[0],
+          'Denied relationship request did not return null')
+    check(found[status_cb].get_superclassname()=='LX/06z8;' and
+          has_call(code(status_cb,'A0C','('+OBJECT+')V'),status_cb+'->success('+OBJECT+')V') and
+          has_call(code(status_cb,'A0B','(LX/05OB;)V'),status_cb+'->failure('+OBJECT+')V'),
+          'Relationship native callback overrides missing')
+    check(found[status_model].get_superclassname()=='LX/05hR;' and
+          has_call(code(status,'acknowledged','('+OBJECT+')Z'),'LX/05hR;->EkW()Z'),
+          'Relationship response status is not checked')
+    check(has_call(code(status,'token','('+OBJECT+')'+OBJECT),json_parser+'->A1a()'+json_token),
+          'Actual JSON token bridge is absent')
+    field_parser=code(status_parser,'A00','('+json_parser+status_model+STRING+')V')
+    hook=status+'->observeParsed('+OBJECT+STRING+OBJECT+')V'
+    check(reference_index(field_parser,hook)==0 and registers(field_parser[0])==[2,3,1],
+          'Relationship field evidence is not recorded before parsing')
+    reference_index(field_parser,'followed_by');reference_index(field_parser,'following')
+    reference_index(field_parser,status_model+'->A02'+BOOLEAN)
+    reference_index(field_parser,status_model+'->A0HZ')
+    for token in ('VALUE_TRUE','VALUE_FALSE','VALUE_NULL'):reference_index(code(json_token,'<clinit>'),token)
+    check(has_call(code('LX/02df;','A08','('+json_parser+')'+STRING),json_parser+'->A1K()'+json_token),
+          'Native JSON field reader no longer advances to the value token')
+    parser_code=code(status_parser,'unsafeParseFromJson','('+json_parser+')'+OBJECT)
+    check(has_call(parser_code,'LX/02df;->A08('+json_parser+')'+STRING) and
+          has_call(parser_code,status_parser+'->A00('+json_parser+status_model+STRING+')V'),
+          'Native friendship parser linkage changed')
+
     with apk.open('rb') as stream:digest=hashlib.file_digest(stream,'sha256').hexdigest()
     return {
         'apk_sha256':digest,
@@ -243,6 +306,8 @@ def verify(apk: Path) -> dict:
         'nullable_model_fields':{'users':'EA2/A0l','has_more':'CTs/A0C','next_max_id':'D1c/A0b'},
         'response_status_gated':True,'loader_validation_before_conversion':True,'callback_weak_reference':True,
         'exact_native_class_count':len(wanted),
+        'individual_relationship_native_factory':status_factory,
+        'individual_relationship_explicit_boolean_parser_hook':True,
         'scope':'Static emitted-DEX verification only. No signature, ART, device or live Instagram behavior assertion.',
     }
 
