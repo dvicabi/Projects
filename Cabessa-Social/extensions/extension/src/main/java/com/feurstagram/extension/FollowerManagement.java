@@ -79,13 +79,7 @@ final class FollowerManagement {
             verification = body();
             verifiedProfile=CabessaUi.secondaryButton(activity,tr("Open verified profile","פתח פרופיל שאומת להסרת מעקב"));
             page.content.addView(verifiedProfile);
-            verifiedProfile.setOnClickListener(v->{
-                if(!individualRecent(checkedId)||!individualResult.following||individualResult.followedBy){render();return;}
-                RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
-                if(!kept.valid||kept.contains(checkedId)){render();return;}
-                FollowingDirectory.Account account=following.directory.find(checkedId);
-                if(account!=null)openProfile(account,true);
-            });
+            verifiedProfile.setOnClickListener(v->openVerifiedProfile());
             scan = CabessaUi.primaryButton(activity, tr("Scan lists", "בדוק רשימות"));
             page.content.addView(scan);
             scan.setOnClickListener(v -> {
@@ -112,22 +106,10 @@ final class FollowerManagement {
             protectedList.setOnClickListener(v->manageProtected());
             historyOpen=CabessaUi.secondaryButton(activity,tr("Follower history","היסטוריית עוקבים"));
             page.content.addView(historyOpen);
-            historyOpen.setOnClickListener(v->{
-                if(historyBusy||!current()||stage!=0||individual.running())return;
-                historyMode=!historyMode;offset=0;history=null;
-                if(historyMode)historyOperation(0);else render();
-            });
+            historyOpen.setOnClickListener(v->toggleHistory());
             historySave=CabessaUi.secondaryButton(activity,tr("Save scan and compare history","שמור בדיקה והשווה להיסטוריה"));
             page.content.addView(historySave);
-            historySave.setOnClickListener(v->{
-                if(!ready()||individual.running()||historyBusy||lastSavedScan==completedAt)return;
-                new AlertDialog.Builder(activity)
-                    .setTitle(tr("Save on this phone?","לשמור בטלפון?"))
-                    .setMessage(tr("Only the last two explicitly saved complete follower lists are stored for this account.",
-                        "רק שתי רשימות העוקבים המלאות האחרונות שבחרת לשמור יישמרו עבור חשבון זה."))
-                    .setPositiveButton(android.R.string.ok,(d,w)->historyOperation(1))
-                    .setNegativeButton(android.R.string.cancel,null).show();
-            });
+            historySave.setOnClickListener(v->confirmHistorySave());
             historyFilter=CabessaUi.secondaryButton(activity,tr("New followers","עוקבים חדשים"));
             page.content.addView(historyFilter);
             historyFilter.setOnClickListener(v->{historyGained=!historyGained;offset=0;render();});
@@ -270,6 +252,27 @@ final class FollowerManagement {
             });
             if(!started)checkedUnknown=true;
             render();
+        }
+        void openVerifiedProfile(){
+            if(!individualRecent(checkedId)||!individualResult.following||individualResult.followedBy){render();return;}
+            RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
+            if(!kept.valid||kept.contains(checkedId)){render();return;}
+            FollowingDirectory.Account account=following.directory.find(checkedId);
+            if(account!=null)openProfile(account,true);
+        }
+        void toggleHistory(){
+            if(historyBusy||!current()||stage!=0||individual.running())return;
+            historyMode=!historyMode;offset=0;history=null;
+            if(historyMode)historyOperation(0);else render();
+        }
+        void confirmHistorySave(){
+            if(!ready()||individual.running()||historyBusy||lastSavedScan==completedAt)return;
+            new AlertDialog.Builder(activity)
+                .setTitle(tr("Save on this phone?","לשמור בטלפון?"))
+                .setMessage(tr("Only the last two explicitly saved complete follower lists are stored for this account.",
+                    "רק שתי רשימות העוקבים המלאות האחרונות שבחרת לשמור יישמרו עבור חשבון זה."))
+                .setPositiveButton(android.R.string.ok,(d,w)->historyOperation(1))
+                .setNegativeButton(android.R.string.cancel,null).show();
         }
         void clearHistoryView(){
             historyGeneration++;historyMode=false;historyBusy=false;history=null;
