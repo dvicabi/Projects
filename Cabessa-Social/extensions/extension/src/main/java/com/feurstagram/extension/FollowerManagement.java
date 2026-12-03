@@ -57,7 +57,10 @@ final class FollowerManagement {
         final TextView state, summary, verification, results;
         final EditText search;
         final Button scan, mode, previous, next, protectedFilter, protectedList;
-        final Button historyOpen,historySave,historyFilter,historyClear,verifiedProfile;
+        final Button historyOpen,historySave,historyFilter,historyClear,verifiedProfile,toolsToggle;
+        final LinearLayout toolsPanel;
+        boolean toolsExpanded;
+        AlertDialog pendingConfirmation;
         final Handler historyMain=new Handler(Looper.getMainLooper());
         final Runnable expireIndividual=this::render;
         RelationshipComparison.Index comparison;
@@ -75,8 +78,8 @@ final class FollowerManagement {
             this.activity = activity;
             page = Settings.newPage(activity);
             Settings.addPageTitle(page, tr("Manage followers", "ניהול עוקבים"),
-                    tr("Compare your own account. Nothing is unfollowed automatically.",
-                            "השוואת החשבון שלך. אין הסרת מעקב אוטומטית."));
+                    tr("Review and verify each account before unfollowing.",
+                            "בדוק כל משתמש לפני הסרת מעקב."));
             dialog = Settings.newPageDialog(activity, page.root);
             state = body();
             state.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
@@ -103,23 +106,29 @@ final class FollowerManagement {
             mode = CabessaUi.secondaryButton(activity, modeLabel(selected));
             page.content.addView(mode);
             mode.setOnClickListener(v -> chooseMode());
+            toolsToggle=CabessaUi.textButton(activity,tr("More tools","כלים נוספים"));
+            page.content.addView(toolsToggle);
+            toolsToggle.setOnClickListener(v->{toolsExpanded=!toolsExpanded;render();});
+            toolsPanel=new LinearLayout(activity);
+            toolsPanel.setOrientation(LinearLayout.VERTICAL);
+            page.content.addView(toolsPanel);
             protectedFilter=CabessaUi.secondaryButton(activity,tr("Show protected","הצג מוחרגים"));
-            page.content.addView(protectedFilter);
+            toolsPanel.addView(protectedFilter);
             protectedFilter.setOnClickListener(v->{showProtected=!showProtected;offset=0;render();});
             protectedList=CabessaUi.secondaryButton(activity,tr("Always keep following","אנשים שארצה להמשיך לעקוב אחריהם"));
-            page.content.addView(protectedList);
+            toolsPanel.addView(protectedList);
             protectedList.setOnClickListener(v->manageProtected());
             historyOpen=CabessaUi.secondaryButton(activity,tr("Follower history","היסטוריית עוקבים"));
-            page.content.addView(historyOpen);
+            toolsPanel.addView(historyOpen);
             historyOpen.setOnClickListener(v->toggleHistory());
             historySave=CabessaUi.secondaryButton(activity,tr("Save scan and compare history","שמור בדיקה והשווה להיסטוריה"));
-            page.content.addView(historySave);
+            toolsPanel.addView(historySave);
             historySave.setOnClickListener(v->confirmHistorySave());
             historyFilter=CabessaUi.secondaryButton(activity,tr("New followers","עוקבים חדשים"));
-            page.content.addView(historyFilter);
+            toolsPanel.addView(historyFilter);
             historyFilter.setOnClickListener(v->{historyGained=!historyGained;offset=0;render();});
             historyClear=CabessaUi.secondaryButton(activity,tr("Clear saved history","מחק היסטוריה מקומית"));
-            page.content.addView(historyClear);
+            toolsPanel.addView(historyClear);
             historyClear.setOnClickListener(v->{
                 if(!current()||historyBusy||!historyMode)return;
                 new AlertDialog.Builder(activity)
@@ -146,7 +155,8 @@ final class FollowerManagement {
             individual=new RelationshipStatusCheck(activity,following.owner);
             unfollow=new RelationshipUnfollow(activity,following.owner);
             dialog.setOnDismissListener(d -> {
-                closed = true; stage = 0; individual.close();unfollow.close();following.close();followers.close();
+                closed = true; stage = 0; dismissConfirmation();
+                individual.close();unfollow.close();following.close();followers.close();
                 noLongerFollowing.clear();actionMessage="";
                 clearHistoryView();historyMain.removeCallbacksAndMessages(null);
                 comparison=null;following.directory.reset(); followers.directory.reset();
@@ -205,7 +215,7 @@ final class FollowerManagement {
                 // Leaving the account screen invalidates even a completed snapshot.
                 // Clear directories before callbacks so old owner data is not rendered.
                 boolean active=stage!=0;
-                individual.cancel();unfollow.cancel();clearIndividual();clearHistoryView();
+                dismissConfirmation();individual.cancel();unfollow.cancel();clearIndividual();clearHistoryView();
                 noLongerFollowing.clear();actionMessage="";
                 comparison=null;completedWallTime=0;lastSavedScan=0;
                 stage=0; completedAt=0; targetId=null; targetName=null; offset=0;
@@ -267,17 +277,25 @@ final class FollowerManagement {
             RelationshipExclusions.Snapshot kept=RelationshipExclusions.snapshot(activity,following.owner);
             return kept.valid&&!kept.contains(account.id);
         }
+        void dismissConfirmation(){
+            AlertDialog old=pendingConfirmation;
+            pendingConfirmation=null;
+            if(old!=null)old.dismiss();
+        }
         void confirmUnfollow(FollowingDirectory.Account account){
-            if(!canUnfollow(account))return;
+            if(pendingConfirmation!=null||!canUnfollow(account))return;
             final long scanStamp=completedAt;
-            new AlertDialog.Builder(activity)
+            AlertDialog confirmation=new AlertDialog.Builder(activity)
                 .setTitle(tr("Unfollow @","הסר מעקב מ־@")+account.name+"?")
                 .setMessage(tr("Instagram will be checked again before a single unfollow. If the account follows you back or cannot be verified, no removal will be sent. The result will be checked again.",
                     "אינסטגרם תיבדק שוב לפני הסרה אחת. אם המשתמש עוקב אחריך בחזרה או שלא ניתן לאמת אותו, לא תישלח הסרה. לאחר מכן תתבצע בדיקה חוזרת."))
                 .setPositiveButton(tr("Unfollow","הסר מעקב"),(d,w)->{
                     if(completedAt!=scanStamp||!canUnfollow(account))return;
                     performUnfollow(account);
-                }).setNegativeButton(android.R.string.cancel,null).show();
+                }).setNegativeButton(android.R.string.cancel,null).create();
+            pendingConfirmation=confirmation;
+            confirmation.setOnDismissListener(d->{if(pendingConfirmation==confirmation)pendingConfirmation=null;});
+            confirmation.show();
         }
         void performUnfollow(FollowingDirectory.Account account){
             if(!canUnfollow(account))return;
@@ -320,7 +338,7 @@ final class FollowerManagement {
         void toggleHistory(){
             if(historyBusy||!current()||stage!=0||individual.running()||unfollow.running())return;
             historyMode=!historyMode;offset=0;history=null;
-            if(historyMode)historyOperation(0);else render();
+            if(historyMode){toolsExpanded=true;historyOperation(0);}else render();
         }
         void confirmHistorySave(){
             if(!ready()||individual.running()||unfollow.running()||historyBusy||lastSavedScan==completedAt)return;
@@ -344,7 +362,7 @@ final class FollowerManagement {
             final long generation=++historyGeneration,scanStamp=completedAt,wallTime=completedWallTime;
             final String owner=following.owner;
             final Context context=activity.getApplicationContext();
-            historyMode=true;historyBusy=true;history=null;offset=0;render();
+            historyMode=true;toolsExpanded=true;historyBusy=true;history=null;offset=0;render();
             RelationshipHistory.IO.execute(()->{
                 boolean ok=operation==0||(operation==1?RelationshipHistory.save(context,owner,scanData,wallTime):
                         RelationshipHistory.clear(context,owner));
@@ -363,7 +381,7 @@ final class FollowerManagement {
             });
         }
         void renderHistory(boolean active){
-            rows.removeAllViews();verification.setText("");summary.setText("");results.setText("");
+            rows.removeAllViews();verification.setText("");verification.setVisibility(View.GONE);summary.setText("");results.setText("");results.setVisibility(View.VISIBLE);
             previous.setEnabled(false);next.setEnabled(false);
             historyFilter.setEnabled(active&&!historyBusy&&history!=null&&history.valid&&history.previousTime>0);
             historyFilter.setText(historyGained?tr("New followers · show missing","עוקבים חדשים · הצג חסרים"):
@@ -385,6 +403,7 @@ final class FollowerManagement {
             }
             state.setText(tr("Compared with: ","בהשוואה לבדיקה מ: ")+format.format(new Date(history.previousTime)));
             verification.setText(tr("New: ","חדשים: ")+history.gained.size()+" · "+tr("Missing: ","חסרים: ")+history.missing.size());
+            verification.setVisibility(View.VISIBLE);
             List<RelationshipHistory.Change> list=history.search(historyGained,search.getText().toString());
             if(offset>=list.size())offset=Math.max(0,((list.size()-1)/PAGE_SIZE)*PAGE_SIZE);
             int end=Math.min(list.size(),offset+PAGE_SIZE);
@@ -397,6 +416,10 @@ final class FollowerManagement {
         void render() {
             if(closed) return;
             boolean active=current(), ready=ready();
+            toolsToggle.setVisibility(historyMode?View.GONE:View.VISIBLE);
+            toolsToggle.setText(toolsExpanded?tr("Hide tools","הסתר כלים"):tr("More tools","כלים נוספים"));
+            toolsToggle.setEnabled(!unfollow.running());
+            toolsPanel.setVisibility(historyMode||toolsExpanded?View.VISIBLE:View.GONE);
             historyOpen.setEnabled(active&&stage==0&&!individual.running()&&!unfollow.running()&&!historyBusy);
             historyOpen.setText(historyMode?tr("Back to scan results","חזור לתוצאות הבדיקה"):tr("Follower history","היסטוריית עוקבים"));
             historySave.setVisibility(historyMode?View.GONE:View.VISIBLE);
@@ -414,7 +437,7 @@ final class FollowerManagement {
             boolean exclusionsValid=kept!=null&&kept.valid;
             boolean verified=individualRecent(checkedId)&&individualResult.following&&!individualResult.followedBy
                     &&exclusionsValid&&!kept.contains(checkedId);
-            verifiedProfile.setVisibility(verified?View.VISIBLE:View.GONE);
+            verifiedProfile.setVisibility(verified&&toolsExpanded?View.VISIBLE:View.GONE);
             verifiedProfile.setEnabled(verified&&!individual.running()&&!unfollow.running());
             protectedList.setEnabled(exclusionsValid&&stage==0&&!individual.running()&&!unfollow.running());
             protectedList.setText(tr("Always keep following","אנשים שארצה להמשיך לעקוב אחריהם")+
@@ -438,14 +461,18 @@ final class FollowerManagement {
             if(active&&!exclusionsValid)message+="\n"+tr("Saved exclusions unavailable. Review actions disabled.",
                     "לא ניתן לקרוא את רשימת ההחרגות. פעולות הבדיקה מושבתות.");
             state.setText(message);
-            verification.setText(actionMessage.isEmpty()?individualLabel():actionMessage);
+            String verificationText=actionMessage.isEmpty()?individualLabel():actionMessage;
+            verification.setText(verificationText);
+            verification.setVisibility(verificationText.isEmpty()?View.GONE:View.VISIBLE);
             rows.removeAllViews();
             previous.setEnabled(false); next.setEnabled(false);
-            if(!ready) { results.setText(""); return; }
+            if(!ready) { results.setText("");results.setVisibility(View.GONE); return; }
+            results.setVisibility(View.VISIBLE);
             int nonreciprocal=comparison.count(RelationshipComparison.Mode.NOT_FOLLOWING_BACK);
             int fans=comparison.count(RelationshipComparison.Mode.NOT_FOLLOWED_BACK);
             int mutual=comparison.count(RelationshipComparison.Mode.MUTUAL);
-            summary.setText(tr("Following: ","נעקבים: ")+following.directory.size()
+            summary.setText(tr("Scan: ","סריקה: ")+DateFormat.getDateTimeInstance(DateFormat.SHORT,DateFormat.SHORT)
+                    .format(new Date(completedWallTime))+"\n"+tr("Following: ","נעקבים: ")+following.directory.size()
                     +"   "+tr("Followers: ","עוקבים: ")+followers.directory.size()
                     +"\n"+tr("Not following back: ","לא עוקבים בחזרה: ")+nonreciprocal
                     +"   "+tr("Mutual: ","הדדי: ")+mutual
@@ -455,8 +482,11 @@ final class FollowerManagement {
                 RelationshipComparison.Mode found=RelationshipComparison.relationship(following.directory,followers.directory,targetId);
                 FollowingDirectory.Account now=following.directory.find(targetId);
                 if(now==null) now=followers.directory.find(targetId);
-                if(checkedId==null)verification.setText(tr("Recheck: ","בדיקה חוזרת: ")+"@"+(now==null?targetName:now.name)+" — "+
+                if(checkedId==null&&actionMessage.isEmpty()){
+                    verification.setText(tr("Recheck: ","בדיקה חוזרת: ")+"@"+(now==null?targetName:now.name)+" — "+
                         (found==null?tr("Not present in either completed list","לא נמצא באף אחת מהרשימות המלאות"):modeLabel(found)));
+                    verification.setVisibility(View.VISIBLE);
+                }
             }
             List<FollowingDirectory.Account> matches=new ArrayList<>(comparison.search(selected,search.getText().toString()));
             if(selected!=RelationshipComparison.Mode.NOT_FOLLOWED_BACK)
@@ -477,6 +507,8 @@ final class FollowerManagement {
                 boolean review=selected==RelationshipComparison.Mode.NOT_FOLLOWING_BACK&&!isProtected;
                 Button action=CabessaUi.textButton(activity,removable?tr("Unfollow","הסר מעקב"):
                         review?tr("Verify","אמת"):tr("Options","אפשרויות"));
+                action.setMinimumWidth(Settings.dp(activity,64));
+                action.setContentDescription(action.getText()+" @"+account.name);
                 row.addView(action);action.setEnabled(exclusionsValid&&!individual.running()&&!unfollow.running());
                 action.setOnClickListener(v -> {
                     if(unfollow.running())return;

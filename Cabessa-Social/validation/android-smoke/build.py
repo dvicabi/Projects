@@ -46,7 +46,9 @@ def main():
         "--manifest", HERE / "AndroidManifest.xml", "--min-sdk-version", "28", "--target-sdk-version", "37",
         "-A", OUT / "assets", "--java", OUT / "generated", OUT / "resources.zip")
     production = sorted((ROOT / "extensions/extension/src/main/java").rglob("*.java"))
-    sources = [p for p in production if p.name not in {"SingleReelSource.java", "SharedReelLoader.java", "FollowingNative.java"}]
+    relationship_doubles = {"FollowingPageNative.java", "RelationshipStatusNative.java", "RelationshipUnfollowNative.java"}
+    sources = [p for p in production if p.name not in
+               ({"SingleReelSource.java", "SharedReelLoader.java", "FollowingNative.java"} | relationship_doubles)]
     loader = next(p for p in production if p.name == "SharedReelLoader.java").read_text()
     for original, replacement in {
         "public static Object nativeFetch(Object session, String jsonIds, String module, NativeReelCallback callback) { return null; }":
@@ -66,11 +68,52 @@ def main():
             "public static Object session(Activity activity){return SmokeNativeBridge.session(activity);}",
         "public static String owner(Object session){return null;}":
             "public static String owner(Object session){return SmokeNativeBridge.owner(session);}",
+        "public static Object fetch(Object session,String path,String cursor,FollowingCallback callback){return null;}":
+            "public static Object fetch(Object session,String path,String cursor,FollowingCallback callback){return SmokeRelationshipBridge.fetch(session,path,cursor,callback);}",
+        "public static void cancel(Object request){}":
+            "public static void cancel(Object request){SmokeRelationshipBridge.cancel(request);}",
+        "public static List<?> users(Object response){return null;}":
+            "public static List<?> users(Object response){return response instanceof SmokeRelationshipBridge.Page?((SmokeRelationshipBridge.Page)response).users:null;}",
+        "public static String cursor(Object response){return null;}":
+            "public static String cursor(Object response){return response instanceof SmokeRelationshipBridge.Page?((SmokeRelationshipBridge.Page)response).cursor:null;}",
+        "public static String id(Object user){return null;}":
+            "public static String id(Object user){return user instanceof SmokeRelationshipBridge.User?((SmokeRelationshipBridge.User)user).id:null;}",
+        "public static String username(Object user){return null;}":
+            "public static String username(Object user){return user instanceof SmokeRelationshipBridge.User?((SmokeRelationshipBridge.User)user).name:null;}",
     }.items():
         if following.count(original)!=1:
             raise SystemExit("Synthetic session bridge contract changed; review the fixture before continuing")
         following=following.replace(original,replacement)
     (loader_file.parent / "FollowingNative.java").write_text(following)
+    replacements = {
+        "FollowingPageNative.java": {
+            "public static boolean acknowledged(Object response){return false;}":
+                "public static boolean acknowledged(Object response){return response instanceof SmokeRelationshipBridge.Page;}",
+            "public static List<?> rawUsers(Object response){return null;}":
+                "public static List<?> rawUsers(Object response){return FollowingNative.users(response);}",
+            "public static Boolean hasMore(Object response){return null;}":
+                "public static Boolean hasMore(Object response){return response instanceof SmokeRelationshipBridge.Page?((SmokeRelationshipBridge.Page)response).more:null;}",
+        },
+        "RelationshipStatusNative.java": {
+            "public static Object request(Object session,String owner,String target,RelationshipStatusCallback callback){return null;}":
+                "public static Object request(Object session,String owner,String target,RelationshipStatusCallback callback){return SmokeRelationshipBridge.status(session,owner,target,callback);}",
+            "public static boolean acknowledged(Object response){return false;}":
+                "public static boolean acknowledged(Object response){return response!=null;}",
+        },
+        "RelationshipUnfollowNative.java": {
+            "static Object request(Activity activity,Object session,String owner,String target,RelationshipUnfollowCallback callback){return null;}":
+                "static Object request(Activity activity,Object session,String owner,String target,RelationshipUnfollowCallback callback){return SmokeRelationshipBridge.write(activity,session,owner,target,callback);}",
+            "static boolean acknowledged(Object response){return false;}":
+                "static boolean acknowledged(Object response){return Boolean.TRUE.equals(response);}",
+        },
+    }
+    for name, mapping in replacements.items():
+        source = next(p for p in production if p.name == name).read_text()
+        for original, replacement in mapping.items():
+            if source.count(original) != 1:
+                raise SystemExit("Relationship smoke bridge contract changed: " + name)
+            source = source.replace(original, replacement)
+        (loader_file.parent / name).write_text(source)
     sources += sorted((HERE / "java").rglob("*.java"))
     sources += sorted((OUT / "generated").rglob("*.java"))
     run("javac", "--release", "17", "-encoding", "UTF-8", "-classpath", ANDROID,
@@ -99,6 +142,7 @@ def main():
         "test_doubles": ["SingleReelSource allows only local file/loopback fixtures; production CDN gate excluded from this APK",
                          "Only nativeFetch/nativeCancel placeholder bridge bodies in SharedReelLoader are replaced; its lifecycle and request gate remain production code",
                          "FollowingNative session/owner placeholder bridges resolve only synthetic SmokeHostActivity/SmokeUiActivity sessions; actual identity, handoff, invalidation and Activity playback logic remain production code",
+                         "FollowingNative directory, FollowingPageNative metadata, RelationshipStatusNative request/status and RelationshipUnfollowNative request/status placeholders use an in-memory synthetic fixture; no actual Instagram parser, network or account is involved",
                          "Local file intents are redirected to a private synthetic picker/provider; real Activity results, content descriptors and production IO run under one UID, not a vendor picker or cross-UID grant test"],
         "scope": "Android framework and synthetic caller; no Instagram account or real Story integration",
     }, indent=2) + "\n")

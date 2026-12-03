@@ -42,6 +42,11 @@ result = json.loads(path.read_text())
 print(json.dumps(result, ensure_ascii=False, indent=2))
 if result.get('status') != 'passed' or len(result.get('framework_checks', [])) < int(sys.argv[2]):
     raise SystemExit('Android framework smoke checks failed')
+expected = {'followers_'+locale+'_'+theme+'_synthetic_transaction'
+            for locale in ('en','he','he-system') for theme in ('dark','light')}
+missing = expected - set(result.get('framework_checks', []))
+if missing:
+    raise SystemExit('Missing follower screen transactions: '+', '.join(sorted(missing)))
 PY
 }
 MAIN_PASSED=0

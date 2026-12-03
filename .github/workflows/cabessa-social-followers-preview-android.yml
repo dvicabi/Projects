@@ -1,0 +1,104 @@
+name: Cabessa Social followers preview — synthetic Android verification
+on:
+  push:
+    branches: [cabessa-social-followers-preview]
+    paths: ['Cabessa-Social/**', '.github/workflows/cabessa-social-followers-preview-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cabessa-social-followers-preview-android
+  cancel-in-progress: true
+jobs:
+  framework:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: Cabessa-Social
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Prepare public Android test dependencies
+        run: |
+          set -euo pipefail
+          test -n "${JAVA_HOME_21_X64:-}"
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export ANDROID_HOME="${ANDROID_HOME:-$RUNNER_TEMP/cabessa-compiler-sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          mkdir -p "$ANDROID_HOME"
+          sdkmanager="$(command -v sdkmanager || true)"
+          if test -z "$sdkmanager"; then
+            sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            if ! test -x "$sdkmanager"; then
+              mkdir -p "$ANDROID_HOME/cmdline-tools" "$RUNNER_TEMP/cabessa-android-sdk-unpack"
+              curl --fail --location --retry 2 --connect-timeout 20 --max-time 480 --output "$RUNNER_TEMP/cabessa-android-cmdtools.zip" 'https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip'
+              unzip -q "$RUNNER_TEMP/cabessa-android-cmdtools.zip" -d "$RUNNER_TEMP/cabessa-android-sdk-unpack"
+              mv "$RUNNER_TEMP/cabessa-android-sdk-unpack/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+            fi
+          fi
+          set +o pipefail
+          yes | "$sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          set -o pipefail
+          "$sdkmanager" --sdk_root="$ANDROID_HOME" --install 'platforms;android-35' 'build-tools;35.0.0'
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python3 validation/android-smoke/prepare_runtime.py "$RUNNER_TEMP/cabessa-android-runtime" "$ANDROID_HOME"
+      - name: Verify real framework behavior with synthetic accounts and media
+        run: |
+          set -euo pipefail
+          test -c /dev/kvm
+          if ! test -r /dev/kvm || ! test -w /dev/kvm; then
+            sudo chown "$(id -u):$(id -g)" /dev/kvm
+          fi
+          export ANDROID_HOME="$RUNNER_TEMP/cabessa-android-runtime/sdk"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/cabessa-android-runtime/avd"
+          export ANDROID_USER_HOME="$RUNNER_TEMP/cabessa-android-runtime/user"
+          mkdir -p "$ANDROID_USER_HOME" "$RUNNER_TEMP/cabessa-android-evidence"
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          ADB="$ANDROID_HOME/platform-tools/adb"
+          "$ADB" start-server
+          "$ANDROID_HOME/emulator/emulator" -avd CabessaApi35 -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -accel on -gpu swiftshader > "$RUNNER_TEMP/cabessa-android-evidence/emulator.log" 2>&1 &
+          CABESSA_EMULATOR_PID=$!
+          trap 'kill "$CABESSA_EMULATOR_PID" 2>/dev/null || true' EXIT
+          CABESSA_BOOTED=0
+          for CABESSA_ATTEMPT in $(seq 1 80); do
+            if ! kill -0 "$CABESSA_EMULATOR_PID" 2>/dev/null; then
+              cat "$RUNNER_TEMP/cabessa-android-evidence/emulator.log"
+              exit 1
+            fi
+            if [ "$(timeout 5 "$ADB" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
+              CABESSA_BOOTED=1
+              break
+            fi
+            sleep 3
+          done
+          test "$CABESSA_BOOTED" = 1
+          bash validation/android-smoke/run.sh
+      - name: Preserve synthetic framework evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cabessa-social-followers-preview-android-evidence
+          path: |
+            Cabessa-Social/build/android-smoke/source-receipt.json
+            Cabessa-Social/build/android-smoke/instrumentation.txt
+            Cabessa-Social/build/android-smoke/ui-recovery.txt
+            Cabessa-Social/build/android-smoke/narrow-render.txt
+            Cabessa-Social/build/android-smoke/android-crashes.txt
+            Cabessa-Social/build/android-smoke/media-logcat.txt
+            Cabessa-Social/build/android-smoke/*-results-transport.json
+            Cabessa-Social/build/android-smoke/device-results/
+            Cabessa-Social/build/android-smoke/recovery-results/
+            Cabessa-Social/build/android-smoke/narrow-results/
+            ${{ runner.temp }}/cabessa-android-evidence/emulator.log
+          if-no-files-found: warn
+          retention-days: 7

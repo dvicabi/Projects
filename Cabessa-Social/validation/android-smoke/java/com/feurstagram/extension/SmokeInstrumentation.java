@@ -79,8 +79,8 @@ public final class SmokeInstrumentation extends Instrumentation {
             result.put("result_storage", "test-app-private-files/smoke-results");
             result.put("fixture_duration_seconds", 60);
             result.put("screenshots", new JSONArray(screenshots));
-            result.put("scope", "Actual Android Activity/MediaPlayer, local preference tools, document Activity results and ContentResolver IO with synthetic fixtures; not real Instagram account integration");
-            result.put("test_doubles", "Local video resolver, empty nativeFetch/nativeCancel bridges, synthetic FollowingNative session/owner bridges, and an instrumented private two-file picker/provider; actual handoff, playback, onboarding, local ownership, codec and IO are production code. Same-UID URI grants do not prove cross-app or vendor-picker compatibility");
+            result.put("scope", "Actual Android Activity/MediaPlayer, local preference tools, document Activity results, ContentResolver IO and follower review/confirmation/readback UI with synthetic fixtures; not real Instagram account integration");
+            result.put("test_doubles", "Local video resolver, empty nativeFetch/nativeCancel bridges, synthetic FollowingNative session/owner bridges, and an instrumented private two-file picker/provider; actual handoff, playback, onboarding, local ownership, codec and IO are production code. Same-UID URI grants do not prove cross-app or vendor-picker compatibility. Relationship directory, status and write bridges are in-memory synthetic callbacks; no live account or native service request is tested");
             Files.write(new File(output, "smoke-result" + (suffix.isEmpty() ? "" : "-" + suffix) + ".json").toPath(), result.toString(2).getBytes(StandardCharsets.UTF_8));
         } catch (Exception error) { exit = Activity.RESULT_CANCELED; }
         Bundle report = new Bundle();
@@ -391,6 +391,7 @@ public final class SmokeInstrumentation extends Instrumentation {
                     main(() -> { ui.finish(); return null; });
                     waitForIdleSync();
                 }
+                exerciseFollowerScreen(variant,dark);
             }
         }
         try (LocalDataSmoke local = new LocalDataSmoke(this, checks)) { local.renderUi(large); }
@@ -400,6 +401,151 @@ public final class SmokeInstrumentation extends Instrumentation {
                 Locale.setDefault(savedLocale);
                 return null;
             });
+        }
+    }
+
+    private Button followerAction(Object screen,String label) throws Exception {
+        ViewGroup rows=(ViewGroup)field(screen,"rows");
+        require(rows.getChildCount()==1,"Expected one unprotected review row, found "+rows.getChildCount());
+        ViewGroup row=(ViewGroup)rows.getChildAt(0);
+        View last=row.getChildAt(row.getChildCount()-1);
+        require(last instanceof Button,"Missing actual account action button");
+        Button button=(Button)last;
+        require(label.contentEquals(button.getText()),"Wrong account action: "+button.getText());
+        return button;
+    }
+    private void relationshipClick(Object screen,String key) throws Exception {
+        View button=(View)field(screen,key);
+        require(button.isEnabled()&&button.isShown(),"Unavailable fixture control: "+key);
+        require(button.performClick(),"Fixture control did not dispatch: "+key);
+    }
+    private void exerciseFollowerScreen(String variant,boolean dark) throws Exception {
+        String name="followers-"+variant+"-"+(dark?"dark":"light");
+        SmokeUiActivity ui=(SmokeUiActivity)startActivitySync(intent(SmokeUiActivity.class).putExtra("scene","local-source"));
+        Object screen=main(()->{
+            SmokeRelationshipBridge.reset(ui.session);
+            require(RelationshipExclusions.set(ui,"100","102","keep_friend",true),"Could not seed protected fixture");
+            Class<?> type=Class.forName("com.feurstagram.extension.FollowerManagement$Screen");
+            java.lang.reflect.Constructor<?> ctor=type.getDeclaredConstructor(Activity.class);
+            ctor.setAccessible(true);Object s=ctor.newInstance(ui);
+            java.lang.reflect.Method show=type.getDeclaredMethod("show");show.setAccessible(true);show.invoke(s);
+            return s;
+        });
+        android.app.Dialog dialog=main(()->(android.app.Dialog)field(screen,"dialog"));
+        try{
+            waitForIdleSync();
+            main(()->{
+                require(dialog.isShowing(),"Follower screen did not appear");
+                require(SmokeRelationshipBridge.pending==null&&SmokeRelationshipBridge.lists==0,"Opening screen starts requests");
+                require(((View)field(screen,"toolsPanel")).getVisibility()==View.GONE,"Secondary controls crowd initial screen");
+                ViewGroup content=(ViewGroup)dialog.findViewById(android.R.id.content);
+                int expected=variant.startsWith("he")?View.LAYOUT_DIRECTION_RTL:View.LAYOUT_DIRECTION_LTR;
+                require(content.getChildAt(0).getLayoutDirection()==expected,"Wrong follower screen direction");
+                relationshipClick(screen,"scan");
+                require(SmokeRelationshipBridge.waiting(SmokeRelationshipBridge.Kind.FOLLOWING,null,null),"First request not following directory");
+                SmokeRelationshipBridge.deliver(SmokeRelationshipBridge.Kind.FOLLOWING);
+                return null;
+            });
+            await("following continuation",4000,()->SmokeRelationshipBridge.waiting(SmokeRelationshipBridge.Kind.FOLLOWING,"fixture_next",null));
+            main(()->{
+                require(((ViewGroup)field(screen,"rows")).getChildCount()==0,"Partial directory exposed false negatives");
+                SmokeRelationshipBridge.deliver(SmokeRelationshipBridge.Kind.FOLLOWING);return null;
+            });
+            await("followers first page",4000,()->SmokeRelationshipBridge.waiting(SmokeRelationshipBridge.Kind.FOLLOWERS,null,null));
+            main(()->{
+                require(((ViewGroup)field(screen,"rows")).getChildCount()==0,"Following-only results exposed");
+                SmokeRelationshipBridge.deliver(SmokeRelationshipBridge.Kind.FOLLOWERS);return null;
+            });
+            await("both directory results",4000,()->((ViewGroup)field(screen,"rows")).getChildCount()==1);
+            String verify=Settings.label(ui,"Verify","אמת"),remove=Settings.label(ui,"Unfollow","הסר מעקב");
+            main(()->{
+                require(SmokeRelationshipBridge.lists==3,"Unexpected directory scan count");
+                require(SmokeRelationshipBridge.writes==0,"Scan wrote a relationship");
+                relationshipClick(screen,"toolsToggle");relationshipClick(screen,"protectedFilter");
+                require(((ViewGroup)field(screen,"rows")).getChildCount()==2,"Protected filter did not reveal the kept account");
+                relationshipClick(screen,"protectedFilter");relationshipClick(screen,"toolsToggle");
+                require(((ViewGroup)field(screen,"rows")).getChildCount()==1,"Protected account was not hidden");
+                ((android.widget.EditText)field(screen,"search")).setText("no_matching_user");
+                require(((ViewGroup)field(screen,"rows")).getChildCount()==0,"Search mismatch");
+                ((android.widget.EditText)field(screen,"search")).setText("");
+                return null;
+            });
+            View row=main(()->{
+                Button action=followerAction(screen,verify);
+                require(action.getContentDescription().toString().contains("@alice_review"),"Action lacks account-specific accessible label");
+                View parent=(View)action.getParent();
+                parent.requestRectangleOnScreen(new Rect(0,0,parent.getWidth(),parent.getHeight()),true);
+                return parent;
+            });
+            awaitCommittedFrame(row);
+            main(()->{checkTargets((View)field(screen,"rows"));return null;});
+            screenshot(name+"-review");
+            main(()->{
+                require(followerAction(screen,verify).performClick(),"Verification did not dispatch");
+                require(SmokeRelationshipBridge.waiting(SmokeRelationshipBridge.Kind.STATUS,null,"101"),"Wrong individual verification target");
+                SmokeRelationshipBridge.deliver(SmokeRelationshipBridge.Kind.STATUS);return null;
+            });
+            await("verified account button",4000,()->{
+                ViewGroup rows=(ViewGroup)field(screen,"rows");
+                if(rows.getChildCount()!=1)return false;
+                ViewGroup item=(ViewGroup)rows.getChildAt(0);
+                return remove.contentEquals(((Button)item.getChildAt(item.getChildCount()-1)).getText());
+            });
+            row=main(()->{
+                Button action=followerAction(screen,remove);View parent=(View)action.getParent();
+                parent.requestRectangleOnScreen(new Rect(0,0,parent.getWidth(),parent.getHeight()),true);return parent;
+            });
+            awaitCommittedFrame(row);
+            screenshot(name+"-verified");
+            main(()->{followerAction(screen,remove).performClick();return null;});
+            await("confirmation dialog",3000,()->{
+                AlertDialog confirm=(AlertDialog)field(screen,"pendingConfirmation");return confirm!=null&&confirm.isShowing();
+            });
+            screenshot(name+"-confirm");
+            main(()->{
+                require(SmokeRelationshipBridge.writes==0&&SmokeRelationshipBridge.pending==null,"Confirmation opened with side effects");
+                AlertDialog confirm=(AlertDialog)field(screen,"pendingConfirmation");
+                confirm.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();return null;
+            });
+            await("confirmation cancelled",3000,()->field(screen,"pendingConfirmation")==null);
+            main(()->{
+                require(SmokeRelationshipBridge.writes==0&&SmokeRelationshipBridge.pending==null,"Cancelled dialog changed account");
+                followerAction(screen,remove).performClick();return null;
+            });
+            await("second confirmation",3000,()->{
+                AlertDialog confirm=(AlertDialog)field(screen,"pendingConfirmation");return confirm!=null&&confirm.isShowing();
+            });
+            main(()->{
+                ((AlertDialog)field(screen,"pendingConfirmation")).getButton(AlertDialog.BUTTON_POSITIVE).performClick();return null;
+            });
+            await("fresh pre-write check",4000,()->SmokeRelationshipBridge.waiting(SmokeRelationshipBridge.Kind.STATUS,null,"101"));
+            main(()->{
+                require(SmokeRelationshipBridge.writes==0,"Write preceded the fresh check");
+                SmokeRelationshipBridge.deliver(SmokeRelationshipBridge.Kind.STATUS);return null;
+            });
+            await("one confirmed write",4000,()->SmokeRelationshipBridge.waiting(SmokeRelationshipBridge.Kind.WRITE,null,"101"));
+            main(()->{
+                require(SmokeRelationshipBridge.writes==1,"Unexpected number of writes");
+                SmokeRelationshipBridge.deliver(SmokeRelationshipBridge.Kind.WRITE);return null;
+            });
+            await("independent readback",4000,()->SmokeRelationshipBridge.waiting(SmokeRelationshipBridge.Kind.STATUS,null,"101"));
+            main(()->{
+                require(((ViewGroup)field(screen,"rows")).getChildCount()==1,"Removed row before readback");
+                SmokeRelationshipBridge.deliver(SmokeRelationshipBridge.Kind.STATUS);return null;
+            });
+            await("verified removal",4000,()->((ViewGroup)field(screen,"rows")).getChildCount()==0);
+            main(()->{
+                require(SmokeRelationshipBridge.writes==1&&SmokeRelationshipBridge.reads==3,"Unexpected read/write counts");
+                require(SmokeRelationshipBridge.contains(SmokeRelationshipBridge.outgoing,"102"),"Protected account was removed");
+                require(((android.widget.TextView)field(screen,"verification")).getText().toString().contains("@alice_review"),"Missing account-specific result");
+                ((Settings.Page)field(screen,"page")).scroll.scrollTo(0,0);
+                return null;
+            });
+            screenshot(name+"-removed");
+            checks.add("followers_"+variant+"_"+(dark?"dark":"light")+"_synthetic_transaction");
+        }finally{
+            main(()->{dialog.dismiss();SmokeRelationshipBridge.clear();ui.finish();return null;});
+            waitForIdleSync();
         }
     }
 
